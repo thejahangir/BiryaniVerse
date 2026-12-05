@@ -889,9 +889,11 @@ export default function App() {
       </main>
 
       <Footer
-        totalVideos={videos.length}
-        sourceMode={sourceMode}
         onCategoryChange={setActiveCategory}
+        onOpenAtlas={() => setAtlasOpen(true)}
+        onOpenPantryMatcher={() => setPantryOpen(true)}
+        onOpenSaved={() => setSavedDrawerOpen(true)}
+        onOpenPassport={() => setPassportOpen(true)}
         canInstallPwa={Boolean(deferredInstallPrompt) && !pwaInstalled}
         onInstallPwa={async () => {
           if (!deferredInstallPrompt) return;

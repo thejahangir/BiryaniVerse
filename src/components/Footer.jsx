@@ -1,11 +1,13 @@
-import { Download } from 'lucide-react';
+import { Bookmark, Compass, Download, Globe2, UtensilsCrossed } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
 import { CATEGORIES } from '../utils/videoEnrichment';
 
 export default function Footer({
-  totalVideos,
-  sourceMode,
   onCategoryChange,
+  onOpenAtlas,
+  onOpenPantryMatcher,
+  onOpenSaved,
+  onOpenPassport,
   canInstallPwa = false,
   onInstallPwa,
 }) {
@@ -22,8 +24,15 @@ export default function Footer({
               />
             </div>
             <p className="text-xs sm:text-sm text-[#CFC5B9] leading-relaxed max-w-md">
-              A key-free culinary video encyclopedia aggregating authentic biryani recipes, regional
-              styles, dum techniques, street-food trails, and food-history documentaries.
+              A curated culinary video hub featuring authentic biryani recipes, regional styles,
+              dum cooking techniques, street-food trails, and food-history documentaries.
+            </p>
+            <p className="text-xs text-[#968A7E]">
+              Press{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-[#181512] border border-[#3A342D] text-[#FFF8ED]">
+                /
+              </kbd>{' '}
+              anywhere to jump to instant search.
             </p>
           </div>
 
@@ -48,25 +57,44 @@ export default function Footer({
             </div>
           </div>
 
-          <div className="md:col-span-3 space-y-2 text-xs text-[#B5AA9D]">
+          <div className="md:col-span-3 space-y-2.5 text-xs sm:text-sm text-[#CFC5B9]">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#E58A22]">
-              Aggregation Engine
+              Culinary Tools
             </h4>
-            <p className="leading-relaxed">
-              Status:{' '}
-              <strong className="text-[#FFF8ED]">
-                {sourceMode === 'live-aggregated'
-                  ? 'Live Piped / Invidious Stream'
-                  : 'Curated Archive + Session Cache'}
-              </strong>
-            </p>
-            <p>
-              Press{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-[#181512] border border-[#3A342D] text-[#FFF8ED]">
-                /
-              </kbd>{' '}
-              anywhere to jump to instant search.
-            </p>
+            <div className="flex flex-col gap-2 items-start">
+              <button
+                type="button"
+                onClick={onOpenAtlas}
+                className="inline-flex items-center gap-2 hover:text-[#E58A22] transition-colors cursor-pointer"
+              >
+                <Globe2 className="w-3.5 h-3.5 text-[#E58A22]" />
+                Biryani Atlas
+              </button>
+              <button
+                type="button"
+                onClick={onOpenPantryMatcher}
+                className="inline-flex items-center gap-2 hover:text-[#E58A22] transition-colors cursor-pointer"
+              >
+                <UtensilsCrossed className="w-3.5 h-3.5 text-[#E58A22]" />
+                Pantry Matcher
+              </button>
+              <button
+                type="button"
+                onClick={onOpenPassport}
+                className="inline-flex items-center gap-2 hover:text-[#E58A22] transition-colors cursor-pointer"
+              >
+                <Compass className="w-3.5 h-3.5 text-[#E58A22]" />
+                Biryani Passport
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSaved}
+                className="inline-flex items-center gap-2 hover:text-[#E58A22] transition-colors cursor-pointer"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-[#E58A22]" />
+                Saved Videos
+              </button>
+            </div>
             {canInstallPwa && (
               <button
                 type="button"
@@ -81,8 +109,8 @@ export default function Footer({
         </div>
 
         <div className="mt-8 pt-6 border-t border-[#352F29] flex flex-wrap items-center justify-between gap-3 text-xs text-[#968A7E]">
-          <span>BiryaniVerse • Key-Free Culinary Video Hub</span>
-          <span>{totalVideos} videos indexed in current session</span>
+          <span>BiryaniVerse • Curated Biryani Video Hub</span>
+          <span>Designed &amp; Developed by Jahangir A</span>
         </div>
       </div>
     </footer>
