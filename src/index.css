@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: initial;
+  --font-mono: initial;
+  --default-font-family: var(--font-serif);
+  --default-mono-font-family: var(--font-serif);
+  --color-saffron: #E58A22;
+  --color-charcoal: #24211E;
+  --color-cream: #FFF8ED;
+  --color-border-warm: #EADFCF;
+  --color-biryani-green: #477447;
+  --color-espresso: #181512;
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  kbd {
+    font-family: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom subtle scrollbars for editorial polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(229, 138, 34, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 138, 34, 0.6);
+}
