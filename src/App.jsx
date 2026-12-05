@@ -43,7 +43,7 @@ function getInitialDarkMode() {
   try {
     const stored = localStorage.getItem(STORAGE_DARK_KEY);
     if (stored !== null) return stored === 'true';
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches || false;
+    return false;
   } catch {
     return false;
   }
