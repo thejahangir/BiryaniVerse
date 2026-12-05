@@ -2,8 +2,8 @@
   "name": "BiryaniVerse — Culinary Encyclopedia & Recipe Archive",
   "short_name": "BiryaniVerse",
   "description": "Curated regional biryani recipes, dum cooking techniques, street-food trails, and food-history documentaries.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FFF8ED",
@@ -11,13 +11,13 @@
   "categories": ["food", "lifestyle", "entertainment"],
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
