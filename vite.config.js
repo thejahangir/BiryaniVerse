@@ -176,6 +176,6 @@ function youtubeSearchMiddlewarePlugin() {
 }
 
 export default defineConfig({
-  base: "/BiryaniVerse/",
+  base: "/",
   plugins: [react(), tailwindcss(), youtubeSearchMiddlewarePlugin()],
 });
