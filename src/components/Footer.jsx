@@ -1,4 +1,4 @@
-import { Bookmark, Compass, Download, Globe2, UtensilsCrossed } from 'lucide-react';
+import { Bookmark, Compass, Download, Globe2, Scale, UtensilsCrossed } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
 import { CATEGORIES } from '../utils/videoEnrichment';
 
@@ -6,6 +6,7 @@ export default function Footer({
   onCategoryChange,
   onOpenAtlas,
   onOpenPantryMatcher,
+  onOpenDuel,
   onOpenSaved,
   onOpenPassport,
   canInstallPwa = false,
@@ -69,6 +70,14 @@ export default function Footer({
               >
                 <Globe2 className="w-3.5 h-3.5 text-[#E58A22]" />
                 Biryani Atlas
+              </button>
+              <button
+                type="button"
+                onClick={onOpenDuel}
+                className="inline-flex items-center gap-2 hover:text-[#E58A22] transition-colors cursor-pointer"
+              >
+                <Scale className="w-3.5 h-3.5 text-[#E58A22]" />
+                Cook this or that
               </button>
               <button
                 type="button"

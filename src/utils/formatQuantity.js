@@ -7,9 +7,8 @@ export function formatScaledQuantity(amount, baseServings, targetServings, unit)
     return `${Math.round(scaled)}`;
   }
 
-  if (unit === 'pcs' || unit === 'drops' || unit === 'sprigs' || unit === 'piece') {
-    const rounded = Math.round(scaled * 2) / 2;
-    return formatWithFraction(rounded || 0.5);
+  if (unit === 'pcs' || unit === 'pc' || unit === 'drops' || unit === 'sprigs' || unit === 'piece') {
+    return `${Math.max(1, Math.round(scaled))}`;
   }
 
   if (scaled < 0.2) {

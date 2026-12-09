@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUp, Loader2, RotateCcw, SearchX, Sparkles, X } from 'lucide-react';
+import { ArrowUp, Loader2, RotateCcw, Scale, SearchX, Sparkles, X } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
 import BiryaniPassportDrawer from './components/BiryaniPassportDrawer';
 import FilterPanel from './components/FilterPanel';
@@ -10,6 +10,7 @@ import InstallPwaBanner from './components/InstallPwaBanner';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileCategoryBento from './components/MobileCategoryBento';
 import PantryMatcherModal from './components/PantryMatcherModal';
+import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
 import TheaterModal from './components/TheaterModal';
 import VideoCard from './components/VideoCard';
@@ -160,6 +161,7 @@ export default function App() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [pantryOpen, setPantryOpen] = useState(false);
+  const [duelOpen, setDuelOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [pantryActive, setPantryActive] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -645,6 +647,7 @@ export default function App() {
         onOpenPassport={() => setPassportOpen(true)}
         onOpenAtlas={() => setAtlasOpen(true)}
         onOpenPantryMatcher={() => setPantryOpen(true)}
+        onOpenDuel={() => setDuelOpen(true)}
         pantryActive={pantryActive}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
@@ -676,6 +679,22 @@ export default function App() {
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
         />
+
+        <button
+          type="button"
+          onClick={() => setDuelOpen(true)}
+          className="md:hidden w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-left cursor-pointer"
+        >
+          <span>
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E58A22]">
+              Cook this or that
+            </span>
+            <span className="block text-sm font-semibold text-[#24211E] dark:text-[#FFF8ED]">
+              Kachchi or Pukki, Ambur or Dindigul
+            </span>
+          </span>
+          <Scale className="w-4 h-4 text-[#E58A22] shrink-0" />
+        </button>
 
         {/* Editorial Hero Spotlight Card (shown when browsing unfiltered main feed) */}
         {!hasActiveFilters && featuredVideo && (
@@ -892,6 +911,7 @@ export default function App() {
         onCategoryChange={setActiveCategory}
         onOpenAtlas={() => setAtlasOpen(true)}
         onOpenPantryMatcher={() => setPantryOpen(true)}
+        onOpenDuel={() => setDuelOpen(true)}
         onOpenSaved={() => setSavedDrawerOpen(true)}
         onOpenPassport={() => setPassportOpen(true)}
         canInstallPwa={Boolean(deferredInstallPrompt) && !pwaInstalled}
@@ -959,6 +979,23 @@ export default function App() {
         onSelectRegion={(topic) => {
           setActiveCategory('Regional Styles');
           setSelectedTopic(topic);
+        }}
+      />
+
+      <StyleDuelModal
+        isOpen={duelOpen}
+        onClose={() => setDuelOpen(false)}
+        videos={videos}
+        onWatch={(video) => {
+          setDuelOpen(false);
+          openVideoTheater(video);
+        }}
+        onSearch={(query) => {
+          setDuelOpen(false);
+          resetFilters();
+          setSearchQuery(query);
+          setCommittedQuery(query);
+          recordSearchTerm(query);
         }}
       />
 

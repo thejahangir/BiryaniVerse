@@ -6,6 +6,7 @@ import {
   Clock,
   Map,
   Moon,
+  Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -32,6 +33,7 @@ export default function Header({
   onOpenPassport,
   onOpenAtlas,
   onOpenPantryMatcher,
+  onOpenDuel,
   pantryActive = false,
   darkMode,
   onToggleDarkMode,
@@ -348,6 +350,16 @@ export default function Header({
             >
               <Map className="w-3.5 h-3.5 text-[#477447] dark:text-[#8CCF8C]" />
               <span className="hidden lg:inline">Atlas</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenDuel}
+              title="Cook this or that"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+            >
+              <Scale className="w-3.5 h-3.5 text-[#E58A22]" />
+              <span className="hidden lg:inline">Tonight</span>
             </button>
 
             <button

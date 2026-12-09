@@ -185,64 +185,446 @@ export const REGIONAL_PAIRINGS = {
   ],
 };
 
-export function getCookAlongForVideo(video) {
-  const region = video?.region || 'Hyderabadi';
-  const protein = video?.protein || 'Chicken';
+function ing(name, amount, unit, group) {
+  return { name, amount, unit, group };
+}
 
-  const proteinItem =
-    protein === 'Mutton'
-      ? { name: 'Bone-in goat / mutton', amount: 750, unit: 'g', group: 'Marinade & Base' }
-      : protein === 'Vegetarian / Jackfruit'
-        ? { name: 'Young jackfruit (kathal) or paneer & mixed veg', amount: 650, unit: 'g', group: 'Marinade & Base' }
-        : protein === 'Seafood'
-          ? { name: 'Cleaned tiger prawns / firm coastal fish', amount: 600, unit: 'g', group: 'Marinade & Base' }
-          : protein === 'Beef / Buff'
-            ? { name: 'Slow-braised beef / buff chuck cubes', amount: 750, unit: 'g', group: 'Marinade & Base' }
-            : protein === 'Egg'
-              ? { name: 'Hard-boiled eggs, scored', amount: 6, unit: 'pcs', group: 'Marinade & Base' }
-              : { name: 'Curry-cut chicken (thighs & drumsticks)', amount: 750, unit: 'g', group: 'Marinade & Base' };
+const GROUP_MARINADE = 'Protein & marinade';
+const GROUP_RICE = 'Rice & dum';
+const GROUP_FINISH = 'Finish & garnish';
 
-  const riceItem =
-    region === 'Donne' || region === 'Ambur / Dindigul'
-      ? { name: 'Aged Seeraga Samba rice, soaked 20m', amount: 500, unit: 'g', group: 'Rice & Aromatics' }
-      : region === 'Malabar'
-        ? { name: 'Kaima / Jeerakasala short-grain rice', amount: 500, unit: 'g', group: 'Rice & Aromatics' }
-        : { name: 'Aged long-grain basmati rice, soaked 40m', amount: 500, unit: 'g', group: 'Rice & Aromatics' };
+function videoText(video) {
+  return `${video?.title || ''} ${video?.description || ''} ${video?.region || ''} ${video?.protein || ''}`.toLowerCase();
+}
 
-  const khadaSpice =
-    region === 'Donne'
-      ? { name: 'Coriander, mint, green chillies & methi paste', amount: 2, unit: 'cups', group: 'Marinade & Base' }
-      : region === 'Ambur / Dindigul'
-        ? { name: 'Soaked Guntur red chillies / kalpasi spice paste', amount: 2.5, unit: 'tbsp', group: 'Marinade & Base' }
-        : { name: 'Khada masala (shahi jeera, cardamom, cloves, cinnamon)', amount: 1.5, unit: 'tbsp', group: 'Rice & Aromatics' };
+function detectRecipeStyle(video) {
+  const text = videoText(video);
+  const region = video?.region || '';
 
-  const ingredients = [
-    proteinItem,
-    { name: 'Thick curd (yogurt), whisked', amount: 180, unit: 'g', group: 'Marinade & Base' },
-    { name: 'Crispy golden birista (fried onions)', amount: 1.5, unit: 'cups', group: 'Marinade & Base' },
-    { name: 'Fresh ginger-garlic paste', amount: 3, unit: 'tbsp', group: 'Marinade & Base' },
-    khadaSpice,
-    riceItem,
-    { name: 'Desi ghee & birista oil', amount: 4, unit: 'tbsp', group: 'Rice & Aromatics' },
-    { name: 'Saffron strands steeped in warm milk', amount: 0.25, unit: 'cup', group: 'Rice & Aromatics' },
-    { name: 'Fresh mint (pudina) & coriander leaves', amount: 1, unit: 'cup', group: 'Rice & Aromatics' },
+  if (/\b(donne|military hotel|nati)\b/.test(text) || region === 'Donne') return 'donne';
+  if (/\b(dindigul|kalpasi|thalappakatti|stone flower|marathi moggu)\b/.test(text)) return 'dindigul';
+  if (/\b(ambur|vaniyambadi|guntur red)\b/.test(text)) return 'ambur';
+  if (region === 'Ambur / Dindigul') return 'ambur';
+  if (/\b(malabar|thalassery|kaima|jeerakasala|kozhikode|chemmeen)\b/.test(text) || region === 'Malabar') {
+    return 'malabar';
+  }
+  if (/\b(kolkata|calcutta|chandramukhi|metiabruz|wajid)\b/.test(text) || region === 'Kolkata') {
+    return 'kolkata';
+  }
+  if (/\b(matka|clay pot|earthen)\b/.test(text)) return 'matka';
+  if (/\b(kathal|jackfruit)\b/.test(text)) return 'kathal';
+  if (/\b(subz|paneer handi|vegetable dum|veg dum)\b/.test(text)) return 'subz';
+  if (
+    /\b(lucknow|lucknowi|awadhi|awadh|pukki|pakki|yakhni|potli)\b/.test(text) ||
+    region === 'Lucknowi'
+  ) {
+    return 'lucknowi';
+  }
+  if (/\b(hyderab|kachchi|kache gosht|nizami|bawarchi)\b/.test(text) || region === 'Hyderabadi') {
+    return 'hyderabadi';
+  }
+  if (region === 'Mughlai') return 'mughlai';
+  return 'hyderabadi';
+}
+
+function proteinKind(video, style) {
+  const text = videoText(video);
+  if (style === 'kathal') return 'kathal';
+  if (style === 'subz') return 'subz';
+  if (video?.protein === 'Seafood' || /\b(prawn|shrimp|chemmeen|fish)\b/.test(text)) return 'seafood';
+  if (video?.protein === 'Beef / Buff' || /\b(beef|buff|erachi)\b/.test(text)) return 'beef';
+  if (video?.protein === 'Vegetarian / Jackfruit') {
+    return /\bkathal|jackfruit\b/.test(text) ? 'kathal' : 'subz';
+  }
+  if (video?.protein === 'Egg' && /\bchicken\b/.test(text)) return 'egg-chicken';
+  if (video?.protein === 'Egg' || /\begg biryani|anda\b/.test(text)) return 'egg';
+  if (video?.protein === 'Mutton' || /\b(mutton|gosht|goat|lamb)\b/.test(text)) return 'mutton';
+  return 'chicken';
+}
+
+function proteinLine(kind, style) {
+  const heavy = style === 'hyderabadi' || style === 'lucknowi' || style === 'mughlai';
+  if (kind === 'mutton') {
+    return ing(
+      heavy ? 'Bone-in goat or mutton, 1-inch pieces' : 'Bone-in mutton, medium pieces',
+      style === 'kolkata' ? 700 : 750,
+      'g',
+      GROUP_MARINADE
+    );
+  }
+  if (kind === 'seafood') {
+    return ing('Cleaned tiger prawns, deveined', 500, 'g', GROUP_MARINADE);
+  }
+  if (kind === 'beef') {
+    return ing('Beef or buff chuck, cubed for a slow braise', 800, 'g', GROUP_MARINADE);
+  }
+  if (kind === 'kathal') {
+    return ing('Young jackfruit, cored and cut like meat', 600, 'g', GROUP_MARINADE);
+  }
+  if (kind === 'subz') {
+    return ing('Mixed vegetables (carrot, beans, peas, potato)', 450, 'g', GROUP_MARINADE);
+  }
+  if (kind === 'egg') {
+    return ing('Eggs, hard-boiled and scored', 6, 'pcs', GROUP_MARINADE);
+  }
+  if (kind === 'egg-chicken') {
+    return ing('Curry-cut chicken, plus 4 scored boiled eggs', 500, 'g', GROUP_MARINADE);
+  }
+  return ing(
+    'Curry-cut chicken, bone-in thighs and drumsticks',
+    style === 'malabar' || style === 'donne' ? 700 : 800,
+    'g',
+    GROUP_MARINADE
+  );
+}
+
+function basmatiPot(saltTbsp = 1.5) {
+  return [
+    ing('Aged long-grain basmati, soaked 40 minutes', 400, 'g', GROUP_RICE),
+    ing('Water, for par-boiling the rice', 2000, 'ml', GROUP_RICE),
+    ing('Salt, for the rice water', saltTbsp, 'tbsp', GROUP_RICE),
+    ing('Green cardamom', 4, 'pcs', GROUP_RICE),
+    ing('Cloves', 4, 'pcs', GROUP_RICE),
+    ing('Cinnamon stick', 1, 'pc', GROUP_RICE),
+    ing('Bay leaves', 2, 'pcs', GROUP_RICE),
   ];
+}
 
-  const isShortGrain = region === 'Donne' || region === 'Ambur / Dindigul' || region === 'Malabar';
-  const timers = isShortGrain
-    ? [
-        { id: 'soak', label: 'Short-Grain Soak', seconds: 20 * 60, tip: 'Soak Seeraga Samba / Kaima gently' },
-        { id: 'dum', label: 'Low-Heat Dum', seconds: 15 * 60, tip: 'Steam covered on preheated tawa' },
-        { id: 'rest', label: 'Resting Phase', seconds: 10 * 60, tip: 'Let moisture settle before fluffing' },
-      ]
-    : [
-        { id: 'parboil', label: 'Rice Par-Boil (70%)', seconds: 6 * 60, tip: 'Rolling salted water until clean snap' },
-        { id: 'high', label: 'Initial High Steam', seconds: 5 * 60, tip: 'Build pressure inside sealed handi' },
-        { id: 'dum', label: 'Slow Tawa Dum', seconds: protein === 'Mutton' ? 35 * 60 : 25 * 60, tip: 'Lowest flame over heavy cast-iron tawa' },
-        { id: 'rest', label: 'Off-Heat Rest', seconds: 12 * 60, tip: 'Never open immediately after flame off' },
-      ];
+function shortGrainPot(riceName, riceG, waterMl) {
+  return [
+    ing(riceName, riceG, 'g', GROUP_RICE),
+    ing('Water, to cook the rice', waterMl, 'ml', GROUP_RICE),
+    ing('Salt', 2, 'tsp', GROUP_RICE),
+  ];
+}
 
-  return { baseServings: 4, ingredients, timers };
+function saffronFinish(milkTbsp = 3, strands = 15) {
+  return [
+    ing('Saffron strands', strands, 'pcs', GROUP_FINISH),
+    ing('Warm milk, to steep the saffron', milkTbsp, 'tbsp', GROUP_FINISH),
+  ];
+}
+
+function buildIngredients(style, kind) {
+  const protein = proteinLine(kind, style);
+  const isMutton = kind === 'mutton';
+
+  if (style === 'hyderabadi') {
+    return [
+      protein,
+      ...(isMutton ? [ing('Raw papaya paste, to tenderize', 1, 'tsp', GROUP_MARINADE)] : []),
+      ing('Thick hung curd, whisked', isMutton ? 220 : 200, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', isMutton ? 2.5 : 2, 'tbsp', GROUP_MARINADE),
+      ing('Green chillies, slit', isMutton ? 6 : 5, 'pcs', GROUP_MARINADE),
+      ing('Kashmiri red chilli powder', isMutton ? 2 : 1.5, 'tsp', GROUP_MARINADE),
+      ing('Turmeric powder', 0.5, 'tsp', GROUP_MARINADE),
+      ing('Lemon juice', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Salt, for the marinade', 2, 'tsp', GROUP_MARINADE),
+      ing('Mint leaves, chopped', 0.5, 'cup', GROUP_MARINADE),
+      ing('Coriander leaves, chopped', 0.5, 'cup', GROUP_MARINADE),
+      ing('Onions, thinly sliced for birista', 3, 'pcs', GROUP_MARINADE),
+      ing('Oil, to fry the onions', 60, 'ml', GROUP_MARINADE),
+      ...basmatiPot(),
+      ing('Shahi jeera', 0.75, 'tsp', GROUP_RICE),
+      ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+      ing('Crispy birista, for layering', 1, 'cup', GROUP_FINISH),
+      ...saffronFinish(),
+      ing('Kewra water', 0.5, 'tsp', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'lucknowi') {
+    return [
+      protein,
+      ing('Thick curd', 150, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Yellow chilli powder', 1, 'tsp', GROUP_MARINADE),
+      ing('Salt', 1.75, 'tsp', GROUP_MARINADE),
+      ing('Water, for the yakhni', isMutton ? 900 : 750, 'ml', GROUP_MARINADE),
+      ing('Black peppercorns, for the potli', 8, 'pcs', GROUP_MARINADE),
+      ing('Mace blade', 1, 'pc', GROUP_MARINADE),
+      ing('Nutmeg, freshly grated', 0.25, 'tsp', GROUP_MARINADE),
+      ...basmatiPot(1.25),
+      ing('Desi ghee', 4, 'tbsp', GROUP_RICE),
+      ing('Fried onions, pale gold', 0.75, 'cup', GROUP_FINISH),
+      ...saffronFinish(3, 12),
+      ing('Rose water', 1, 'tsp', GROUP_FINISH),
+      ing('Kewra water', 0.5, 'tsp', GROUP_FINISH),
+      ing('Mint leaves', 0.25, 'cup', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'kolkata') {
+    return [
+      protein,
+      ing('Potatoes, peeled and halved (Chandramukhi or similar)', 2, 'pcs', GROUP_MARINADE),
+      ing('Eggs, hard-boiled', 2, 'pcs', GROUP_MARINADE),
+      ing('Hung curd', 100, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Mild red chilli powder', 1, 'tsp', GROUP_MARINADE),
+      ing('Salt', 1.75, 'tsp', GROUP_MARINADE),
+      ing('Sugar', 0.25, 'tsp', GROUP_MARINADE),
+      ing('Nutmeg, grated', 0.25, 'tsp', GROUP_MARINADE),
+      ...basmatiPot(1.25),
+      ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+      ing('Fried onions', 0.75, 'cup', GROUP_FINISH),
+      ...saffronFinish(2, 10),
+      ing('Kewra water', 1, 'tsp', GROUP_FINISH),
+      ing('Rose water', 1, 'tsp', GROUP_FINISH),
+      ing('Meetha ittar', 2, 'drops', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'malabar') {
+    const rice = shortGrainPot('Kaima or Jeerakasala rice, rinsed', 400, kind === 'seafood' ? 620 : 700);
+    return [
+      protein,
+      ing(kind === 'beef' ? 'Shallots, sliced' : 'Onions, thinly sliced', kind === 'beef' ? 200 : 250, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Green chillies, slit', kind === 'seafood' ? 4 : 5, 'pcs', GROUP_MARINADE),
+      ing('Fennel seeds, lightly crushed', kind === 'beef' ? 1.5 : 1, 'tsp', GROUP_MARINADE),
+      ing('Turmeric powder', 0.5, 'tsp', GROUP_MARINADE),
+      ing('Garam masala', 1, 'tsp', GROUP_MARINADE),
+      ...(kind === 'beef' ? [ing('Coarsely crushed black pepper', 1.5, 'tsp', GROUP_MARINADE)] : []),
+      ing('Thick curd', 80, 'g', GROUP_MARINADE),
+      ing('Salt', 2, 'tsp', GROUP_MARINADE),
+      ing('Green cardamom', 4, 'pcs', GROUP_MARINADE),
+      ing('Cloves', 4, 'pcs', GROUP_MARINADE),
+      ing('Cinnamon stick', 1, 'pc', GROUP_MARINADE),
+      ...rice,
+      ing('Ghee', kind === 'seafood' ? 4 : 5, 'tbsp', GROUP_RICE),
+      ing('Cashews', 12, 'pcs', GROUP_FINISH),
+      ing('Raisins', 1, 'tbsp', GROUP_FINISH),
+      ing('Mint leaves', 0.5, 'cup', GROUP_FINISH),
+      ing('Coriander leaves', 0.5, 'cup', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'donne') {
+    return [
+      protein,
+      ing('Onions, roughly chopped', 2, 'pcs', GROUP_MARINADE),
+      ing('Fresh coriander, stems included', 2, 'cups', GROUP_MARINADE),
+      ing('Mint leaves', 1, 'cup', GROUP_MARINADE),
+      ing('Green chillies', 8, 'pcs', GROUP_MARINADE),
+      ing('Ginger, crushed', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Garlic, crushed', 1, 'tbsp', GROUP_MARINADE),
+      ing('Methi (fenugreek) seeds', 0.5, 'tsp', GROUP_MARINADE),
+      ing('Black pepper, crushed', 1, 'tsp', GROUP_MARINADE),
+      ing('Garam masala', 1, 'tsp', GROUP_MARINADE),
+      ing('Salt', 2, 'tsp', GROUP_MARINADE),
+      ing('Oil', 3, 'tbsp', GROUP_MARINADE),
+      ...shortGrainPot('Seeraga Samba rice, rinsed', 350, 700),
+      ing('Coriander leaves, to finish', 0.25, 'cup', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'ambur') {
+    return [
+      protein,
+      ing('Dried red chillies, soaked and ground to a paste', 8, 'pcs', GROUP_MARINADE),
+      ing('Sour curd', 200, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 2, 'tbsp', GROUP_MARINADE),
+      ing('Onions, sliced', 3, 'pcs', GROUP_MARINADE),
+      ing('Tomato, chopped', 1, 'pc', GROUP_MARINADE),
+      ing('Mint leaves', 0.5, 'cup', GROUP_MARINADE),
+      ing('Salt', 2, 'tsp', GROUP_MARINADE),
+      ing('Cinnamon stick', 1, 'pc', GROUP_MARINADE),
+      ing('Cloves', 4, 'pcs', GROUP_MARINADE),
+      ing('Green cardamom', 3, 'pcs', GROUP_MARINADE),
+      ing('Oil', 4, 'tbsp', GROUP_MARINADE),
+      ...shortGrainPot('Aged Seeraga Samba rice', 400, 800),
+      ing('Coriander leaves', 0.25, 'cup', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'dindigul') {
+    return [
+      protein,
+      ing('Sambar shallots, crushed', 200, 'g', GROUP_MARINADE),
+      ing('Sour curd', 150, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 2, 'tbsp', GROUP_MARINADE),
+      ing('Red chilli powder', 1.5, 'tsp', GROUP_MARINADE),
+      ing('Black pepper, crushed', 1, 'tsp', GROUP_MARINADE),
+      ing('Kalpasi (black stone flower)', 1, 'pc', GROUP_MARINADE),
+      ing('Marathi moggu', 1, 'pc', GROUP_MARINADE),
+      ing('Salt', 2, 'tsp', GROUP_MARINADE),
+      ing('Oil', 3, 'tbsp', GROUP_MARINADE),
+      ...shortGrainPot('Seeraga Samba rice', 400, 780),
+      ing('Coriander leaves', 0.5, 'cup', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'matka') {
+    return [
+      protein,
+      ing('Thick curd', 150, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Kashmiri chilli powder', 2, 'tsp', GROUP_MARINADE),
+      ing('Garam masala', 1, 'tsp', GROUP_MARINADE),
+      ing('Lemon juice', 1, 'tbsp', GROUP_MARINADE),
+      ing('Salt', 1.75, 'tsp', GROUP_MARINADE),
+      ing('Onions, sliced for birista', 2, 'pcs', GROUP_MARINADE),
+      ...basmatiPot(1.25),
+      ing('Desi ghee', 2, 'tbsp', GROUP_RICE),
+      ing('Crispy birista', 1, 'cup', GROUP_FINISH),
+      ing('Kewra water', 0.5, 'tsp', GROUP_FINISH),
+      ...saffronFinish(2, 10),
+    ];
+  }
+
+  if (style === 'kathal') {
+    return [
+      protein,
+      ing('Mustard oil or ghee, to sear the jackfruit', 2, 'tbsp', GROUP_MARINADE),
+      ing('Thick curd', 150, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Kashmiri chilli powder', 1.5, 'tsp', GROUP_MARINADE),
+      ing('Turmeric', 0.5, 'tsp', GROUP_MARINADE),
+      ing('Garam masala', 1, 'tsp', GROUP_MARINADE),
+      ing('Salt', 1.75, 'tsp', GROUP_MARINADE),
+      ing('Mint leaves', 0.5, 'cup', GROUP_MARINADE),
+      ...basmatiPot(),
+      ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+      ing('Fried onions', 1, 'cup', GROUP_FINISH),
+      ...saffronFinish(),
+      ing('Kewra water', 0.5, 'tsp', GROUP_FINISH),
+    ];
+  }
+
+  if (style === 'subz') {
+    return [
+      protein,
+      ing('Paneer, cubed', 200, 'g', GROUP_MARINADE),
+      ing('Thick curd', 150, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 1.5, 'tbsp', GROUP_MARINADE),
+      ing('Kashmiri chilli powder', 1.5, 'tsp', GROUP_MARINADE),
+      ing('Turmeric', 0.5, 'tsp', GROUP_MARINADE),
+      ing('Salt', 1.75, 'tsp', GROUP_MARINADE),
+      ing('Onions, for birista', 3, 'pcs', GROUP_MARINADE),
+      ...basmatiPot(),
+      ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+      ing('Crispy birista', 1.25, 'cups', GROUP_FINISH),
+      ing('Mint and coriander, mixed', 0.75, 'cup', GROUP_FINISH),
+      ...saffronFinish(),
+    ];
+  }
+
+  if (style === 'mughlai') {
+    return [
+      protein,
+      ing('Thick curd', 180, 'g', GROUP_MARINADE),
+      ing('Ginger-garlic paste', 2, 'tbsp', GROUP_MARINADE),
+      ing('Kashmiri chilli powder', 1.5, 'tsp', GROUP_MARINADE),
+      ing('Green chillies, slit', 4, 'pcs', GROUP_MARINADE),
+      ing('Salt', 2, 'tsp', GROUP_MARINADE),
+      ing('Onions, for birista', 3, 'pcs', GROUP_MARINADE),
+      ...basmatiPot(),
+      ing('Shahi jeera', 0.5, 'tsp', GROUP_RICE),
+      ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+      ing('Crispy birista', 1, 'cup', GROUP_FINISH),
+      ing('Mint leaves', 0.5, 'cup', GROUP_FINISH),
+      ...saffronFinish(3, 12),
+      ing('Kewra water', 0.5, 'tsp', GROUP_FINISH),
+    ];
+  }
+
+  return [
+    protein,
+    ing('Thick curd', 180, 'g', GROUP_MARINADE),
+    ing('Ginger-garlic paste', 2, 'tbsp', GROUP_MARINADE),
+    ...basmatiPot(),
+    ing('Desi ghee', 3, 'tbsp', GROUP_RICE),
+    ing('Fried onions', 1, 'cup', GROUP_FINISH),
+    ...saffronFinish(),
+  ];
+}
+
+const RECIPE_COPY = {
+  hyderabadi: {
+    name: 'Hyderabadi Kachchi Dum Biryani',
+    note: 'Raw marinade under 70% par-boiled basmati. Hung curd, birista, and a short kewra finish.',
+  },
+  lucknowi: {
+    name: 'Lucknowi Pukki Yakhni Biryani',
+    note: 'Meat cooked in a strained potli yakhni, then layered with lightly boiled basmati, rose, and kewra.',
+  },
+  kolkata: {
+    name: 'Kolkata Aloo Biryani',
+    note: 'Light Awadhi gravy with saffron potatoes, egg, kewra, and a few drops of meetha ittar.',
+  },
+  malabar: {
+    name: 'Thalassery Malabar Biryani',
+    note: 'Ghee-toasted Kaima rice with fennel, fried shallots, cashews, and raisins. No saffron.',
+  },
+  donne: {
+    name: 'Bengaluru Donne Biryani',
+    note: 'Emerald coriander-mint-chilli paste and Seeraga Samba. No curd and no saffron.',
+  },
+  ambur: {
+    name: 'Ambur Star Chicken Biryani',
+    note: 'Soaked red-chilli paste and sour curd on Seeraga Samba. Turmeric is left out.',
+  },
+  dindigul: {
+    name: 'Dindigul Biryani',
+    note: 'Crushed sambar shallots, kalpasi, pepper, and tangy curd with Seeraga Samba.',
+  },
+  matka: {
+    name: 'Matka Chicken Dum Biryani',
+    note: 'Tikka-spiced chicken sealed in a clay pot with kewra basmati and birista.',
+  },
+  kathal: {
+    name: 'Kathal Dum Biryani',
+    note: 'Seared young jackfruit treated like meat, finished with saffron milk and fried onions.',
+  },
+  subz: {
+    name: 'Subz Dum Biryani',
+    note: 'Charred vegetables and paneer layered with extra birista and saffron milk.',
+  },
+  mughlai: {
+    name: 'Mughlai Deg Biryani',
+    note: 'Home-scale deg biryani: curd marinade, shahi jeera, birista, and kewra basmati.',
+  },
+};
+
+function timersFor(style, kind) {
+  const slowMeat = kind === 'mutton' || kind === 'beef';
+  if (style === 'donne' || style === 'ambur' || style === 'dindigul' || style === 'malabar') {
+    return [
+      { id: 'soak', label: 'Short-Grain Soak', seconds: 20 * 60, tip: 'Soak Seeraga Samba or Kaima until the grain softens' },
+      { id: 'dum', label: 'Low-Heat Dum', seconds: slowMeat ? 25 * 60 : 15 * 60, tip: 'Cover and steam on a preheated tawa' },
+      { id: 'rest', label: 'Resting Phase', seconds: 10 * 60, tip: 'Let the steam settle before you open the pot' },
+    ];
+  }
+  return [
+    { id: 'parboil', label: 'Rice Par-Boil (70%)', seconds: 6 * 60, tip: 'Rolling salted water until a grain snaps clean' },
+    { id: 'high', label: 'Initial High Steam', seconds: 5 * 60, tip: 'Build pressure inside the sealed handi' },
+    {
+      id: 'dum',
+      label: 'Slow Tawa Dum',
+      seconds: slowMeat ? 40 * 60 : kind === 'seafood' ? 12 * 60 : 25 * 60,
+      tip: 'Lowest flame over a heavy cast-iron tawa',
+    },
+    { id: 'rest', label: 'Off-Heat Rest', seconds: 12 * 60, tip: 'Keep the seal on after the flame goes off' },
+  ];
+}
+
+export function getCookAlongForVideo(video) {
+  const style = detectRecipeStyle(video);
+  const kind = proteinKind(video, style);
+  const copy = RECIPE_COPY[style] || RECIPE_COPY.hyderabadi;
+  const isHomeRecipe = video?.category === 'Recipes' || video?.category === 'Cooking Techniques';
+
+  return {
+    baseServings: 4,
+    recipeName: copy.name,
+    recipeNote: copy.note,
+    generatedFor: isHomeRecipe
+      ? 'Amounts written for this recipe'
+      : 'Home-kitchen amounts for the biryani in this video',
+    ingredients: buildIngredients(style, kind),
+    timers: timersFor(style, kind),
+  };
 }
 
 export function extractChaptersFromVideo(video) {

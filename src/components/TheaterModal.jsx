@@ -11,6 +11,7 @@ import {
   MapPin,
   NotebookPen,
   Pause,
+  Sunrise,
   Play,
   RotateCcw,
   Share2,
@@ -28,6 +29,7 @@ import {
   REGIONAL_PAIRINGS,
 } from '../data/culinaryCompanion';
 import { formatScaledQuantity } from '../utils/formatQuantity';
+import NextDayDumPanel from './NextDayDumPanel';
 
 const SERVING_OPTIONS = [2, 4, 6, 10];
 
@@ -51,6 +53,17 @@ function playTimerChime() {
   } catch {
     // Ignore Web Audio blocks
   }
+}
+
+function isSingularAmount(qty) {
+  return qty === '1' || /^[⅛¼½¾]$/.test(qty);
+}
+
+function displayUnit(qty, unit) {
+  const singular = isSingularAmount(qty);
+  if (unit === 'pc' || unit === 'pcs') return singular ? 'pc' : 'pcs';
+  if (unit === 'cup' || unit === 'cups') return singular ? 'cup' : 'cups';
+  return unit;
 }
 
 function formatTimerClock(seconds) {
@@ -482,10 +495,11 @@ export default function TheaterModal({
             {/* Right Column: Interactive Cook-Along Companion */}
             <aside className="lg:col-span-5 min-w-0 border-t lg:border-t-0 lg:border-l border-[#EADFCF] dark:border-[#352F29] bg-white/70 dark:bg-[#24211E]/60 p-4 sm:p-5 space-y-5">
               {/* Companion Sub-Tabs */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29]">
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29]">
                 {[
-                  { id: 'cook', label: 'Cook-Along', icon: ChefHat },
+                  { id: 'cook', label: 'Cook', icon: ChefHat },
                   { id: 'sides', label: 'Sides', icon: Utensils },
+                  { id: 'nextday', label: 'Next day', icon: Sunrise },
                   { id: 'journal', label: 'Journal', icon: NotebookPen },
                 ].map((tab) => {
                   const Icon = tab.icon;
@@ -495,7 +509,7 @@ export default function TheaterModal({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveCompanionTab(tab.id)}
-                      className={`inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#E58A22] text-white shadow-xs'
                           : 'text-[#6E645A] dark:text-[#B5AA9D] hover:text-[#24211E] dark:hover:text-[#FFF8ED]'
@@ -513,12 +527,16 @@ export default function TheaterModal({
                   {/* Serving Scaler & Checklist */}
                   <div className="p-4 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EADFCF]/70 dark:border-[#352F29]">
-                      <div>
-                        <h3 className="font-serif text-base font-bold text-[#24211E] dark:text-[#FFF8ED]">
-                          {video.region} Prep Sheet
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#477447] dark:text-[#8CCF8C]">
+                          <Sparkles className="w-3 h-3" />
+                          {cookAlong.generatedFor}
+                        </span>
+                        <h3 className="font-serif text-base font-bold text-[#24211E] dark:text-[#FFF8ED] leading-snug">
+                          {cookAlong.recipeName}
                         </h3>
-                        <p className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D]">
-                          Scale ingredients by servings
+                        <p className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D] mt-0.5">
+                          {cookAlong.recipeNote} Scaled from {cookAlong.baseServings} servings.
                         </p>
                       </div>
 
@@ -541,7 +559,7 @@ export default function TheaterModal({
                       </div>
                     </div>
 
-                    <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                    <ul className="space-y-1 max-h-80 overflow-y-auto pr-1">
                       {cookAlong.ingredients.map((ing, idx) => {
                         const checked = Boolean(checkedIngredients[idx]);
                         const qty = formatScaledQuantity(
@@ -550,8 +568,15 @@ export default function TheaterModal({
                           servings,
                           ing.unit
                         );
+                        const showGroup =
+                          ing.group && cookAlong.ingredients[idx - 1]?.group !== ing.group;
                         return (
-                          <li key={idx}>
+                          <li key={`${ing.group}-${ing.name}`}>
+                            {showGroup && (
+                              <p className="px-1.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#85796D] dark:text-[#A3988C]">
+                                {ing.group}
+                              </p>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
@@ -579,8 +604,8 @@ export default function TheaterModal({
                                     : 'text-[#24211E] dark:text-[#FFF8ED]'
                                 }
                               >
-                                <strong className="text-[#C97110] dark:text-[#E58A22]">
-                                  {qty} {ing.unit}
+                                <strong className="tabular-nums text-[#C97110] dark:text-[#E58A22]">
+                                  {qty} {displayUnit(qty, ing.unit)}
                                 </strong>{' '}
                                 {ing.name}
                               </span>
@@ -707,6 +732,10 @@ export default function TheaterModal({
                     ))}
                   </div>
                 </div>
+              )}
+
+              {activeCompanionTab === 'nextday' && (
+                <NextDayDumPanel recipeName={cookAlong.recipeName} />
               )}
 
               {activeCompanionTab === 'journal' && (
