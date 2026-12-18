@@ -652,10 +652,10 @@ export function extractChaptersFromVideo(video) {
   // Provide helpful proportional recipe stage markers based on total duration
   const dur = Math.max(180, Number(video?.durationSeconds) || 600);
   const stages = [
-    { ratio: 0.0, label: 'Intro & Spices' },
-    { ratio: 0.22, label: 'Marinade / Base' },
-    { ratio: 0.52, label: 'Rice Par-Boil' },
-    { ratio: 0.78, label: 'Layering & Dum' },
+    { ratio: 0.0, label: 'Start & masala' },
+    { ratio: 0.22, label: 'Meat / gravy' },
+    { ratio: 0.52, label: 'Boiling the rice' },
+    { ratio: 0.78, label: 'Layering & low heat' },
   ];
 
   return stages.map((st) => {

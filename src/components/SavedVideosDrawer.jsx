@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { Bookmark, Play, Trash2, X } from 'lucide-react';
 import { youtubeThumb } from '../utils/thumbnails';
+import { categoryLabel } from '../utils/videoEnrichment';
 
 export default function SavedVideosDrawer({
   isOpen,
@@ -36,10 +37,10 @@ export default function SavedVideosDrawer({
             <Bookmark className="w-5 h-5 text-saffron fill-saffron" />
             <div>
               <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">
-                Saved Videos & Recipes
+                Saved videos
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                Bookmarked recipes & documentaries ({savedVideos.length})
+                {savedVideos.length} saved
               </p>
             </div>
           </div>
@@ -110,7 +111,7 @@ export default function SavedVideosDrawer({
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
-                        {video.region} • {video.category}
+                        {video.region} • {categoryLabel(video.category)}
                       </span>
                       <button
                         type="button"

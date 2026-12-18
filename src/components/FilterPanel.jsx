@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import {
   CATEGORIES,
+  categoryLabel,
+  topicLabel,
   DURATION_FILTERS,
   LANGUAGE_FILTERS,
   PROTEIN_FILTERS,
@@ -92,7 +94,7 @@ export default function FilterPanel({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Filter and Sort Biryani Videos"
+        aria-label="Filters"
         className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -105,10 +107,10 @@ export default function FilterPanel({
             </div>
             <div>
               <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
-                Filters & Display
+                Filters
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                Refine by region, protein, language & duration
+                Choose region, meat or veg, language and video length
               </p>
             </div>
           </div>
@@ -133,12 +135,12 @@ export default function FilterPanel({
             {copiedUrl ? (
               <>
                 <Check className="w-3.5 h-3.5 text-leaf" />
-                <span className="text-leaf dark:text-leaf-light">Filter link copied!</span>
+                <span className="text-leaf dark:text-leaf-light">Link copied!</span>
               </>
             ) : (
               <>
                 <Share2 className="w-3.5 h-3.5 text-saffron" />
-                <span>Share filter URL</span>
+                <span>Share this search</span>
               </>
             )}
           </button>
@@ -150,7 +152,7 @@ export default function FilterPanel({
               className="inline-flex items-center gap-1 text-xs font-bold text-saffron hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Reset all
+              Clear all
             </button>
           )}
         </div>
@@ -160,7 +162,7 @@ export default function FilterPanel({
           {/* Category */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
-              Category
+              Type of video
             </label>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((category) => {
@@ -176,7 +178,7 @@ export default function FilterPanel({
                         : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-saffron'
                     }`}
                   >
-                    {category}
+                    {categoryLabel(category)}
                   </button>
                 );
               })}
@@ -186,7 +188,7 @@ export default function FilterPanel({
           {/* Regional Style / Topic */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
-              Regional Style & Topic
+              Region or style
             </label>
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -198,7 +200,7 @@ export default function FilterPanel({
                     : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
                 }`}
               >
-                All Styles
+                All
               </button>
               {TOPIC_PILLS.map((pill) => {
                 const active = selectedTopic === pill;
@@ -213,7 +215,7 @@ export default function FilterPanel({
                         : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
                     }`}
                   >
-                    {pill}
+                    {topicLabel(pill)}
                   </button>
                 );
               })}
@@ -223,7 +225,7 @@ export default function FilterPanel({
           {/* Protein Type */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
-              Protein / Dish Type
+              Meat or veg
             </label>
             <CustomSelect
               label="Protein / Dish Type"
@@ -249,7 +251,7 @@ export default function FilterPanel({
           {/* Duration */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
-              Video Duration
+              Video length
             </label>
             <div className="grid grid-cols-2 gap-2">
               {DURATION_FILTERS.map((d) => {
@@ -276,16 +278,16 @@ export default function FilterPanel({
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-sand/70 dark:border-umber">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
-                Sort Order
+                Sort by
               </label>
               <CustomSelect
-                label="Sort Order"
+                label="Sort by"
                 value={sortBy}
                 openUp
                 options={[
-                  { value: 'latest', label: 'Latest' },
-                  { value: 'views', label: 'Most Viewed' },
-                  { value: 'duration', label: 'Duration' },
+                  { value: 'latest', label: 'Newest first' },
+                  { value: 'views', label: 'Most watched' },
+                  { value: 'duration', label: 'Longest first' },
                 ]}
                 onChange={onSortChange}
               />
@@ -293,7 +295,7 @@ export default function FilterPanel({
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
-                View Layout
+                Show as
               </label>
               <div
                 role="group"

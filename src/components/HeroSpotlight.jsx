@@ -24,7 +24,7 @@ export default function HeroSpotlight({
 
   return (
     <section
-      aria-label="Featured Recipe and Discovery"
+      aria-label="Today's pick"
       className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FFF4E2] to-[#FCE9CC] dark:from-[#26221E] dark:via-charcoal dark:to-[#1C1814] border border-sand dark:border-umber shadow-sm"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -62,7 +62,7 @@ export default function HeroSpotlight({
             <div className="flex flex-wrap items-center gap-2 mb-3.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-saffron text-white shadow-xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                Discovery of the Day
+                Today's pick
               </span>
 
               {todayKey && (
@@ -75,7 +75,7 @@ export default function HeroSpotlight({
               {hotTopicChannelCount >= 2 && (
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-charcoal dark:bg-cream text-cream dark:text-charcoal">
                   <Users className="w-3.5 h-3.5 text-saffron" />
-                  Hot Topic • Covered by {hotTopicChannelCount} Channels
+                  {hotTopicChannelCount} channels have made this
                 </span>
               )}
             </div>
@@ -103,12 +103,12 @@ export default function HeroSpotlight({
               {video.isViral ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
                   <Flame className="w-3 h-3" />
-                  Viral 1M+
+                  10 lakh+ views
                 </span>
               ) : video.isTrending ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
                   <TrendingUp className="w-3 h-3" />
-                  Trending 500K+
+                  5 lakh+ views
                 </span>
               ) : null}
             </div>
@@ -150,7 +150,7 @@ export default function HeroSpotlight({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-sm hover:shadow transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
-                Watch Recipe
+                Watch video
               </button>
             </div>
           </div>

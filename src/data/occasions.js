@@ -11,7 +11,7 @@ export const OCCASIONS = [
   {
     id: 'eid',
     title: 'Eid feast',
-    blurb: 'Showpiece mutton and kachchi pots for a full dastarkhwan.',
+    blurb: 'Special mutton biryanis for Eid guests.',
     servings: 10,
     windows: [
       ['2026-03-17', '2026-03-23'],
@@ -28,7 +28,7 @@ export const OCCASIONS = [
   {
     id: 'iftar',
     title: 'Ramzan iftar',
-    blurb: 'On the table in two hours or less, so you can time it for sunset.',
+    blurb: 'Ready in 2 hours or less, in time for iftar.',
     servings: 6,
     windows: [
       ['2027-02-07', '2027-03-09'],
@@ -40,8 +40,8 @@ export const OCCASIONS = [
   },
   {
     id: 'monsoon',
-    title: 'Monsoon comfort',
-    blurb: 'Rainy-day pots: egg, prawn and Kolkata aloo biryanis.',
+    title: 'Rainy day',
+    blurb: 'Comforting egg, prawn and Kolkata aloo biryanis.',
     servings: 4,
     months: [6, 7, 8, 9],
     match: (v) =>
@@ -52,8 +52,8 @@ export const OCCASIONS = [
   },
   {
     id: 'wedding',
-    title: 'Wedding-scale degs',
-    blurb: 'Deg and dawat biryanis, with amounts scaled for 50.',
+    title: 'Weddings & big parties',
+    blurb: 'Big-pot biryanis, with amounts for 50 people.',
     servings: 50,
     months: [11, 12, 1, 2],
     match: (v) =>

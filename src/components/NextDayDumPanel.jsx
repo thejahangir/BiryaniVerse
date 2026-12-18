@@ -32,8 +32,8 @@ function formatTimerClock(seconds) {
 const PATHS = {
   resteam: {
     id: 'resteam',
-    title: 'Re-steam the pot',
-    summary: 'Wake yesterday’s rice without drying the grains.',
+    title: 'Reheat without drying',
+    summary: 'Steam it gently so the rice stays soft.',
     seconds: 8 * 60,
     restLabel: 'Rest with the lid on',
     restSeconds: 3 * 60,
@@ -46,8 +46,8 @@ const PATHS = {
   },
   topup: {
     id: 'topup',
-    title: 'Egg or keema top-up',
-    summary: 'A fresh layer on top of the leftover pot. Do not stir it through.',
+    title: 'Add egg or keema on top',
+    summary: 'Put a fresh layer on top of the leftovers. Do not mix it in.',
     seconds: 10 * 60,
     restLabel: 'Rest before folding',
     restSeconds: 2 * 60,
@@ -105,13 +105,13 @@ export default function NextDayDumPanel({ recipeName }) {
       <div>
         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
           <Sunrise className="w-3 h-3" />
-          Next-day dum
+          Leftover biryani
         </span>
         <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {recipeName ? `Leftover ${recipeName}` : 'Leftover biryani'}
         </h3>
         <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
-          Reheat what is left in the pot, or give it a fresh top layer.
+          Warm up yesterday's biryani so it tastes fresh again.
         </p>
       </div>
 

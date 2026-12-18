@@ -21,7 +21,7 @@ export default function MobileBottomNav({
           className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-taupe-800 dark:text-taupe-200 hover:text-saffron active:scale-95 transition-all cursor-pointer"
         >
           <Map className="w-4 h-4 text-leaf dark:text-leaf-light" />
-          <span className="text-[10px] font-semibold leading-none">Atlas</span>
+          <span className="text-[10px] font-semibold leading-none">Map</span>
         </button>
 
         <button
@@ -34,7 +34,7 @@ export default function MobileBottomNav({
           }`}
         >
           <ChefHat className="w-4 h-4 text-saffron" />
-          <span className="text-[10px] font-semibold leading-none">Kitchen</span>
+          <span className="text-[10px] font-semibold leading-none">What to cook</span>
         </button>
 
         <button
@@ -70,7 +70,7 @@ export default function MobileBottomNav({
               </span>
             )}
           </div>
-          <span className="text-[10px] font-semibold leading-none">Passport</span>
+          <span className="text-[10px] font-semibold leading-none">My cooking</span>
         </button>
       </div>
     </nav>

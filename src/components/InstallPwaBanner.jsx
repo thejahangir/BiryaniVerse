@@ -95,7 +95,7 @@ export default function InstallPwaBanner({
   return (
     <div
       role="region"
-      aria-label="Add BiryaniVerse to Home Screen"
+      aria-label="Add BiryaniVerse to your phone"
       className="fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-charcoal border border-saffron/50 shadow-2xl p-4 space-y-3"
     >
       <div className="flex items-start gap-3">
@@ -120,7 +120,7 @@ export default function InstallPwaBanner({
             </button>
           </div>
           <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5 leading-snug">
-            Launch instantly like an app with saved recipes &amp; offline kitchen access.
+            Open it like an app, straight from your home screen.
           </p>
         </div>
       </div>

@@ -49,7 +49,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
       <div className="px-4 pt-4 flex items-baseline justify-between gap-2">
         <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
           <MapPin className="w-4 h-4 text-saffron" aria-hidden="true" />
-          Your biryani map
+          Cities you have cooked from
         </h3>
         <span className="text-xs font-semibold text-taupe-600 dark:text-taupe-300">
           {visited.size} of {ATLAS_REGIONS.length} cities
@@ -128,7 +128,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
           <Compass className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
-              {route.length ? 'Next destination' : 'Start your journey'}
+              {route.length ? 'Try next' : 'Start here'}
             </p>
             <p className="text-sm font-bold text-charcoal dark:text-cream">
               {next.city} <span className="font-normal text-taupe-600 dark:text-taupe-300">· {next.rice}</span>

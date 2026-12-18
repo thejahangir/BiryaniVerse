@@ -32,10 +32,18 @@ export function getCookMethod(style, kind) {
 }
 
 export const METHOD_LABELS = {
-  kachchi: 'Kachchi: raw meat sealed under rice',
-  pakki: 'Pakki: meat cooked before layering',
-  onepot: 'One pot: rice cooked in the masala',
-  malabar: 'Malabar: masala and ghee rice, layered',
+  kachchi: 'Raw meat method: raw marinated meat cooks under the rice (kachchi)',
+  pakki: 'Cooked meat method: meat is cooked first, then layered with rice (pakki)',
+  onepot: 'One-pot method: rice cooks right in the masala',
+  malabar: 'Layered method: masala and ghee rice cooked apart, then layered',
+};
+
+/** Short names for the same methods, for tight spaces. */
+export const METHOD_SHORT = {
+  kachchi: 'Raw meat method',
+  pakki: 'Cooked meat method',
+  onepot: 'One-pot',
+  malabar: 'Layered ghee rice',
 };
 
 function marinateMinutes(method, kind) {
@@ -125,10 +133,10 @@ export function getCookPlan(video) {
 
   const onions = {
     id: 'onions',
-    title: paleOnions ? 'Fry the onions golden' : 'Fry the birista',
+    title: paleOnions ? 'Fry the onions light golden' : 'Fry the onions dark brown (birista)',
     detail: paleOnions
       ? 'Slice onions thin and fry in oil until golden, not brown. Keep the oil.'
-      : 'Slice onions thin and fry on medium heat until deep brown and crisp. Drain on paper and keep the oil.',
+      : 'Slice onions thin and fry on medium heat until dark brown and crispy. Take them out on a paper and keep the oil.',
     minutes: 25,
     doneness: { type: 'onion', target: paleOnions ? 'golden' : 'brown' },
   };
@@ -137,8 +145,8 @@ export function getCookPlan(video) {
     title: `Marinate the ${protein}`,
     detail:
       method === 'kachchi'
-        ? `Mix the ${protein} with curd, ginger-garlic, chilli, lemon, mint and half the birista. Cover and chill.`
-        : `Coat the ${protein} with curd, ginger-garlic and spices. Cover and set aside.`,
+        ? `Mix the ${protein} with curd, ginger-garlic paste, chilli, lemon, mint and half the fried onions. Cover and keep in the fridge.`
+        : `Mix the ${protein} with curd, ginger-garlic paste and spices. Cover and keep aside.`,
     minutes: marinateMinutes(method, kind),
     passive: true,
   };
@@ -150,31 +158,31 @@ export function getCookPlan(video) {
       {
         id: 'soak',
         title: 'Soak the rice',
-        detail: 'Rinse the short-grain rice until the water runs clear, then soak it.',
+        detail: 'Wash the small-grain rice until the water is clear, then leave it in water.',
         minutes: 20,
         parallel: true,
         passive: true,
         timerSeconds: timerSec('soak', 20 * 60),
       },
-      { ...onions, minutes: 15, title: 'Fry onions and build the masala', detail: 'Fry onions, then add the green paste or chilli paste and cook until the oil separates.' },
+      { ...onions, minutes: 15, title: 'Fry onions and build the masala', detail: 'Fry the onions, then add the green paste or chilli paste. Cook until oil comes out on the sides.' },
       {
         id: 'cook-meat',
         title: `Cook the ${protein} in the masala`,
-        detail: `Add the ${protein} and cook covered until nearly done.`,
+        detail: `Add the ${protein}, cover and cook until it is almost done.`,
         minutes: cookMeatMinutes(kind, method),
       },
       {
         id: 'rice-in',
         title: 'Add water and rice',
-        detail: 'Pour in hot water, taste for salt, add the drained rice and boil until the water drops to the level of the rice.',
+        detail: 'Pour in hot water and check the salt. Add the rice and boil until the water comes down to the level of the rice.',
         minutes: 10,
         doneness: { type: 'shortgrain' },
         layering: true,
       },
       {
         id: 'dum',
-        title: 'Seal and cook on dum',
-        detail: 'Close the lid, set the pot on a hot tawa and drop the flame to its lowest.',
+        title: 'Close the pot and cook on low heat (dum)',
+        detail: 'Close the lid tight, keep the pot on a hot tawa and turn the flame to the lowest.',
         minutes: dumMin,
         timerSeconds: dumMin * 60,
         doneness: { type: 'seal' },
@@ -193,26 +201,26 @@ export function getCookPlan(video) {
               title: method === 'malabar' ? `Cook the ${protein} masala` : `Cook the ${protein}`,
               detail:
                 style === 'lucknowi'
-                  ? `Simmer the ${protein} in yakhni with a potli of whole spices until tender. Strain and keep the stock.`
-                  : `Cook the ${protein} in its marinade until tender and the gravy is thick.`,
+                  ? `Boil the ${protein} slowly with whole spices tied in a cloth (potli) until soft. Strain and keep the stock (yakhni).`
+                  : `Cook the ${protein} in its masala until soft and the gravy is thick.`,
               minutes: cookMeatMinutes(kind, method),
             },
           ]),
       {
         id: 'soak',
         title: 'Soak the rice',
-        detail: 'Rinse the rice three times, then soak it so the grains lengthen without breaking.',
+        detail: 'Wash the rice three times, then leave it in water. This keeps the grains long and unbroken.',
         minutes: method === 'malabar' ? 20 : 40,
         parallel: true,
         passive: true,
       },
       {
         id: 'parboil',
-        title: method === 'malabar' ? 'Cook the ghee rice' : 'Par-boil the rice',
+        title: method === 'malabar' ? 'Cook the ghee rice' : 'Half-boil the rice',
         detail:
           method === 'malabar'
-            ? 'Fry whole spices in ghee, add rice and water and cook until just done.'
-            : `Boil in well-salted water with whole spices. Lift the rice out at ${parboilTarget}.`,
+            ? 'Fry whole spices in ghee, add the rice and water, and cook until just done.'
+            : `Boil in salty water with whole spices. Drain the rice when it is ${parboilTarget} cooked.`,
         minutes: method === 'malabar' ? 15 : Math.round(timerSec('parboil', 6 * 60) / 60),
         timerSeconds: method === 'malabar' ? 15 * 60 : timerSec('parboil', 6 * 60),
         doneness: { type: 'rice', target: method === 'kachchi' ? 'both' : '70' },
@@ -220,17 +228,17 @@ export function getCookPlan(video) {
       {
         id: 'layer',
         title: 'Layer the pot',
-        detail: 'Build the layers in order, from the bottom up.',
+        detail: 'Put the layers in the pot in this order, starting from the bottom.',
         minutes: 10,
         layering: true,
       },
       {
         id: 'dum',
-        title: 'Seal and cook on dum',
+        title: 'Close the pot and cook on low heat (dum)',
         detail:
           method === 'kachchi'
-            ? 'Seal the lid with dough. Five minutes on high to build steam, then onto a tawa on the lowest flame.'
-            : 'Seal the lid and cook on the lowest flame over a tawa.',
+            ? 'Seal the lid with dough. Cook 5 minutes on high flame, then put the pot on a tawa on the lowest flame.'
+            : 'Close the lid tight and cook on the lowest flame with a tawa under the pot.',
         minutes: dumMin + (method === 'kachchi' ? 5 : 0),
         timerSeconds: (dumMin + (method === 'kachchi' ? 5 : 0)) * 60,
         doneness: { type: 'seal' },
@@ -241,7 +249,7 @@ export function getCookPlan(video) {
   steps.push({
     id: 'rest',
     title: 'Rest, then open',
-    detail: 'Turn the flame off and leave the seal on. Open from the side and fold gently with a flat spoon.',
+    detail: 'Switch off the flame and do not open the lid yet. Then open from one side and mix gently with a flat spoon.',
     minutes: restMin,
     timerSeconds: restMin * 60,
     passive: true,

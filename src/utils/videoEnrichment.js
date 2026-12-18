@@ -6,6 +6,25 @@ export const CATEGORIES = [
   'Documentaries',
 ];
 
+// Display names for categories (the values stay the same in URLs/data)
+export const CATEGORY_LABELS = {
+  All: 'All',
+  Recipes: 'Recipes',
+  'Regional Styles': 'By region',
+  'Cooking Techniques': 'Cooking tips',
+  'Street Food & Reviews': 'Famous shops',
+  Documentaries: 'Stories & history',
+};
+export const categoryLabel = (c) => CATEGORY_LABELS[c] || c;
+
+// Display names for topic chips
+const TOPIC_LABELS = {
+  'Trending 500K+': 'Popular',
+  'Veg / Kathal': 'Veg / Jackfruit',
+  'Kachchi Dum': 'Raw meat dum',
+};
+export const topicLabel = (t) => TOPIC_LABELS[t] || t;
+
 export const TOPIC_PILLS = [
   'Hyderabadi',
   'Lucknowi',
@@ -36,10 +55,10 @@ export const LANGUAGE_FILTERS = [
 ];
 
 export const DURATION_FILTERS = [
-  { id: 'all', label: 'Any Duration' },
-  { id: 'quick', label: 'Quick (<10m)' },
-  { id: 'standard', label: 'Standard (10–30m)' },
-  { id: 'masterclass', label: 'Masterclass (30m+)' },
+  { id: 'all', label: 'Any length' },
+  { id: 'quick', label: 'Short (under 10 min)' },
+  { id: 'standard', label: 'Medium (10–30 min)' },
+  { id: 'masterclass', label: 'Long (30 min+)' },
 ];
 
 export function detectCategory(title = '', description = '', channel = '') {

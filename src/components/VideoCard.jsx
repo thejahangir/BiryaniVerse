@@ -19,14 +19,14 @@ function getPrimaryBadge(video, isCooked) {
   if (video.isViral) {
     return {
       icon: Flame,
-      label: 'Viral 1M+',
+      label: '10 lakh+ views',
       className: 'bg-saffron text-white',
     };
   }
   if (video.isTrending) {
     return {
       icon: TrendingUp,
-      label: 'Trending',
+      label: 'Popular',
       className:
         'bg-cream dark:bg-espresso border border-saffron/50 text-saffron-ink dark:text-saffron',
     };

@@ -3,7 +3,7 @@ export default function SidesPanel({ region, pairings, onSearchPairing }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-taupe-600 dark:text-taupe-300">
-        What is served with a {region === 'Other' ? '' : `${region} `}biryani to complete the dastarkhwan.
+        Dishes usually served with {region === 'Other' ? '' : `${region} `}biryani.
       </p>
       <ul className="space-y-2.5">
         {pairings.map((side) => (

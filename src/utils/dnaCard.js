@@ -168,7 +168,7 @@ export async function renderDnaCard(dna, rank) {
   ctx.fillText('B I R Y A N I V E R S E', 80, 120);
   ctx.fillStyle = C.cream;
   ctx.font = '700 96px "Playfair Display", serif';
-  ctx.fillText('My Biryani DNA', 80, 225);
+  ctx.fillText('My Biryani Taste', 80, 225);
   ctx.fillStyle = C.muted;
   ctx.font = '600 32px "DM Sans", sans-serif';
   const regionCount = dna.mix.filter((m) => m.region !== 'Other').length;
@@ -220,8 +220,8 @@ export async function renderDnaCard(dna, rank) {
   ctx.textAlign = 'left';
   ctx.fillStyle = C.muted;
   ctx.font = '600 26px "DM Sans", sans-serif';
-  ctx.fillText('YOU LEAN', 120, 1095);
-  ctx.fillText('GO-TO', 600, 1095);
+  ctx.fillText('I LIKE IT', 120, 1095);
+  ctx.fillText('FAVOURITE', 600, 1095);
   ctx.fillStyle = C.cream;
   ctx.font = '700 44px "Playfair Display", serif';
   const lean = dna.leans.join(' & ');
@@ -231,7 +231,7 @@ export async function renderDnaCard(dna, rank) {
   ctx.textAlign = 'center';
   ctx.fillStyle = C.saffron;
   ctx.font = '700 30px "DM Sans", sans-serif';
-  ctx.fillText('Find yours at biryaniverse.shop', W / 2, 1270);
+  ctx.fillText('Make yours at biryaniverse.shop', W / 2, 1270);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }

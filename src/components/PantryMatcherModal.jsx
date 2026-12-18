@@ -115,7 +115,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="What is in my kitchen matcher"
+      aria-label="What can I cook?"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
     >
       <div
@@ -131,10 +131,10 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             </div>
             <div>
               <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">
-                What&apos;s in My Kitchen?
+                What can I cook?
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                Match your pantry grains, cookware & time to the ideal biryani style
+                Tell us what you have at home and we will suggest a biryani
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close kitchen matcher"
+            aria-label="Close"
             className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -155,13 +155,13 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Wheat className="w-3.5 h-3.5 text-saffron" />
-                Rice on Hand
+                Which rice do you have?
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { id: 'any', label: 'Any Rice' },
+                  { id: 'any', label: 'Any rice' },
                   { id: 'basmati', label: 'Basmati' },
-                  { id: 'short', label: 'Seeraga Samba / Kaima' },
+                  { id: 'short', label: 'Small-grain rice (Seeraga Samba / Kaima)' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -182,11 +182,11 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Flame className="w-3.5 h-3.5 text-saffron" />
-                Cookware
+                Which pot do you have?
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { id: 'handi', label: 'Heavy Handi / Pot' },
+                  { id: 'handi', label: 'Heavy pot (handi)' },
                   { id: 'pressure', label: 'Pressure Cooker' },
                 ].map((opt) => (
                   <button
@@ -208,12 +208,12 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Clock className="w-3.5 h-3.5 text-leaf" />
-                Time Budget
+                How much time do you have?
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { id: 'quick', label: 'Quick (<45m)' },
-                  { id: 'weekend', label: 'Full Dum Session' },
+                  { id: 'quick', label: 'Under 45 minutes' },
+                  { id: 'weekend', label: '2 hours or more' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -234,12 +234,12 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Sparkles className="w-3.5 h-3.5 text-saffron" />
-                Pantry Aromatics
+                Do you have saffron and kewra?
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { id: 'royal', label: 'Saffron & Kewra Ready' },
-                  { id: 'everyday', label: 'No Saffron / Everyday' },
+                  { id: 'royal', label: 'Yes, I have them' },
+                  { id: 'everyday', label: 'No, keep it simple' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -261,7 +261,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
           {/* Live Recommendations */}
           <div className="space-y-2.5">
             <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream">
-              Recommended Biryani Styles for Your Setup
+              Biryanis you can make
             </h3>
 
             {recommendations.map((rec) => (
@@ -286,7 +286,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white shrink-0 transition-colors cursor-pointer"
                 >
-                  Find Videos
+                  Show videos
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>

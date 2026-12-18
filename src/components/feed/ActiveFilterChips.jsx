@@ -1,5 +1,6 @@
 import { RotateCcw, X } from 'lucide-react';
 import { DURATION_LABELS } from '../../utils/filterVideos';
+import { categoryLabel, topicLabel } from '../../utils/videoEnrichment';
 import { getOccasion } from '../../data/occasions';
 
 const STYLES = {
@@ -13,14 +14,14 @@ const STYLES = {
 function getActiveChips(f) {
   const search = f.search.trim();
   return [
-    f.category !== 'All' && { key: 'category', label: f.category, style: 'saffron', patch: { category: 'All' } },
+    f.category !== 'All' && { key: 'category', label: categoryLabel(f.category), style: 'saffron', patch: { category: 'All' } },
     f.collection && {
       key: 'collection',
       label: getOccasion(f.collection)?.title || f.collection,
       style: 'saffron',
       patch: { collection: '' },
     },
-    f.topic && { key: 'topic', label: f.topic, style: 'leaf', patch: { topic: '' } },
+    f.topic && { key: 'topic', label: topicLabel(f.topic), style: 'leaf', patch: { topic: '' } },
     f.chef && { key: 'chef', label: `Chef: ${f.chef}`, style: 'solid', patch: { chef: '' } },
     f.protein !== 'All' && { key: 'protein', label: f.protein, style: 'plain', patch: { protein: 'All' } },
     f.language !== 'All' && { key: 'language', label: f.language, style: 'plain', patch: { language: 'All' } },
@@ -43,7 +44,7 @@ export default function ActiveFilterChips({ filterState, resultCount, onClearFil
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-xs">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-semibold text-taupe-600 dark:text-taupe-300 mr-1">
-          {resultCount} {resultCount === 1 ? 'result' : 'results'}:
+          {resultCount} {resultCount === 1 ? 'video' : 'videos'}:
         </span>
         {chips.map((chip) => (
           <button
@@ -65,7 +66,7 @@ export default function ActiveFilterChips({ filterState, resultCount, onClearFil
         className="inline-flex items-center gap-1 font-bold text-saffron hover:underline cursor-pointer"
       >
         <RotateCcw className="w-3 h-3" aria-hidden="true" />
-        Reset all
+        Clear all
       </button>
     </div>
   );

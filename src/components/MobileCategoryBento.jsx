@@ -4,10 +4,10 @@ import { Compass, Film, Flame, Sparkles, UtensilsCrossed } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'All', label: 'All', icon: Sparkles },
-  { id: 'Regional Styles', label: 'Regional', icon: Compass },
-  { id: 'Cooking Techniques', label: 'Techniques', icon: Flame },
-  { id: 'Street Food & Reviews', label: 'Street Food', icon: UtensilsCrossed },
-  { id: 'Documentaries', label: 'Documentaries', icon: Film },
+  { id: 'Regional Styles', label: 'By region', icon: Compass },
+  { id: 'Cooking Techniques', label: 'Cooking tips', icon: Flame },
+  { id: 'Street Food & Reviews', label: 'Famous shops', icon: UtensilsCrossed },
+  { id: 'Documentaries', label: 'Stories', icon: Film },
 ];
 
 /**
@@ -29,7 +29,7 @@ export default function MobileCategoryBento({ activeCategory, onCategoryChange }
   }, [activeCategory]);
 
   return (
-    <nav aria-label="Explore categories" className="md:hidden -mx-4">
+    <nav aria-label="Browse videos" className="md:hidden -mx-4">
       <div ref={rowRef} className="relative flex gap-2 overflow-x-auto pl-4 pr-10 py-0.5 snap-x scroll-pl-4 [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {CATEGORIES.map(({ id, label, icon: Icon }) => {
           const isActive = activeCategory === id;

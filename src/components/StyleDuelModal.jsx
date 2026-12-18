@@ -8,8 +8,8 @@ import { youtubeThumb } from '../utils/thumbnails';
 const ROWS = [
   { key: 'meat', label: 'Meat', icon: Flame },
   { key: 'rice', label: 'Rice', icon: Wheat },
-  { key: 'finish', label: 'Finish', icon: Scale },
-  { key: 'flame', label: 'On the flame', icon: Clock },
+  { key: 'finish', label: 'Final touch', icon: Scale },
+  { key: 'flame', label: 'Cooking time', icon: Clock },
 ];
 
 function SideCard({ side, video, onWatch, onSearch }) {
@@ -58,7 +58,7 @@ function SideCard({ side, video, onWatch, onSearch }) {
             </span>
             <span className="min-w-0">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-saffron">
-                Watch this one
+                Watch this recipe
               </span>
               <span className="block text-xs font-semibold text-charcoal dark:text-cream line-clamp-2">
                 {video.title}
@@ -110,7 +110,7 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Cook this or that"
+      aria-label="Help me choose"
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="absolute inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
@@ -118,7 +118,7 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-sand dark:border-umber bg-white/90 dark:bg-charcoal/90">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-saffron">
-              Cook this or that
+              Help me choose
             </span>
             <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-snug">
               {duel.question}
@@ -127,7 +127,7 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close cook this or that"
+            aria-label="Close"
             className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />

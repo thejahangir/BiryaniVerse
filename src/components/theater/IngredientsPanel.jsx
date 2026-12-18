@@ -52,7 +52,7 @@ export default function IngredientsPanel({
       </div>
 
       <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
-        {cookAlong.generatedFor}. Tick items off as you gather them
+        Amounts for a home kitchen. Tick each item once you have it ready
         {ticked > 0 ? ` · ${ticked} of ${total} ready` : ''}.
       </p>
 
@@ -116,7 +116,7 @@ export default function IngredientsPanel({
             Open list
           </button>
         ) : (
-          <span className="text-[11px] text-taupe-600 dark:text-taupe-300">Combine recipes, share on WhatsApp</span>
+          <span className="text-[11px] text-taupe-600 dark:text-taupe-300">Add more recipes and send the list on WhatsApp</span>
         )}
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { scrollBehavior } from '../utils/motion';
 import { Bookmark, Compass, Download, Globe2, Scale, UtensilsCrossed } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
-import { CATEGORIES } from '../utils/videoEnrichment';
+import { CATEGORIES, categoryLabel } from '../utils/videoEnrichment';
 
 export default function Footer({
   onCategoryChange,
@@ -26,8 +26,8 @@ export default function Footer({
               />
             </div>
             <p className="text-xs sm:text-sm text-taupe-200 leading-relaxed max-w-md">
-              A curated culinary video hub featuring authentic biryani recipes, regional styles,
-              dum cooking techniques, street-food trails, and food-history documentaries.
+              Biryani videos from all over India in one place: home recipes, cooking tips,
+              famous shops and the stories behind each biryani.
             </p>
             <p className="text-xs text-taupe-450">
               Press{' '}
@@ -40,7 +40,7 @@ export default function Footer({
 
           <div className="md:col-span-4 space-y-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-saffron">
-              Browse Categories
+              Browse
             </h4>
             <div className="grid grid-cols-2 gap-2 text-xs sm:text-sm text-taupe-200">
               {CATEGORIES.map((cat) => (
@@ -53,7 +53,7 @@ export default function Footer({
                   }}
                   className="text-left hover:text-saffron transition-colors cursor-pointer"
                 >
-                  {cat}
+                  {categoryLabel(cat)}
                 </button>
               ))}
             </div>
@@ -61,7 +61,7 @@ export default function Footer({
 
           <div className="md:col-span-3 space-y-2.5 text-xs sm:text-sm text-taupe-200">
             <h4 className="text-xs font-bold uppercase tracking-wider text-saffron">
-              Culinary Tools
+              Helpful tools
             </h4>
             <div className="flex flex-col gap-2 items-start">
               <button
@@ -70,7 +70,7 @@ export default function Footer({
                 className="inline-flex items-center gap-2 hover:text-saffron transition-colors cursor-pointer"
               >
                 <Globe2 className="w-3.5 h-3.5 text-saffron" />
-                Biryani Atlas
+                Biryani map
               </button>
               <button
                 type="button"
@@ -78,7 +78,7 @@ export default function Footer({
                 className="inline-flex items-center gap-2 hover:text-saffron transition-colors cursor-pointer"
               >
                 <Scale className="w-3.5 h-3.5 text-saffron" />
-                Cook this or that
+                Help me choose
               </button>
               <button
                 type="button"
@@ -86,7 +86,7 @@ export default function Footer({
                 className="inline-flex items-center gap-2 hover:text-saffron transition-colors cursor-pointer"
               >
                 <UtensilsCrossed className="w-3.5 h-3.5 text-saffron" />
-                Pantry Matcher
+                What can I cook?
               </button>
               <button
                 type="button"
@@ -94,7 +94,7 @@ export default function Footer({
                 className="inline-flex items-center gap-2 hover:text-saffron transition-colors cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5 text-saffron" />
-                Biryani Passport
+                My cooking
               </button>
               <button
                 type="button"
@@ -119,7 +119,7 @@ export default function Footer({
         </div>
 
         <div className="mt-8 pt-6 border-t border-umber flex flex-wrap items-center justify-between gap-3 text-xs text-taupe-450">
-          <span>BiryaniVerse • Curated Biryani Video Hub</span>
+          <span>BiryaniVerse • Biryani videos in one place</span>
           <span>Designed &amp; Developed by Jahangir A</span>
         </div>
       </div>

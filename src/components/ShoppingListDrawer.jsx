@@ -133,8 +133,8 @@ export default function ShoppingListDrawer({
               >
                 <PackageCheck className="w-4 h-4" />
                 {staples.every((k) => haveKeys.includes(k))
-                  ? 'Put pantry staples back on the list'
-                  : 'I already have the pantry staples (salt, oil, whole spices)'}
+                  ? 'Put the basics back on the list'
+                  : 'I already have the basics (salt, oil, spices)'}
               </button>
 
               {grouped.map(([group, groupItems]) => (

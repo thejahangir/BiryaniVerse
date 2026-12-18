@@ -291,7 +291,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
       ref={containerRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Hands-free cook mode: ${plan.recipeName}`}
+      aria-label={`Cook step by step: ${plan.recipeName}`}
       className="fixed inset-0 z-[80] flex flex-col bg-espresso text-cream"
     >
       {/* Top bar */}
@@ -311,7 +311,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
               if (!next) window.speechSynthesis.cancel();
             }}
             aria-pressed={readAloud}
-            aria-label={readAloud ? 'Stop reading steps aloud' : 'Read steps aloud'}
+            aria-label={readAloud ? 'Stop reading steps out loud' : 'Read steps out loud'}
             className={`p-3 rounded-full border cursor-pointer ${readAloud ? 'bg-saffron border-saffron text-white' : 'border-umber-light text-cream'}`}
           >
             {readAloud ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
@@ -322,7 +322,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
             type="button"
             onClick={() => (listening ? stopListening() : startListening())}
             aria-pressed={listening}
-            aria-label={listening ? 'Turn off voice commands' : 'Turn on voice commands'}
+            aria-label={listening ? 'Stop voice control' : 'Control with your voice'}
             className={`p-3 rounded-full border cursor-pointer ${listening ? 'bg-leaf border-leaf text-white' : 'border-umber-light text-cream'}`}
           >
             {listening ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
@@ -331,7 +331,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
         <button
           type="button"
           onClick={handleClose}
-          aria-label="Exit cook mode"
+          aria-label="Close"
           className="p-3 rounded-full bg-umber hover:bg-saffron text-cream cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -347,7 +347,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
           <div>
             <p className="text-sm font-semibold text-taupe-300">
               {formatDuration(step.minutes)}
-              {step.parallel ? ' · alongside the step before' : step.passive ? ' · hands-off' : ''}
+              {step.parallel ? ' · do this at the same time' : step.passive ? ' · just wait' : ''}
             </p>
             <h2 className="font-serif text-3xl sm:text-5xl font-bold leading-tight mt-1">{step.title}</h2>
             <p className="text-lg sm:text-2xl leading-relaxed text-taupe-200 mt-3">{step.detail}</p>
@@ -396,7 +396,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
                 layers={plan.layers}
                 filled={layersFilled}
                 onFilledChange={setLayersFilled}
-                title='Say "next layer" as you add each one'
+                title='Say "next layer" after adding each layer'
               />
             </div>
           )}
@@ -410,7 +410,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
             {voiceError ||
               (heard
                 ? `Heard: “${heard}”`
-                : 'Listening. Say “next”, “back”, “repeat”, “start timer” or “pause”.')}
+                : 'Listening. Say “next”, “back”, “repeat”, “start timer” or “pause”. You can also say “agla” or “phir se”.')}
           </p>
         )}
         <div className="max-w-3xl mx-auto grid grid-cols-3 gap-2 sm:gap-3">
@@ -438,7 +438,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
             onClick={() => (isLast ? handleClose() : go(1))}
             className="inline-flex items-center justify-center gap-2 py-4 rounded-2xl bg-saffron hover:bg-saffron-hover text-white text-lg font-bold cursor-pointer"
           >
-            {isLast ? 'Finish' : 'Next'}
+            {isLast ? 'Done' : 'Next'}
             {!isLast && <ChevronRight className="w-6 h-6" />}
           </button>
         </div>

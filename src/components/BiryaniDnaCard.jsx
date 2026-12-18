@@ -23,7 +23,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
     return (
       <div className="p-4 rounded-2xl border border-dashed border-sand dark:border-umber text-sm text-taupe-600 dark:text-taupe-300 flex items-start gap-2">
         <Dna className="w-4 h-4 mt-0.5 text-saffron shrink-0" aria-hidden="true" />
-        Watch or cook a few biryanis and your Biryani DNA card appears here, ready to share.
+        Watch or cook a few biryanis and your biryani taste card will appear here, ready to share.
       </div>
     );
   }
@@ -39,23 +39,23 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
   const download = () => {
     const a = document.createElement('a');
     a.href = image.url;
-    a.download = 'my-biryani-dna.png';
+    a.download = 'my-biryani-taste.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
   };
 
   const share = async () => {
-    const file = new File([image.blob], 'my-biryani-dna.png', { type: 'image/png' });
+    const file = new File([image.blob], 'my-biryani-taste.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'My Biryani DNA', text: 'My Biryani DNA, from biryaniverse.shop' });
+        await navigator.share({ files: [file], title: 'My biryani taste', text: 'My biryani taste, from biryaniverse.shop' });
       } catch {
         // Share sheet dismissed
       }
     } else {
       download();
-      setStatus('Saved the image. Post it from your gallery.');
+      setStatus('Image saved. You can post it from your gallery.');
     }
   };
 
@@ -64,9 +64,9 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
           <Dna className="w-4 h-4 text-saffron" aria-hidden="true" />
-          Biryani DNA
+          My biryani taste
         </h3>
-        <span className="text-[11px] text-taupe-600 dark:text-taupe-300">From what you cook and watch</span>
+        <span className="text-[11px] text-taupe-600 dark:text-taupe-300">From what you watch and cook</span>
       </div>
 
       <div className="flex h-3 rounded-full overflow-hidden" role="img" aria-label={dna.mix.map((m) => `${m.region} ${Math.round(m.share * 100)}%`).join(', ')}>
@@ -85,7 +85,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
 
       {image ? (
         <>
-          <img src={image.url} alt="Your Biryani DNA card" className="w-full rounded-xl border border-sand dark:border-umber" />
+          <img src={image.url} alt="Your biryani taste card" className="w-full rounded-xl border border-sand dark:border-umber" />
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={share} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover cursor-pointer">
               <Share2 className="w-4 h-4" />
@@ -106,7 +106,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
           className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-sm font-bold bg-charcoal dark:bg-cream text-cream dark:text-charcoal hover:bg-saffron dark:hover:bg-saffron dark:hover:text-white disabled:opacity-60 cursor-pointer"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Dna className="w-4 h-4" />}
-          Make my DNA card
+          Make my taste card
         </button>
       )}
     </div>

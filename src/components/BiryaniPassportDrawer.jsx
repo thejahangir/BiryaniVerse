@@ -17,11 +17,11 @@ const REGIONAL_STAMPS = [
 ];
 
 function getChefRank(count) {
-  if (count >= 10) return 'Grand Bawarchi';
-  if (count >= 5) return 'Royal Rakabdar';
-  if (count >= 2) return 'Deccan Explorer';
-  if (count >= 1) return 'Apprentice Khansama';
-  return 'Tasting Enthusiast';
+  if (count >= 10) return 'Biryani Master';
+  if (count >= 5) return 'Expert Cook';
+  if (count >= 2) return 'Home Cook';
+  if (count >= 1) return 'Beginner Cook';
+  return 'Just Started';
 }
 
 export default function BiryaniPassportDrawer({
@@ -59,7 +59,7 @@ export default function BiryaniPassportDrawer({
   const rank = getChefRank(cookedVideos.length);
 
   const handleSharePassport = async () => {
-    const text = `My BiryaniVerse Passport — Rank: ${rank} | ${cookedVideos.length} biryanis cooked across ${earnedRegions.size}/7 regional styles!`;
+    const text = `I have cooked ${cookedVideos.length} biryanis in ${earnedRegions.size} of 7 styles on BiryaniVerse. My level: ${rank}! https://biryaniverse.shop`;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -86,7 +86,7 @@ export default function BiryaniPassportDrawer({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Biryani Passport and Cook Journal"
+        aria-label="My cooking"
         className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -99,10 +99,10 @@ export default function BiryaniPassportDrawer({
             </div>
             <div>
               <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
-                Biryani Passport
+                My cooking
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                Rank: <strong className="text-saffron">{rank}</strong>
+                Level: <strong className="text-saffron">{rank}</strong>
               </p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function BiryaniPassportDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Biryani Passport"
+            aria-label="Close"
             className="p-2 rounded-full hover:bg-sand/60 dark:hover:bg-charcoal text-charcoal dark:text-cream cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -123,7 +123,7 @@ export default function BiryaniPassportDrawer({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-[10px] uppercase tracking-widest font-bold text-saffron">
-                  Culinary Rank
+                  Your level
                 </span>
                 <h3 className="font-serif text-2xl font-bold">{rank}</h3>
               </div>
@@ -148,13 +148,13 @@ export default function BiryaniPassportDrawer({
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-espresso border border-umber">
-                <span className="text-taupe-300 block">Dishes Cooked</span>
+                <span className="text-taupe-300 block">Biryanis cooked</span>
                 <strong className="text-lg font-bold text-saffron">
                   {cookedVideos.length}
                 </strong>
               </div>
               <div className="p-3 rounded-xl bg-espresso border border-umber">
-                <span className="text-taupe-300 block">Regions Mastered</span>
+                <span className="text-taupe-300 block">Styles tried</span>
                 <strong className="text-lg font-bold text-leaf-light">
                   {earnedRegions.size} / {REGIONAL_STAMPS.length}
                 </strong>
@@ -164,7 +164,7 @@ export default function BiryaniPassportDrawer({
             {/* Regional Stamps */}
             <div>
               <span className="text-[10px] uppercase tracking-wider font-bold text-taupe-300 block mb-2">
-                Regional Stamps
+                Styles you have cooked
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {REGIONAL_STAMPS.map((region) => {
@@ -200,14 +200,14 @@ export default function BiryaniPassportDrawer({
           <div className="space-y-3">
             <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
               <NotebookPen className="w-4 h-4 text-saffron" />
-              My Kitchen Journal ({journalEntries.length})
+              My notes ({journalEntries.length})
             </h3>
 
             {journalEntries.length === 0 ? (
               <div className="p-6 rounded-2xl border border-dashed border-sand dark:border-umber text-center bg-white/60 dark:bg-charcoal/60">
                 <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
-                  Open any video and click <strong>&ldquo;Cooked It&rdquo;</strong> or save a kitchen
-                  note to earn regional stamps and log your spice tweaks!
+                  After you cook a biryani, open its video and tap <strong>&ldquo;Cooked it&rdquo;</strong>.
+                  It will show up here with your notes.
                 </p>
               </div>
             ) : (

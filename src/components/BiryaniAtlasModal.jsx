@@ -34,7 +34,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Interactive South Asia Biryani Atlas"
+      aria-label="Biryani map of India"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
     >
       <div
@@ -51,10 +51,10 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
             </div>
             <div>
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal dark:text-cream">
-                South Asia Biryani Atlas
+                Biryani map of India
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                Click any city pin to trace spice routes, signature rice & regional videos
+                Tap a city to see its biryani, the rice it uses and where to eat it
               </p>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Biryani Atlas"
+            aria-label="Close the map"
             className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -77,7 +77,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
               viewBox={ATLAS_VIEWBOX}
               className="w-full max-w-[420px] h-auto select-none drop-shadow-sm"
               role="img"
-              aria-label="Map of regional biryani traditions across South Asia"
+              aria-label="Map of biryani cities"
             >
               {/* Subtle Stylized Subcontinent Silhouette */}
               <path
@@ -172,7 +172,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
 
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 block">
-                      Culinary Lineage
+                      History
                     </span>
                     <h3 className="font-serif text-2xl font-bold text-charcoal dark:text-cream mt-0.5">
                       {selectedPin.route}
@@ -187,14 +187,14 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                     <div className="flex items-center gap-2 text-xs">
                       <Wheat className="w-4 h-4 text-saffron shrink-0" />
                       <span className="text-charcoal dark:text-cream">
-                        <strong>Signature Rice:</strong> {selectedPin.rice}
+                        <strong>Rice used:</strong> {selectedPin.rice}
                       </span>
                     </div>
                     <div className="flex items-start gap-2 text-xs">
                       <Store className="w-4 h-4 text-leaf shrink-0 mt-0.5" />
                       <span className="text-taupe-700 dark:text-taupe-200">
                         <strong className="text-charcoal dark:text-cream">
-                          Iconic Houses:
+                          Famous places to eat:
                         </strong>{' '}
                         {selectedPin.streetSpots.join(' • ')}
                       </span>

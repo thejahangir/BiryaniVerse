@@ -21,7 +21,7 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
         <h2 id="occasions-heading" className="font-serif text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
           Cook for the occasion
         </h2>
-        <span className="text-xs text-taupe-600 dark:text-taupe-300">Follows the calendar</span>
+        <span className="text-xs text-taupe-600 dark:text-taupe-300">Changes with the season</span>
       </div>
       <div className="-mx-4 sm:mx-0 flex gap-3 overflow-x-auto px-4 sm:px-0 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {occasions.map((o) => {

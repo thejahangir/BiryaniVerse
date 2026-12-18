@@ -1,5 +1,5 @@
 import { Clock, Leaf, SlidersHorizontal, X } from 'lucide-react';
-import { PROTEIN_FILTERS, TOPIC_PILLS } from '../utils/videoEnrichment';
+import { PROTEIN_FILTERS, TOPIC_PILLS, topicLabel } from '../utils/videoEnrichment';
 
 // Veg is already covered by the "Veg / Kathal" topic chip.
 const PROTEIN_CHIPS = PROTEIN_FILTERS.filter(
@@ -63,7 +63,7 @@ export default function QuickFilterBar({
             active={selectedTopic === topic}
             onClick={() => onTopicChange(selectedTopic === topic ? '' : topic)}
           >
-            {topic === 'Trending 500K+' ? 'Trending' : topic}
+            {topicLabel(topic)}
           </Chip>
         ))}
 

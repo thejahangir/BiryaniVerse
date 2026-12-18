@@ -18,7 +18,8 @@ import {
   getCookAlongForVideo,
   REGIONAL_PAIRINGS,
 } from '../data/culinaryCompanion';
-import { formatDuration, getCookPlan, METHOD_LABELS } from '../data/cookPlan';
+import { formatDuration, getCookPlan, METHOD_SHORT } from '../data/cookPlan';
+import { categoryLabel } from '../utils/videoEnrichment';
 import { describeHeat, getFlavourProfile } from '../utils/flavourProfile';
 import { getRegionTheme, regionPattern, regionVars } from '../data/regionThemes';
 import { youtubeThumb } from '../utils/thumbnails';
@@ -35,10 +36,10 @@ import StepsPanel, { formatClock } from './theater/StepsPanel';
 const TABS = [
   { id: 'ingredients', label: 'Ingredients' },
   { id: 'steps', label: 'Steps' },
-  { id: 'plan', label: 'Plan' },
+  { id: 'plan', label: 'Timing' },
   { id: 'sides', label: 'Sides' },
-  { id: 'nextday', label: 'Next day' },
-  { id: 'journal', label: 'Journal' },
+  { id: 'nextday', label: 'Leftovers' },
+  { id: 'journal', label: 'Notes' },
 ];
 
 function TopButton({ onClick, label, active, activeClass, children, showLabel, ...rest }) {
@@ -319,17 +320,17 @@ export default function TheaterModal({
             {video.region === 'Other' ? 'Biryani' : video.region}
           </span>
           <span className="hidden sm:inline-block shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cream dark:bg-espresso text-taupe-700 dark:text-taupe-200">
-            {video.category}
+            {categoryLabel(video.category)}
           </span>
 
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
             {wakeLockSupported && (
               <TopButton
                 onClick={toggleWakeLock}
-                label={wakeLockActive ? 'Screen will stay on' : 'Keep the screen on while cooking'}
+                label={wakeLockActive ? 'Screen will stay on' : 'Keep the phone screen on while cooking'}
                 active={wakeLockActive}
                 activeClass="bg-leaf text-white border-leaf"
-                showLabel={wakeLockActive ? 'Awake' : 'Keep awake'}
+                showLabel={wakeLockActive ? 'Screen on' : 'Keep screen on'}
                 aria-pressed={wakeLockActive}
               >
                 <Smartphone className="w-4 h-4" />
@@ -337,10 +338,10 @@ export default function TheaterModal({
             )}
             <TopButton
               onClick={() => onToggleCooked(video.id)}
-              label={isCooked ? 'Cooked: tap to undo' : 'Mark as cooked'}
+              label={isCooked ? 'You cooked this. Tap to undo' : 'I cooked this'}
               active={isCooked}
               activeClass="bg-leaf text-white border-leaf"
-              showLabel={isCooked ? 'Cooked' : 'Cooked it'}
+              showLabel={isCooked ? 'Cooked' : 'I cooked it'}
               aria-pressed={isCooked}
             >
               <Award className="w-4 h-4" />
@@ -359,7 +360,7 @@ export default function TheaterModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close theater player"
+              aria-label="Close video"
               className="ml-0.5 w-9 h-9 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -399,7 +400,7 @@ export default function TheaterModal({
               {/* Stage chips: one swipeable row */}
               <div className="flex items-center gap-1.5 overflow-x-auto px-4 sm:px-5 py-2 bg-white dark:bg-charcoal border-b border-sand dark:border-umber [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 shrink-0 mr-1">
-                  Jump to
+                  Skip to
                 </span>
                 {chapters.map((ch) => {
                   const active = startSeconds === ch.seconds && ch.seconds > 0;
@@ -447,11 +448,11 @@ export default function TheaterModal({
                   <span>· {video.language}</span>
                   {video.isViral ? (
                     <span className="inline-flex items-center gap-0.5 font-bold text-saffron-ink dark:text-saffron">
-                      · <Flame className="w-3 h-3" aria-hidden="true" /> Viral
+                      · <Flame className="w-3 h-3" aria-hidden="true" /> 10 lakh+ views
                     </span>
                   ) : video.isTrending ? (
                     <span className="inline-flex items-center gap-0.5 font-bold text-saffron-ink dark:text-saffron">
-                      · <TrendingUp className="w-3 h-3" aria-hidden="true" /> Trending
+                      · <TrendingUp className="w-3 h-3" aria-hidden="true" /> Popular
                     </span>
                   ) : null}
                 </div>
@@ -485,7 +486,7 @@ export default function TheaterModal({
 
             {/* Right: the cooking panel */}
             <aside
-              aria-label="Cook along"
+              aria-label="Cooking help"
               className="lg:col-span-5 lg:h-full lg:min-h-0 flex flex-col border-t lg:border-t-0 lg:border-l border-sand dark:border-umber bg-cream dark:bg-espresso"
             >
               {/* Recipe summary */}
@@ -505,7 +506,7 @@ export default function TheaterModal({
                       {cookAlong.recipeName}
                     </h3>
                     <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
-                      {describeHeat(flavour.heat)} heat · {METHOD_LABELS[cookPlan.method].split(':')[0]} ·{' '}
+                      {describeHeat(flavour.heat)} · {METHOD_SHORT[cookPlan.method]} ·{' '}
                       {formatDuration(cookPlan.totalMinutes)}
                     </p>
                   </div>
@@ -516,7 +517,7 @@ export default function TheaterModal({
               <div
                 ref={tabListRef}
                 role="tablist"
-                aria-label="Cook along sections"
+                aria-label="Cooking help sections"
                 className="sticky top-(--video-h) lg:static z-10 shrink-0 flex gap-0.5 overflow-x-auto px-3 sm:px-4 py-2 bg-cream/95 dark:bg-espresso/95 backdrop-blur border-y border-sand dark:border-umber [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {TABS.map((t) => {
@@ -638,7 +639,7 @@ export default function TheaterModal({
                 >
                   <Hand className="w-4 h-4" aria-hidden="true" />
                   Start cooking
-                  <span className="hidden sm:inline font-semibold opacity-85">· hands-free</span>
+                  <span className="hidden sm:inline font-semibold opacity-85">· step by step</span>
                 </button>
               </div>
             </aside>

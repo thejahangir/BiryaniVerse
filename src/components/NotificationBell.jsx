@@ -48,8 +48,8 @@ export default function NotificationBell({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Biryani alerts and viral discoveries"
-        title="Viral & Masterclass Alerts"
+        aria-label="Popular videos"
+        title="Popular videos"
         className="relative p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function NotificationBell({
               ref={dialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Trending and Masterclass Alerts"
+              aria-label="Popular videos"
               className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
                 open ? 'translate-x-0' : 'translate-x-full'
               }`}
@@ -93,12 +93,12 @@ export default function NotificationBell({
                   </div>
                   <div>
                     <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
-                      Viral & Masterclass Alerts
+                      Popular videos
                     </h2>
                     <p className="text-xs text-taupe-600 dark:text-taupe-300">
                       {unreadCount > 0
-                        ? `${unreadCount} unread 500K+ & deep-dive discoveries`
-                        : 'All viral biryani discoveries caught up'}
+                        ? `${unreadCount} new popular and detailed videos`
+                        : 'You have seen all new videos'}
                     </p>
                   </div>
                 </div>
@@ -149,10 +149,10 @@ export default function NotificationBell({
                   <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-sand dark:border-umber bg-white/70 dark:bg-charcoal/70">
                     <Bell className="w-8 h-8 text-saffron mx-auto mb-3 opacity-80" />
                     <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
-                      No Alerts Right Now
+                      Nothing new right now
                     </h3>
                     <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
-                      Load more biryani videos to discover trending 500K+ recipes and masterclasses.
+                      Popular videos and long, detailed recipes will show up here.
                     </p>
                   </div>
                 ) : (
@@ -191,7 +191,7 @@ export default function NotificationBell({
                               {item.isViral ? (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-saffron text-white">
                                   <Flame className="w-2.5 h-2.5" />
-                                  Viral 1M+
+                                  10 lakh+ views
                                 </span>
                               ) : item.isTrending ? (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
@@ -203,7 +203,7 @@ export default function NotificationBell({
                               {isMasterclass && (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-charcoal dark:bg-cream text-cream dark:text-charcoal">
                                   <Clock className="w-2.5 h-2.5" />
-                                  Masterclass
+                                  Detailed (30 min+)
                                 </span>
                               )}
 

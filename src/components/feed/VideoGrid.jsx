@@ -33,10 +33,10 @@ function StyleDuelPrompt({ onOpen }) {
     >
       <span>
         <span className="block text-[11px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron">
-          Can&rsquo;t decide? Cook this or that
+          Can&rsquo;t decide what to cook?
         </span>
         <span className="block font-serif text-base font-semibold text-charcoal dark:text-cream">
-          Kachchi or Pukki, Ambur or Dindigul
+          Compare two biryanis side by side and pick one
         </span>
       </span>
       <Scale className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />

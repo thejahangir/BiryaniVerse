@@ -35,7 +35,7 @@ export default function FeedFooter({
               onClick={onLoadMore}
               className="font-bold text-saffron-ink dark:text-saffron hover:underline cursor-pointer"
             >
-              Try loading more
+              Try again
             </button>
           </p>
         </div>

@@ -4,11 +4,11 @@
 import { getRecipeProfile } from '../data/culinaryCompanion';
 
 export const FLAVOUR_AXES = [
-  { key: 'heat', label: 'Heat' },
-  { key: 'richness', label: 'Richness' },
-  { key: 'tang', label: 'Tang' },
-  { key: 'aroma', label: 'Aroma' },
-  { key: 'spice', label: 'Spice' },
+  { key: 'heat', label: 'Spicy' },
+  { key: 'richness', label: 'Rich' },
+  { key: 'tang', label: 'Sour' },
+  { key: 'aroma', label: 'Fragrant' },
+  { key: 'spice', label: 'Masala' },
 ];
 
 const STYLE_BASE = {
@@ -69,6 +69,6 @@ export function averageProfile(videos) {
 
 export function describeHeat(heat) {
   if (heat <= 2) return 'Mild';
-  if (heat === 3) return 'Medium';
-  return 'Hot';
+  if (heat === 3) return 'Medium spicy';
+  return 'Spicy';
 }

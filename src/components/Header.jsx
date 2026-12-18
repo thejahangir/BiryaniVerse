@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
 import { POPULAR_SEARCH_SUGGESTIONS } from '../data/culinaryCompanion';
-import { CATEGORIES } from '../utils/videoEnrichment';
+import { CATEGORIES, categoryLabel } from '../utils/videoEnrichment';
 import NotificationBell from './NotificationBell';
 
 export default function Header({
@@ -136,7 +136,7 @@ export default function Header({
                   value={searchQuery}
                   onFocus={() => setSearchFocused(true)}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Search biryanis, chefs, regions, techniques..."
+                  placeholder="Search biryani, chef or city…"
                   aria-label="Search BiryaniVerse"
                   className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-all"
                 />
@@ -196,7 +196,7 @@ export default function Header({
                   <div>
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light mb-1.5">
                       <Sparkles className="w-3 h-3" />
-                      Popular Cravings & Styles
+                      Popular searches
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {filteredSuggestions.map((item) => (
@@ -224,11 +224,11 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenPassport}
-              title="Biryani Passport & Cook Journal"
+              title="My cooking: biryanis you have made and your notes"
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
             >
               <Award className="w-4 h-4 text-leaf dark:text-leaf-light" />
-              <span className="hidden lg:inline">Passport</span>
+              <span className="hidden lg:inline">My cooking</span>
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
                 {cookedCount}
               </span>
@@ -298,7 +298,7 @@ export default function Header({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search biryanis, chefs, regions..."
+                placeholder="Search biryani, chef or city…"
                 className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50"
               />
               {searchQuery && (
@@ -353,7 +353,7 @@ export default function Header({
                       : 'border-transparent text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
                   }`}
                 >
-                  {category}
+                  {categoryLabel(category)}
                 </button>
               );
             })}
@@ -363,27 +363,27 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenAtlas}
-              title="Interactive Biryani Atlas Map"
+              title="Biryani map of India: tap a city to see its biryani"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
             >
               <Map className="w-3.5 h-3.5 text-leaf dark:text-leaf-light" />
-              <span className="hidden lg:inline">Atlas</span>
+              <span className="hidden lg:inline">Biryani map</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenDuel}
-              title="Cook this or that"
+              title="Can't decide? Compare two biryanis and pick one"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
             >
               <Scale className="w-3.5 h-3.5 text-saffron" />
-              <span className="hidden lg:inline">Tonight</span>
+              <span className="hidden lg:inline">Help me choose</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenPantryMatcher}
-              title="What's in My Kitchen? Matcher"
+              title="Tell us what you have at home and we'll suggest a biryani"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 pantryActive
                   ? 'border-leaf bg-leaf/15 text-leaf dark:text-leaf-light'
@@ -391,7 +391,7 @@ export default function Header({
               }`}
             >
               <ChefHat className="w-3.5 h-3.5 text-saffron" />
-              <span className="hidden lg:inline">In My Kitchen</span>
+              <span className="hidden lg:inline">What can I cook?</span>
             </button>
 
             <button

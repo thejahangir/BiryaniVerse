@@ -14,7 +14,7 @@ export default function JournalPanel({
   return (
     <div className="space-y-4">
       <p className="text-xs text-taupe-600 dark:text-taupe-300">
-        Note what you changed and how hot it came out. It shows up in your Biryani Passport.
+        Write down what you changed and how spicy it was, so you remember next time. Your notes are saved in My cooking.
       </p>
 
       <div>
@@ -45,7 +45,7 @@ export default function JournalPanel({
           rows={5}
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
-          placeholder="e.g. Added 1½ tsp shahi jeera, 30 min dum on a cast-iron tawa…"
+          placeholder="e.g. Used less chilli, cooked 30 min on low flame, family loved it…"
           className="w-full p-3 rounded-xl text-sm bg-white dark:bg-charcoal border border-sand dark:border-umber text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/40"
         />
       </label>
@@ -60,7 +60,7 @@ export default function JournalPanel({
           }`}
         >
           <Award className="w-3.5 h-3.5" />
-          {isCooked ? 'Cooked: stamp earned' : 'I cooked this'}
+          {isCooked ? 'Marked as cooked' : 'I cooked this'}
         </button>
         <button
           type="button"

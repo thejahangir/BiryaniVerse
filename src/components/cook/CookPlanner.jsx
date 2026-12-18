@@ -71,10 +71,10 @@ export default function CookPlanner({ plan }) {
         <div>
           <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
             <AlarmClock className="w-4 h-4 text-saffron" aria-hidden="true" />
-            Plan by serving time
+            When should I start?
           </h3>
           <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
-            {formatDuration(plan.totalMinutes)} from first step to table
+            Takes {formatDuration(plan.totalMinutes)} in total, from start to serving
           </p>
         </div>
       </div>
@@ -96,7 +96,7 @@ export default function CookPlanner({ plan }) {
           ))}
         </div>
         <label className="flex flex-col text-[10px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
-          Eat at
+          Food ready by
           <input
             type="time"
             value={time}
@@ -117,7 +117,7 @@ export default function CookPlanner({ plan }) {
         >
           {tooLate ? (
             <>
-              You would have needed to start at {clock(startAt)}. The earliest you can eat is{' '}
+              Too late: you needed to start at {clock(startAt)}. The earliest it can be ready is{' '}
               <button type="button" className="underline font-bold cursor-pointer" onClick={() => {
                 const d = new Date(earliestServe.getTime() + 15 * 60_000);
                 const rounded = new Date(Math.ceil(d.getTime() / 900_000) * 900_000);
@@ -130,7 +130,7 @@ export default function CookPlanner({ plan }) {
               .
             </>
           ) : (
-            <>Start at {clock(startAt)}</>
+            <>Start cooking at {clock(startAt)}</>
           )}
         </p>
       )}
@@ -152,7 +152,7 @@ export default function CookPlanner({ plan }) {
               <span className="text-taupe-500 dark:text-taupe-400">
                 {' '}
                 · {formatDuration(step.minutes)}
-                {step.parallel ? ', alongside' : step.passive ? ', hands-off' : ''}
+                {step.parallel ? ', at the same time' : step.passive ? ', just wait' : ''}
               </span>
             </span>
           </li>
@@ -172,7 +172,7 @@ export default function CookPlanner({ plan }) {
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover disabled:opacity-50 cursor-pointer disabled:cursor-default"
         >
           <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
-          Add steps to calendar
+          Set phone reminders
         </button>
         {notificationsSupported() && (
           <button
@@ -187,15 +187,15 @@ export default function CookPlanner({ plan }) {
             }`}
           >
             {reminderState === 'on' ? <Check className="w-3.5 h-3.5" /> : <BellRing className="w-3.5 h-3.5" />}
-            {reminderState === 'on' ? 'Reminders on' : 'Remind me here'}
+            {reminderState === 'on' ? 'Reminders on' : 'Remind me on this page'}
           </button>
         )}
       </div>
       <p className="flex items-start gap-1 text-[10px] text-taupe-600 dark:text-taupe-300">
         <Clock className="w-3 h-3 mt-px shrink-0" aria-hidden="true" />
         {reminderState === 'denied'
-          ? 'Notifications are blocked for this site. Use the calendar file instead.'
-          : 'Calendar alarms work with the site closed. "Remind me here" needs this tab left open.'}
+          ? 'This site is not allowed to send alerts. Use "Set phone reminders" instead.'
+          : '"Set phone reminders" adds each step to your phone calendar with an alarm. "Remind me on this page" works only while this page stays open.'}
       </p>
     </div>
   );
