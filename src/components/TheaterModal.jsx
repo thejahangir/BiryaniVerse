@@ -2,28 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialog } from '../hooks/useDialog';
 import {
   Award,
-  Hand,
-  ShoppingBasket,
   Bookmark,
   Check,
-  CheckCircle2,
-  ChefHat,
-  Clock,
   ExternalLink,
   Flame,
-  MapPin,
-  NotebookPen,
+  Hand,
   Pause,
-  Sunrise,
-  Play,
-  RotateCcw,
   Share2,
   Smartphone,
-  Sparkles,
-  Timer,
   TrendingUp,
-  Users,
-  Utensils,
   X,
 } from 'lucide-react';
 import {
@@ -31,36 +18,47 @@ import {
   getCookAlongForVideo,
   REGIONAL_PAIRINGS,
 } from '../data/culinaryCompanion';
-import { formatScaledQuantity } from '../utils/formatQuantity';
-import NextDayDumPanel from './NextDayDumPanel';
-import { youtubeThumb } from '../utils/thumbnails';
-import { playTimerChime } from '../utils/chime';
 import { formatDuration, getCookPlan, METHOD_LABELS } from '../data/cookPlan';
 import { describeHeat, getFlavourProfile } from '../utils/flavourProfile';
 import { getRegionTheme, regionPattern, regionVars } from '../data/regionThemes';
+import { youtubeThumb } from '../utils/thumbnails';
+import { playTimerChime } from '../utils/chime';
 import CookPlanner from './cook/CookPlanner';
-import DonenessGuide from './cook/DonenessGuide';
 import FlavourRadar from './cook/FlavourRadar';
 import HandsFreeCookMode from './cook/HandsFreeCookMode';
-import LayeringDiagram from './cook/LayeringDiagram';
+import NextDayDumPanel from './NextDayDumPanel';
+import IngredientsPanel from './theater/IngredientsPanel';
+import JournalPanel from './theater/JournalPanel';
+import SidesPanel from './theater/SidesPanel';
+import StepsPanel, { formatClock } from './theater/StepsPanel';
 
-const SERVING_OPTIONS = [2, 4, 6, 10, 25, 50];
+const TABS = [
+  { id: 'ingredients', label: 'Ingredients' },
+  { id: 'steps', label: 'Steps' },
+  { id: 'plan', label: 'Plan' },
+  { id: 'sides', label: 'Sides' },
+  { id: 'nextday', label: 'Next day' },
+  { id: 'journal', label: 'Journal' },
+];
 
-function isSingularAmount(qty) {
-  return qty === '1' || /^[⅛¼½¾]$/.test(qty);
-}
-
-function displayUnit(qty, unit) {
-  const singular = isSingularAmount(qty);
-  if (unit === 'pc' || unit === 'pcs') return singular ? 'pc' : 'pcs';
-  if (unit === 'cup' || unit === 'cups') return singular ? 'cup' : 'cups';
-  return unit;
-}
-
-function formatTimerClock(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+function TopButton({ onClick, label, active, activeClass, children, showLabel, ...rest }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+        active
+          ? activeClass
+          : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
+      }`}
+      {...rest}
+    >
+      {children}
+      {showLabel && <span className="hidden md:inline">{showLabel}</span>}
+    </button>
+  );
 }
 
 export default function TheaterModal({
@@ -83,22 +81,22 @@ export default function TheaterModal({
 }) {
   const [shareToast, setShareToast] = useState(false);
   const [startSeconds, setStartSeconds] = useState(0);
-  const [activeCompanionTab, setActiveCompanionTab] = useState('cook');
+  const [tab, setTab] = useState('ingredients');
+  const [descOpen, setDescOpen] = useState(false);
 
-  // Cook-Along Scaler & Checklist
   const [servings, setServings] = useState(4);
   const [checkedIngredients, setCheckedIngredients] = useState({});
 
-  // Live Dum Timer State
+  // Step timers (keyed by cook-plan step id) and finished steps
   const [timerRemaining, setTimerRemaining] = useState({});
   const [runningTimerId, setRunningTimerId] = useState(null);
+  const [doneSteps, setDoneSteps] = useState([]);
+  const [cookModeOpen, setCookModeOpen] = useState(false);
 
-  // Kitchen Screen Wake Lock
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [wakeLockSupported, setWakeLockSupported] = useState(false);
   const wakeLockRef = useRef(null);
 
-  // Local Journal Draft
   const [noteDraft, setNoteDraft] = useState('');
   const [ratingDraft, setRatingDraft] = useState(0);
   const [journalSavedToast, setJournalSavedToast] = useState(false);
@@ -106,46 +104,57 @@ export default function TheaterModal({
   const cookAlong = useMemo(() => getCookAlongForVideo(video), [video]);
   const cookPlan = useMemo(() => (video ? getCookPlan(video) : null), [video]);
   const flavour = useMemo(() => getFlavourProfile(video), [video]);
-  const [cookModeOpen, setCookModeOpen] = useState(false);
   const chapters = useMemo(() => extractChaptersFromVideo(video), [video]);
   const pairings = useMemo(
     () => REGIONAL_PAIRINGS[video?.region] || REGIONAL_PAIRINGS.Other,
     [video]
   );
 
-  // Initialize state when switching videos
   const dialogRef = useRef(null);
+  const videoBoxRef = useRef(null);
+  const panelBodyRef = useRef(null);
+  const tabListRef = useRef(null);
+  const scrollerRef = useRef(null);
+  const [videoHeight, setVideoHeight] = useState(0);
   useDialog({ isOpen: Boolean(video), onClose: onClose, containerRef: dialogRef });
 
+  // Fresh state for each video (not when the journal is saved)
   useEffect(() => {
     if (!video) return;
     setStartSeconds(0);
+    setTab('ingredients');
+    setDescOpen(false);
     setServings(defaultServings || cookAlong.baseServings);
     setCookModeOpen(false);
     setCheckedIngredients({});
     setRunningTimerId(null);
-    const initialTimers = {};
-    cookAlong.timers.forEach((t) => {
-      initialTimers[t.id] = t.seconds;
-    });
-    setTimerRemaining(initialTimers);
+    setTimerRemaining({});
+    setDoneSteps([]);
+  }, [video, cookAlong, defaultServings]);
+
+  useEffect(() => {
+    if (!video) return;
     setNoteDraft(journalEntry?.note || '');
     setRatingDraft(journalEntry?.rating || 0);
-    setJournalSavedToast(false);
-  }, [video, cookAlong, journalEntry, defaultServings]);
+  }, [video, journalEntry]);
 
-  // Screen Wake Lock availability check & cleanup
+  // On phones the video sticks to the top; the tab bar sticks just below it
+  useEffect(() => {
+    const el = videoBoxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setVideoHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [video]);
+
   useEffect(() => {
     setWakeLockSupported(typeof navigator !== 'undefined' && 'wakeLock' in navigator);
     return () => {
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => {});
-        wakeLockRef.current = null;
-      }
+      wakeLockRef.current?.release().catch(() => {});
+      wakeLockRef.current = null;
     };
   }, []);
 
-  // Release wake lock when modal closes
   useEffect(() => {
     if (!video && wakeLockRef.current) {
       wakeLockRef.current.release().catch(() => {});
@@ -154,12 +163,13 @@ export default function TheaterModal({
     }
   }, [video]);
 
-  // Countdown tick for active dum timer
+  // Countdown for the running step timer
   useEffect(() => {
-    if (!runningTimerId) return;
+    if (!runningTimerId || !cookPlan) return undefined;
+    const step = cookPlan.steps.find((s) => s.id === runningTimerId);
     const interval = setInterval(() => {
       setTimerRemaining((prev) => {
-        const current = prev[runningTimerId] ?? 0;
+        const current = prev[runningTimerId] ?? step?.timerSeconds ?? 0;
         if (current <= 1) {
           setRunningTimerId(null);
           playTimerChime();
@@ -169,13 +179,12 @@ export default function TheaterModal({
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [runningTimerId]);
+  }, [runningTimerId, cookPlan]);
 
   useEffect(() => {
-    if (!video) return;
+    if (!video) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -187,6 +196,24 @@ export default function TheaterModal({
   }, [video, onClose]);
 
   if (!video) return null;
+
+  const theme = getRegionTheme(video.region);
+  const runningStep = cookPlan.steps.find((s) => s.id === runningTimerId);
+
+  // Show the new tab from its first line: reset the panel scroll on
+  // desktop; on phones bring the page back up to just under the tabs.
+  const selectTab = (id) => {
+    setTab(id);
+    const body = panelBodyRef.current;
+    if (!body) return;
+    body.scrollTop = 0;
+    const tabs = tabListRef.current;
+    const scroller = scrollerRef.current;
+    if (tabs && scroller) {
+      const gap = body.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom;
+      if (gap < 0) scroller.scrollTop += gap;
+    }
+  };
 
   const toggleWakeLock = async () => {
     if (!wakeLockSupported) return;
@@ -209,7 +236,6 @@ export default function TheaterModal({
   const handleShare = async () => {
     const shareUrl = new URL(window.location.href);
     shareUrl.searchParams.set('v', video.id);
-
     try {
       if (navigator.share) {
         await navigator.share({
@@ -221,7 +247,7 @@ export default function TheaterModal({
         await navigator.clipboard.writeText(shareUrl.toString());
       }
     } catch {
-      // Fallback gracefully
+      // Share sheet dismissed
     }
     setShareToast(true);
     setTimeout(() => setShareToast(false), 2400);
@@ -233,6 +259,45 @@ export default function TheaterModal({
     setTimeout(() => setJournalSavedToast(false), 2000);
   };
 
+  const toggleTimer = (step) =>
+    setRunningTimerId((current) => (current === step.id ? null : step.id));
+  const resetTimer = (step) => {
+    if (runningTimerId === step.id) setRunningTimerId(null);
+    setTimerRemaining((prev) => ({ ...prev, [step.id]: step.timerSeconds }));
+  };
+  const toggleDone = (id) => {
+    setDoneSteps((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+    if (runningTimerId === id) setRunningTimerId(null);
+  };
+
+  const relatedList = relatedVideos.length > 0 && (
+    <section aria-label="Watch next" className="order-last lg:order-none px-4 sm:px-5 pb-5">
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 mb-2">
+        Watch next
+      </h3>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {relatedVideos.map((rel) => (
+          <button
+            key={rel.id}
+            type="button"
+            onClick={() => onSelectVideo(rel)}
+            className="group flex items-start gap-2.5 min-w-0 text-left p-1.5 -m-1.5 rounded-xl hover:bg-white dark:hover:bg-charcoal cursor-pointer"
+          >
+            <span className="relative w-24 sm:w-20 shrink-0 aspect-video rounded-lg overflow-hidden bg-black">
+              <img src={youtubeThumb(rel, 'mqdefault')} alt="" loading="lazy" className="w-full h-full object-cover" />
+              <span className="absolute bottom-0.5 right-0.5 px-1 rounded text-[9px] font-bold tabular-nums bg-espresso/85 text-white">
+                {rel.durationFormatted}
+              </span>
+            </span>
+            <span className="min-w-0 text-xs font-semibold text-charcoal dark:text-cream line-clamp-3 sm:line-clamp-2 leading-snug group-hover:text-saffron">
+              {rel.title}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div
       ref={dialogRef}
@@ -241,148 +306,100 @@ export default function TheaterModal({
       aria-label={video.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 overflow-hidden"
     >
-      {/* Theater Backdrop */}
-      <div
-        className="fixed inset-0 bg-espresso/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
 
-      {/* Modal Window */}
       <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-hidden">
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-saffron text-white shrink-0">
-              {video.category}
-            </span>
-            <span
-              style={regionVars(video.region)}
-              title={`${video.region} · ${getRegionTheme(video.region).motif}`}
-              className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)"
+        {/* Top bar */}
+        <div className="flex items-center gap-2 px-3 sm:px-4 h-14 shrink-0 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
+          <span
+            style={regionVars(video.region)}
+            title={`${video.region} · ${theme.motif}`}
+            className="min-w-0 truncate px-2.5 py-1 rounded-full text-[11px] font-bold bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)"
+          >
+            {video.region === 'Other' ? 'Biryani' : video.region}
+          </span>
+          <span className="hidden sm:inline-block shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cream dark:bg-espresso text-taupe-700 dark:text-taupe-200">
+            {video.category}
+          </span>
+
+          <div className="ml-auto flex items-center gap-1.5 shrink-0">
+            {wakeLockSupported && (
+              <TopButton
+                onClick={toggleWakeLock}
+                label={wakeLockActive ? 'Screen will stay on' : 'Keep the screen on while cooking'}
+                active={wakeLockActive}
+                activeClass="bg-leaf text-white border-leaf"
+                showLabel={wakeLockActive ? 'Awake' : 'Keep awake'}
+                aria-pressed={wakeLockActive}
+              >
+                <Smartphone className="w-4 h-4" />
+              </TopButton>
+            )}
+            <TopButton
+              onClick={() => onToggleCooked(video.id)}
+              label={isCooked ? 'Cooked: tap to undo' : 'Mark as cooked'}
+              active={isCooked}
+              activeClass="bg-leaf text-white border-leaf"
+              showLabel={isCooked ? 'Cooked' : 'Cooked it'}
+              aria-pressed={isCooked}
             >
-              {video.region}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-leaf dark:text-leaf-light truncate">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              Watched
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Screen Wake Lock Toggle */}
-              {wakeLockSupported && (
-                <button
-                  type="button"
-                  onClick={toggleWakeLock}
-                  title="Prevent screen from sleeping while cooking"
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    wakeLockActive
-                      ? 'bg-leaf text-white border-leaf'
-                      : 'bg-cream dark:bg-espresso border-sand dark:border-umber text-charcoal dark:text-cream hover:border-leaf'
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">
-                    {wakeLockActive ? 'Screen Awake' : 'Keep Awake'}
-                  </span>
-                </button>
-              )}
-
-              {/* Cooked It Toggle */}
-              <button
-                type="button"
-                onClick={() => onToggleCooked(video.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                  isCooked
-                    ? 'bg-leaf text-white border-leaf'
-                    : 'bg-cream dark:bg-espresso border-sand dark:border-umber text-charcoal dark:text-cream hover:border-leaf'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5" />
-                <span>{isCooked ? 'Cooked!' : 'Cooked It'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onToggleSave(video.id)}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-              >
-                <Bookmark
-                  className={`w-3.5 h-3.5 ${
-                    isSaved ? 'fill-saffron text-saffron' : 'text-taupe-500'
-                  }`}
-                />
-                <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Save'}</span>
-              </button>
-            </div>
-
-            <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share recipe"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-              >
-                {shareToast ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-leaf" />
-                    <span className="text-leaf dark:text-leaf-light">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="w-3.5 h-3.5 text-saffron" />
-                    <span className="hidden sm:inline">Share</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close theater player"
-                className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+              <Award className="w-4 h-4" />
+            </TopButton>
+            <TopButton
+              onClick={() => onToggleSave(video.id)}
+              label={isSaved ? 'Remove from saved' : 'Save for later'}
+              showLabel={isSaved ? 'Saved' : 'Save'}
+              aria-pressed={isSaved}
+            >
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-saffron text-saffron' : 'text-taupe-500'}`} />
+            </TopButton>
+            <TopButton onClick={handleShare} label="Share this recipe" showLabel={shareToast ? 'Copied' : 'Share'}>
+              {shareToast ? <Check className="w-4 h-4 text-leaf" /> : <Share2 className="w-4 h-4 text-saffron" />}
+            </TopButton>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close theater player"
+              className="ml-0.5 w-9 h-9 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
         {/* Regional pattern strip */}
         <div
           aria-hidden="true"
-          className="h-2.5 shrink-0 opacity-70 dark:opacity-60"
-          style={{
-            backgroundImage: regionPattern(video.region),
-            backgroundSize: '12px 12px',
-            backgroundColor: `${getRegionTheme(video.region).accent}14`,
-          }}
+          className="h-1.5 shrink-0 opacity-70"
+          style={{ backgroundImage: regionPattern(video.region), backgroundSize: '8px 8px', backgroundColor: `${theme.accent}14` }}
         />
 
-        {/* Scrollable Content: one scroll on phones; on desktop each column scrolls on its own */}
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lg:overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:h-full items-start w-full">
-            {/* Left / Main Video Column */}
-            <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto overscroll-contain flex flex-col lg:block min-w-0">
-              {/* Theater Player */}
-              <div className="relative w-full aspect-video bg-black overflow-hidden">
-                <iframe
-                  key={`${video.id}-${startSeconds}`}
-                  className="absolute inset-0 w-full h-full border-0"
-                  src={`https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0${
-                    startSeconds > 0 ? `&start=${startSeconds}` : ''
-                  }`}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+        {/* Body: one scroll on phones (video sticks on top); two panes on desktop */}
+        <div
+          ref={scrollerRef}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lg:overflow-hidden"
+          style={{ '--video-h': `${videoHeight}px` }}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:h-full w-full">
+            {/* Left: video and details. `contents` on phones so the video can stick. */}
+            <div className="contents lg:block lg:col-span-7 lg:h-full lg:overflow-y-auto overscroll-contain">
+              <div ref={videoBoxRef} className="sticky top-0 z-20 lg:static bg-black">
+                <div className="relative w-full aspect-video">
+                  <iframe
+                    key={`${video.id}-${startSeconds}`}
+                    className="absolute inset-0 w-full h-full border-0"
+                    src={`https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0${startSeconds > 0 ? `&start=${startSeconds}` : ''}`}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
               </div>
 
-              {/* Chapter / Stage Timestamp Jump Chips */}
-              <div className="px-4 sm:px-5 py-3 bg-white dark:bg-charcoal border-b border-sand dark:border-umber flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 shrink-0 mr-1">
-                  Jump to Stage:
+              {/* Stage chips: one swipeable row */}
+              <div className="flex items-center gap-1.5 overflow-x-auto px-4 sm:px-5 py-2 bg-white dark:bg-charcoal border-b border-sand dark:border-umber [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 shrink-0 mr-1">
+                  Jump to
                 </span>
                 {chapters.map((ch) => {
                   const active = startSeconds === ch.seconds && ch.seconds > 0;
@@ -391,14 +408,15 @@ export default function TheaterModal({
                       key={`${ch.timeLabel}-${ch.label}`}
                       type="button"
                       onClick={() => setStartSeconds(ch.seconds)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors cursor-pointer ${
+                      aria-pressed={active}
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? 'bg-saffron text-white border-saffron'
                           : 'bg-cream dark:bg-espresso border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
                       }`}
                     >
-                      <span className={`tabular-nums font-bold ${active ? 'text-white' : 'text-saffron'}`}>
-                        {active ? '' : ch.timeLabel}
+                      <span className={`tabular-nums font-bold ${active ? 'text-white' : 'text-saffron-ink dark:text-saffron'}`}>
+                        {ch.timeLabel}
                       </span>
                       {ch.label}
                     </button>
@@ -406,540 +424,232 @@ export default function TheaterModal({
                 })}
               </div>
 
-              {/* Video Title, Clickable Chef & Description */}
-              <div className="p-5 sm:p-6 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white dark:bg-charcoal border border-sand dark:border-umber text-charcoal dark:text-cream">
-                    <MapPin className="w-3 h-3 text-saffron" />
-                    {video.region}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200">
-                    {video.protein}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200">
-                    {video.language}
-                  </span>
+              {/* Title & details */}
+              <div className="px-4 sm:px-5 py-3.5 space-y-1.5">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal dark:text-cream leading-snug">
+                  {video.title}
+                </h2>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-taupe-600 dark:text-taupe-300">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectChef(video.channel);
+                      onClose();
+                    }}
+                    title={`Show all videos by ${video.channel}`}
+                    className="font-bold text-saffron-ink dark:text-saffron hover:underline cursor-pointer"
+                  >
+                    {video.channel}
+                  </button>
+                  <span>· {video.viewsFormatted}</span>
+                  <span>· {video.publishedText}</span>
+                  <span>· {video.protein}</span>
+                  <span>· {video.language}</span>
                   {video.isViral ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-saffron text-white">
-                      <Flame className="w-3 h-3" />
-                      Viral 1M+
+                    <span className="inline-flex items-center gap-0.5 font-bold text-saffron-ink dark:text-saffron">
+                      · <Flame className="w-3 h-3" aria-hidden="true" /> Viral
                     </span>
                   ) : video.isTrending ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
-                      <TrendingUp className="w-3 h-3" />
-                      Trending 500K+
+                    <span className="inline-flex items-center gap-0.5 font-bold text-saffron-ink dark:text-saffron">
+                      · <TrendingUp className="w-3 h-3" aria-hidden="true" /> Trending
                     </span>
                   ) : null}
                 </div>
-
-                <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal dark:text-cream leading-snug">
-                  {video.title}
-                </h2>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectChef(video.channel);
-                        onClose();
-                      }}
-                      title={`Filter all videos by ${video.channel}`}
-                      className="font-bold text-saffron hover:underline cursor-pointer"
-                    >
-                      {video.channel}
-                    </button>
-                    <span>
-                      • {video.viewsFormatted} • {video.publishedText}
-                    </span>
-                  </div>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${video.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-saffron hover:underline"
-                  >
-                    Open on YouTube
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-
                 {video.description && (
-                  <p className="text-xs sm:text-sm text-taupe-700 dark:text-taupe-200 leading-relaxed pt-2 border-t border-sand/70 dark:border-umber">
-                    {video.description}
+                  <p className="text-xs text-taupe-700 dark:text-taupe-200 leading-relaxed">
+                    <span className={descOpen ? '' : 'line-clamp-2 lg:line-clamp-1'}>{video.description}</span>
+                    <span className="flex items-center gap-3 mt-1">
+                      <button
+                        type="button"
+                        onClick={() => setDescOpen((o) => !o)}
+                        className="font-bold text-saffron-ink dark:text-saffron hover:underline cursor-pointer"
+                      >
+                        {descOpen ? 'Less' : 'More'}
+                      </button>
+                      <a
+                        href={`https://www.youtube.com/watch?v=${video.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-taupe-600 dark:text-taupe-300 hover:text-saffron"
+                      >
+                        Open on YouTube
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    </span>
                   </p>
                 )}
-
-                {/* Related Recipes & Videos */}
-                {relatedVideos.length > 0 && (
-                  <div className="pt-4 border-t border-sand dark:border-umber">
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-charcoal dark:text-cream mb-3">
-                      Related Biryanis & Techniques
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {relatedVideos.map((rel) => (
-                        <button
-                          key={rel.id}
-                          type="button"
-                          onClick={() => onSelectVideo(rel)}
-                          className="text-left group rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden hover:border-saffron transition-all cursor-pointer"
-                        >
-                          <div className="relative aspect-video bg-black overflow-hidden">
-                            <img
-                              src={youtubeThumb(rel, 'mqdefault')}
-                              alt={rel.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                            <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-espresso/85 text-white">
-                              {rel.durationFormatted}
-                            </span>
-                          </div>
-                          <div className="p-2.5">
-                            <span className="text-[10px] font-bold text-leaf dark:text-leaf-light">
-                              {rel.region}
-                            </span>
-                            <h4 className="font-serif text-xs font-bold text-charcoal dark:text-cream line-clamp-2 group-hover:text-saffron transition-colors mt-0.5">
-                              {rel.title}
-                            </h4>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
+
+              {relatedList}
             </div>
 
-            {/* Right Column: Interactive Cook-Along Companion */}
-            <aside className="lg:col-span-5 lg:h-full lg:overflow-y-auto overscroll-contain min-w-0 border-t lg:border-t-0 lg:border-l border-sand dark:border-umber bg-white/70 dark:bg-charcoal/60 p-4 sm:p-5 space-y-5">
-              {/* Companion Sub-Tabs */}
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-cream dark:bg-espresso border border-sand dark:border-umber">
-                {[
-                  { id: 'cook', label: 'Cook', icon: ChefHat },
-                  { id: 'sides', label: 'Sides', icon: Utensils },
-                  { id: 'nextday', label: 'Next day', icon: Sunrise },
-                  { id: 'journal', label: 'Journal', icon: NotebookPen },
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const active = activeCompanionTab === tab.id;
+            {/* Right: the cooking panel */}
+            <aside
+              aria-label="Cook along"
+              className="lg:col-span-5 lg:h-full lg:min-h-0 flex flex-col border-t lg:border-t-0 lg:border-l border-sand dark:border-umber bg-cream dark:bg-espresso"
+            >
+              {/* Recipe summary */}
+              <div style={regionVars(video.region)} className="relative shrink-0 px-4 sm:px-5 pt-4 pb-3 overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-[0.08] pointer-events-none"
+                  style={{ backgroundImage: regionPattern(video.region), backgroundSize: '22px 22px' }}
+                />
+                <div className="relative flex items-center gap-3">
+                  <FlavourRadar profile={flavour} size={58} compact />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
+                      {video.region === 'Other' ? 'Biryani' : video.region} · {theme.motif}
+                    </p>
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-charcoal dark:text-cream leading-tight truncate">
+                      {cookAlong.recipeName}
+                    </h3>
+                    <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
+                      {describeHeat(flavour.heat)} heat · {METHOD_LABELS[cookPlan.method].split(':')[0]} ·{' '}
+                      {formatDuration(cookPlan.totalMinutes)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tabs */}
+              <div
+                ref={tabListRef}
+                role="tablist"
+                aria-label="Cook along sections"
+                className="sticky top-(--video-h) lg:static z-10 shrink-0 flex gap-0.5 overflow-x-auto px-3 sm:px-4 py-2 bg-cream/95 dark:bg-espresso/95 backdrop-blur border-y border-sand dark:border-umber [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {TABS.map((t) => {
+                  const active = tab === t.id;
                   return (
                     <button
-                      key={tab.id}
+                      key={t.id}
                       type="button"
-                      onClick={() => setActiveCompanionTab(tab.id)}
-                      className={`inline-flex items-center justify-center gap-1 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-colors cursor-pointer ${
+                      role="tab"
+                      id={`theater-tab-${t.id}`}
+                      aria-selected={active}
+                      aria-controls="theater-tabpanel"
+                      onClick={() => selectTab(t.id)}
+                      className={`shrink-0 inline-flex items-center gap-1 h-9 px-3 rounded-full text-[13px] font-bold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-saffron text-white shadow-xs'
-                          : 'text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
+                          ? 'bg-charcoal text-cream dark:bg-cream dark:text-charcoal'
+                          : 'text-taupe-700 dark:text-taupe-200 hover:bg-white dark:hover:bg-charcoal'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
-                      {tab.label}
+                      {t.label}
+                      {t.id === 'steps' && doneSteps.length > 0 && (
+                        <span className="text-[10px] font-bold text-leaf dark:text-leaf-light">
+                          {doneSteps.length}/{cookPlan.steps.length}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
 
-              {activeCompanionTab === 'cook' && (
-                <div className="space-y-5">
-                  {/* Hands-free mode */}
-                  <button
-                    type="button"
-                    onClick={() => setCookModeOpen(true)}
-                    className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-charcoal dark:bg-cream text-cream dark:text-charcoal hover:bg-saffron dark:hover:bg-saffron dark:hover:text-white transition-colors text-left cursor-pointer"
-                  >
-                    <span className="w-10 h-10 rounded-xl bg-saffron text-white flex items-center justify-center shrink-0">
-                      <Hand className="w-5 h-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-bold text-sm">Hands-free cook mode</span>
-                      <span className="block text-[11px] opacity-80">
-                        {cookPlan.steps.length} big-text steps · voice control · read aloud
-                      </span>
-                    </span>
-                  </button>
+              {/* Tab content: the only scrolling area on desktop */}
+              <div
+                ref={panelBodyRef}
+                id="theater-tabpanel"
+                role="tabpanel"
+                aria-labelledby={`theater-tab-${tab}`}
+                className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-contain px-4 sm:px-5 py-4"
+              >
+                {tab === 'ingredients' && (
+                  <IngredientsPanel
+                    cookAlong={cookAlong}
+                    servings={servings}
+                    onServingsChange={setServings}
+                    checked={checkedIngredients}
+                    onToggleChecked={(idx) => setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                    shoppingServings={shoppingServings}
+                    onAddToShoppingList={() => onAddToShoppingList(video, servings, cookAlong)}
+                    onOpenShoppingList={onOpenShoppingList}
+                  />
+                )}
+                {tab === 'steps' && (
+                  <StepsPanel
+                    plan={cookPlan}
+                    timers={timerRemaining}
+                    runningId={runningTimerId}
+                    onToggleTimer={toggleTimer}
+                    onResetTimer={resetTimer}
+                    doneSteps={doneSteps}
+                    onToggleDone={toggleDone}
+                  />
+                )}
+                {tab === 'plan' && <CookPlanner key={video.id} plan={cookPlan} />}
+                {tab === 'sides' && (
+                  <SidesPanel
+                    region={video.region}
+                    pairings={pairings}
+                    onSearchPairing={(q) => {
+                      onSearchPairing(q);
+                      onClose();
+                    }}
+                  />
+                )}
+                {tab === 'nextday' && <NextDayDumPanel recipeName={cookAlong.recipeName} />}
+                {tab === 'journal' && (
+                  <JournalPanel
+                    rating={ratingDraft}
+                    onRatingChange={setRatingDraft}
+                    note={noteDraft}
+                    onNoteChange={setNoteDraft}
+                    saved={journalSavedToast}
+                    onSave={handleSaveJournal}
+                    isCooked={isCooked}
+                    onToggleCooked={() => onToggleCooked(video.id)}
+                  />
+                )}
+              </div>
 
-                  {/* Flavour profile & method */}
-                  <div
-                    style={regionVars(video.region)}
-                    className="relative p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden"
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 opacity-[0.07] dark:opacity-[0.1] pointer-events-none"
-                      style={{ backgroundImage: regionPattern(video.region), backgroundSize: '22px 22px' }}
-                    />
-                    <div className="relative flex items-center gap-3">
-                      <FlavourRadar profile={flavour} size={150} />
-                      <div className="min-w-0 space-y-1.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
-                          {video.region} · {getRegionTheme(video.region).motif}
-                        </span>
-                        <p className="font-serif text-base font-bold text-charcoal dark:text-cream leading-snug">
-                          {describeHeat(flavour.heat)} heat
-                        </p>
-                        <p className="text-[11px] text-taupe-600 dark:text-taupe-300 leading-snug">
-                          {METHOD_LABELS[cookPlan.method]}
-                        </p>
-                        <p className="text-[11px] font-semibold text-taupe-700 dark:text-taupe-200">
-                          <Clock className="inline w-3 h-3 -mt-0.5 mr-0.5 text-saffron" aria-hidden="true" />
-                          {formatDuration(cookPlan.totalMinutes)} start to finish
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Serving Scaler & Checklist */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-sand/70 dark:border-umber">
-                      <div className="min-w-0">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
-                          <Sparkles className="w-3 h-3" />
-                          {cookAlong.generatedFor}
-                        </span>
-                        <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream leading-snug">
-                          {cookAlong.recipeName}
-                        </h3>
-                        <p className="text-[11px] text-taupe-600 dark:text-taupe-300 mt-0.5">
-                          {cookAlong.recipeNote} Scaled from {cookAlong.baseServings} servings.
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Servings">
-                        <Users className="w-3.5 h-3.5 text-saffron mr-0.5" aria-hidden="true" />
-                        {SERVING_OPTIONS.map((count) => (
-                          <button
-                            key={count}
-                            type="button"
-                            onClick={() => setServings(count)}
-                            aria-pressed={servings === count}
-                            className={`min-w-[28px] px-1.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                              servings === count
-                                ? 'bg-saffron text-white'
-                                : 'bg-cream dark:bg-espresso text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber'
-                            }`}
-                          >
-                            {count}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <ul className="space-y-1 max-h-80 overflow-y-auto pr-1">
-                      {cookAlong.ingredients.map((ing, idx) => {
-                        const checked = Boolean(checkedIngredients[idx]);
-                        const qty = formatScaledQuantity(
-                          ing.amount,
-                          cookAlong.baseServings,
-                          servings,
-                          ing.unit
-                        );
-                        const showGroup =
-                          ing.group && cookAlong.ingredients[idx - 1]?.group !== ing.group;
-                        return (
-                          <li key={`${ing.group}-${ing.name}`}>
-                            {showGroup && (
-                              <p className="px-1.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
-                                {ing.group}
-                              </p>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                              }
-                              className={`w-full flex items-start gap-2 text-left p-1.5 rounded-xl text-xs transition-colors cursor-pointer ${
-                                checked
-                                  ? 'bg-leaf/10 opacity-65'
-                                  : 'hover:bg-cream dark:hover:bg-espresso'
-                              }`}
-                            >
-                              <span
-                                className={`mt-0.5 w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                                  checked
-                                    ? 'bg-leaf border-leaf text-white'
-                                    : 'border-[#CBBBA6] dark:border-[#4A423A]'
-                                }`}
-                              >
-                                {checked && <Check className="w-2.5 h-2.5" />}
-                              </span>
-                              <span
-                                className={
-                                  checked
-                                    ? 'line-through text-taupe-500'
-                                    : 'text-charcoal dark:text-cream'
-                                }
-                              >
-                                <strong className="tabular-nums text-saffron-ink dark:text-saffron">
-                                  {qty} {displayUnit(qty, ing.unit)}
-                                </strong>{' '}
-                                {ing.name}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-sand/70 dark:border-umber">
-                      <button
-                        type="button"
-                        onClick={() => onAddToShoppingList(video, servings, cookAlong)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
-                          shoppingServings === servings
-                            ? 'bg-leaf text-white'
-                            : 'bg-saffron text-white hover:bg-saffron-hover'
-                        }`}
-                      >
-                        {shoppingServings === servings ? (
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <ShoppingBasket className="w-3.5 h-3.5" aria-hidden="true" />
-                        )}
-                        {shoppingServings === servings
-                          ? `On your list for ${servings}`
-                          : shoppingServings
-                            ? `Update list to ${servings} servings`
-                            : 'Add to shopping list'}
-                      </button>
-                      {shoppingServings ? (
-                        <button
-                          type="button"
-                          onClick={onOpenShoppingList}
-                          className="text-xs font-bold text-saffron hover:underline cursor-pointer"
-                        >
-                          Open list
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <CookPlanner key={video.id} plan={cookPlan} />
-
-                  {/* Layering & doneness */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-4">
-                    <LayeringDiagram key={video.id} layers={cookPlan.layers} title="How the pot is layered" />
-                    <details className="group">
-                      <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-bold text-charcoal dark:text-cream">
-                        Doneness guides
-                        <span className="text-xs font-semibold text-saffron group-open:hidden">Show</span>
-                        <span className="text-xs font-semibold text-saffron hidden group-open:inline">Hide</span>
-                      </summary>
-                      <div className="mt-3 space-y-2.5">
-                        {cookPlan.steps
-                          .filter((st) => st.doneness)
-                          .map((st) => (
-                            <DonenessGuide key={st.id} spec={st.doneness} />
-                          ))}
-                      </div>
-                    </details>
-                  </div>
-
-                  {/* Live Dum Timers */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
-                        <Timer className="w-4 h-4 text-saffron" />
-                        Live Dum Timers
-                      </h3>
-                      <span className="text-[10px] font-semibold text-taupe-600 dark:text-taupe-300">
-                        Chimes when done
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      {cookAlong.timers.map((t) => {
-                        const rem = timerRemaining[t.id] ?? t.seconds;
-                        const isRunning = runningTimerId === t.id;
-                        const isFinished = rem === 0;
-                        return (
-                          <div
-                            key={t.id}
-                            className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
-                              isFinished
-                                ? 'bg-leaf/15 border-leaf'
-                                : isRunning
-                                  ? 'bg-saffron/10 border-saffron'
-                                  : 'bg-cream dark:bg-espresso border-sand dark:border-umber'
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <span className="text-xs font-bold text-charcoal dark:text-cream block">
-                                {t.label}
-                              </span>
-                              <span className="text-[11px] text-taupe-600 dark:text-taupe-300 block truncate">
-                                {isFinished ? 'Stage complete!' : t.tip}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-sm font-bold tabular-nums text-charcoal dark:text-cream mr-1">
-                                {formatTimerClock(rem)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRunningTimerId(isRunning ? null : isFinished ? null : t.id)
-                                }
-                                aria-label={isRunning ? 'Pause timer' : 'Start timer'}
-                                className="p-1.5 rounded-lg bg-saffron text-white hover:bg-saffron-hover cursor-pointer"
-                              >
-                                {isRunning ? (
-                                  <Pause className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Play className="w-3.5 h-3.5 fill-white" />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isRunning) setRunningTimerId(null);
-                                  setTimerRemaining((prev) => ({ ...prev, [t.id]: t.seconds }));
-                                }}
-                                aria-label="Reset timer"
-                                className="p-1.5 rounded-lg bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 hover:text-charcoal dark:hover:text-cream cursor-pointer"
-                              >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeCompanionTab === 'sides' && (
-                <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
-                      <Sparkles className="w-3 h-3" />
-                      Complete the Dastarkhwan
-                    </span>
-                    <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream mt-0.5">
-                      Traditional {video.region} Pairings
-                    </h3>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {pairings.map((side) => (
-                      <div
-                        key={side.name}
-                        className="p-3.5 rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber flex items-center justify-between gap-3"
-                      >
-                        <div>
-                          <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream">
-                            {side.name}
-                          </h4>
-                          <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
-                            {side.note}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSearchPairing(side.query);
-                            onClose();
-                          }}
-                          className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-saffron hover:bg-saffron-hover text-white shrink-0 cursor-pointer transition-colors"
-                        >
-                          Watch Recipe
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeCompanionTab === 'nextday' && (
-                <NextDayDumPanel recipeName={cookAlong.recipeName} />
-              )}
-
-              {activeCompanionTab === 'journal' && (
-                <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-4">
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream">
-                      Personal Kitchen Journal
-                    </h3>
-                    <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                      Log spice level &amp; adjustments for your Biryani Passport
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
-                      Spice &amp; Flavor Rating
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {[1, 2, 3, 4, 5].map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setRatingDraft(lvl)}
-                          aria-label={`Rate ${lvl} out of 5`}
-                          className="p-1.5 rounded-lg bg-cream dark:bg-espresso border border-sand dark:border-umber cursor-pointer"
-                        >
-                          <Flame
-                            className={`w-4 h-4 ${
-                              lvl <= ratingDraft
-                                ? 'text-saffron fill-saffron'
-                                : 'text-[#DCD0BE] dark:text-umber-light'
-                            }`}
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
-                      Kitchen Notes
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={noteDraft}
-                      onChange={(e) => setNoteDraft(e.target.value)}
-                      placeholder="e.g. Added 1.5 tsp shahi jeera, steamed 30 mins on cast-iron tawa..."
-                      className="w-full p-3 rounded-xl text-xs sm:text-sm bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/40"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
+              {/* Always-visible actions */}
+              <div className="sticky bottom-0 lg:static z-10 shrink-0 flex items-center gap-2 px-4 sm:px-5 py-3 bg-white/95 dark:bg-charcoal/95 backdrop-blur border-t border-sand dark:border-umber">
+                {runningStep && (
+                  <div className="min-w-0 flex items-center gap-1 pl-1 pr-1.5 h-11 rounded-full bg-saffron/12 border border-saffron">
                     <button
                       type="button"
-                      onClick={() => onToggleCooked(video.id)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border cursor-pointer ${
-                        isCooked
-                          ? 'bg-leaf text-white border-leaf'
-                          : 'border-sand dark:border-umber text-charcoal dark:text-cream'
-                      }`}
+                      onClick={() => selectTab('steps')}
+                      title="Show this step"
+                      className="min-w-0 text-left pl-2.5 pr-1 cursor-pointer"
                     >
-                      <Clock className="w-3.5 h-3.5" />
-                      {isCooked ? 'Cooked Stamp Earned' : 'Mark Cooked It'}
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron truncate">
+                        {runningStep.title}
+                      </span>
+                      <span role="timer" className="block text-sm font-bold tabular-nums text-charcoal dark:text-cream leading-none">
+                        {formatClock(timerRemaining[runningStep.id] ?? runningStep.timerSeconds)}
+                      </span>
                     </button>
-
                     <button
                       type="button"
-                      onClick={handleSaveJournal}
-                      className="px-4 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white cursor-pointer"
+                      onClick={() => setRunningTimerId(null)}
+                      aria-label="Pause timer"
+                      className="w-8 h-8 shrink-0 rounded-full bg-saffron text-white flex items-center justify-center cursor-pointer"
                     >
-                      {journalSavedToast ? 'Saved!' : 'Save Notes'}
+                      <Pause className="w-4 h-4" />
                     </button>
                   </div>
-                </div>
-              )}
+                )}
+                <button
+                  type="button"
+                  onClick={() => setCookModeOpen(true)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 h-11 px-4 rounded-full bg-saffron hover:bg-saffron-hover text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  <Hand className="w-4 h-4" aria-hidden="true" />
+                  Start cooking
+                  <span className="hidden sm:inline font-semibold opacity-85">· hands-free</span>
+                </button>
+              </div>
             </aside>
           </div>
         </div>
       </div>
 
-      {/* Share Confirmation Toast */}
       {shareToast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-cream text-xs font-bold shadow-lg border border-saffron/60 flex items-center gap-2">
           <Check className="w-4 h-4 text-saffron" />
-          Recipe link copied to clipboard!
+          Recipe link copied
         </div>
       )}
       <HandsFreeCookMode open={cookModeOpen} onClose={() => setCookModeOpen(false)} plan={cookPlan} />
