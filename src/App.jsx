@@ -24,6 +24,7 @@ import {
 import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 import { scrollBehavior } from './utils/motion';
+import { filterAndSortVideos, suggestFilterRemovals } from './utils/filterVideos';
 
 function getLocalDayKey(date = new Date()) {
   const y = date.getFullYear();
@@ -492,84 +493,54 @@ export default function App() {
     Boolean(selectedChef) ||
     Boolean(searchQuery.trim());
 
-  // Multi-Dimensional Filtering & Sorting
-  const filteredVideos = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  // Multi-Dimensional Filtering & Sorting (logic lives in utils/filterVideos)
+  const filterState = useMemo(
+    () => ({
+      category: activeCategory,
+      topic: selectedTopic,
+      protein: selectedProtein,
+      language: selectedLanguage,
+      duration: selectedDuration,
+      chef: selectedChef,
+      search: searchQuery,
+      sort: sortBy,
+    }),
+    [
+      activeCategory,
+      selectedTopic,
+      selectedProtein,
+      selectedLanguage,
+      selectedDuration,
+      selectedChef,
+      searchQuery,
+      sortBy,
+    ]
+  );
+  const filteredVideos = useMemo(
+    () => filterAndSortVideos(videos, filterState),
+    [videos, filterState]
+  );
 
-    const matched = videos.filter((video) => {
-      if (activeCategory === 'Regional Styles') {
-        if (video.category !== 'Regional Styles' && video.region === 'Other') {
-          return false;
-        }
-      } else if (activeCategory !== 'All' && video.category !== activeCategory) {
-        return false;
-      }
-
-      if (selectedTopic === 'Trending 500K+') {
-        if (!video.isTrending) return false;
-      } else if (selectedTopic === 'Veg / Kathal') {
-        if (video.protein !== 'Vegetarian / Jackfruit') return false;
-      } else if (selectedTopic === 'Kachchi Dum') {
-        if (!/kachchi|dum/i.test(`${video.title} ${video.description}`)) return false;
-      } else if (selectedTopic) {
-        const topicLower = selectedTopic.toLowerCase();
-        if (
-          video.region.toLowerCase() !== topicLower &&
-          !`${video.title} ${video.description}`.toLowerCase().includes(topicLower)
-        ) {
-          return false;
-        }
-      }
-
-      if (selectedProtein !== 'All' && video.protein !== selectedProtein) {
-        return false;
-      }
-
-      if (selectedLanguage !== 'All' && video.language !== selectedLanguage) {
-        return false;
-      }
-
-      if (selectedDuration === 'quick' && video.durationSeconds >= 600) {
-        return false;
-      }
-      if (
-        selectedDuration === 'standard' &&
-        (video.durationSeconds < 600 || video.durationSeconds > 1800)
-      ) {
-        return false;
-      }
-      if (selectedDuration === 'masterclass' && video.durationSeconds <= 1800) {
-        return false;
-      }
-
-      if (selectedChef && video.channel.toLowerCase() !== selectedChef.toLowerCase()) {
-        return false;
-      }
-
-      if (q) {
-        const haystack =
-          `${video.title} ${video.channel} ${video.region} ${video.protein} ${video.category} ${video.language} ${video.description}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-
-      return true;
-    });
-
-    return [...matched].sort((a, b) => {
-      if (sortBy === 'views') return b.views - a.views;
-      if (sortBy === 'duration') return b.durationSeconds - a.durationSeconds;
-      return b.publishedAt - a.publishedAt;
-    });
-  }, [
-    videos,
-    activeCategory,
-    selectedTopic,
-    selectedProtein,
-    selectedLanguage,
-    selectedDuration,
-    searchQuery,
-    sortBy,
-  ]);
+  // Empty state: which single filter to drop to get results back
+  const emptyStateSuggestions = useMemo(
+    () =>
+      !loading && filteredVideos.length === 0
+        ? suggestFilterRemovals(videos, filterState).slice(0, 3)
+        : [],
+    [loading, filteredVideos.length, videos, filterState]
+  );
+  const applyFilterPatch = (patch) => {
+    if ('search' in patch) {
+      setSearchQuery(patch.search);
+      setCommittedQuery(patch.search);
+    }
+    if ('topic' in patch) setSelectedTopic(patch.topic);
+    if ('protein' in patch) setSelectedProtein(patch.protein);
+    if ('duration' in patch) setSelectedDuration(patch.duration);
+    if ('language' in patch) setSelectedLanguage(patch.language);
+    if ('chef' in patch) setSelectedChef(patch.chef);
+    if ('category' in patch) setActiveCategory(patch.category);
+  };
 
   const visibleVideos = useMemo(
     () => filteredVideos.slice(0, visibleCount),
@@ -898,24 +869,66 @@ export default function App() {
             ))}
           </div>
         ) : filteredVideos.length === 0 ? (
-          <div className="text-center py-16 px-6 rounded-3xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29]">
+          <div
+            role="status"
+            className="text-center py-14 px-6 rounded-3xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29]"
+          >
             <div className="w-14 h-14 rounded-full bg-[#E58A22]/15 text-[#E58A22] flex items-center justify-center mx-auto mb-4">
-              <SearchX className="w-7 h-7" />
+              <SearchX className="w-7 h-7" aria-hidden="true" />
             </div>
             <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] mb-2">
-              No Matching Biryani Videos Found
+              {searchQuery.trim()
+                ? `No videos for “${searchQuery.trim()}”`
+                : 'No videos match these filters'}
             </h2>
-            <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] max-w-md mx-auto mb-5">
-              Try adjusting your active category, region pill, or protein/language filters to
-              discover more recipes and documentaries.
+            <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] max-w-md mx-auto">
+              {emptyStateSuggestions.length > 0
+                ? 'Try removing one filter:'
+                : searchQuery.trim()
+                  ? 'Nothing matched in our hand-picked videos or live YouTube results. Check the spelling or try a shorter search.'
+                  : 'Nothing in the feed matches this combination yet.'}
             </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="px-5 py-2.5 rounded-full text-sm font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
-            >
-              Reset All Filters
-            </button>
+
+            {emptyStateSuggestions.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                {emptyStateSuggestions.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => applyFilterPatch(s.patch)}
+                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5 text-[#C97110] dark:text-[#E58A22]" aria-hidden="true" />
+                    Remove {s.label}
+                    <span className="text-xs font-medium text-[#6E645A] dark:text-[#B5AA9D]">
+                      · {s.count} {s.count === 1 ? 'video' : 'videos'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-6">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-5 py-2.5 rounded-full text-sm font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
+              >
+                Clear all filters
+              </button>
+              {searchQuery.trim() && (
+                <a
+                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                    /\bbiryani\b/i.test(searchQuery) ? searchQuery.trim() : `biryani ${searchQuery.trim()}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-[#C97110] dark:text-[#E58A22] hover:underline"
+                >
+                  Search YouTube instead ↗
+                </a>
+              )}
+            </div>
           </div>
         ) : (
           <div

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Clock, Flame, Play, Scale, Wheat, X } from 'lucide-react';
 import { pickVideoForSide, STYLE_DUELS } from '../data/styleDuels';
@@ -81,6 +82,11 @@ function SideCard({ side, video, onWatch, onSearch }) {
 export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSearch }) {
   const [duelId, setDuelId] = useState(STYLE_DUELS[0].id);
 
+  const dialogRef = useRef(null);
+  const sheetRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef });
+  useSwipeToClose({ isOpen, onClose, panelRef: sheetRef, direction: 'down', enabledQuery: '(max-width: 639px)' });
+
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -101,13 +107,14 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Cook this or that"
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="absolute inset-0 bg-[#181512]/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] shadow-2xl overflow-hidden">
+      <div ref={sheetRef} className="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] shadow-2xl overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#EADFCF] dark:border-[#352F29] bg-white/90 dark:bg-[#24211E]/90">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#E58A22]">

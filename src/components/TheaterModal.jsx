@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import {
   Award,
   Bookmark,
@@ -117,6 +118,9 @@ export default function TheaterModal({
   );
 
   // Initialize state when switching videos
+  const dialogRef = useRef(null);
+  useDialog({ isOpen: Boolean(video), onClose: onClose, containerRef: dialogRef });
+
   useEffect(() => {
     if (!video) return;
     setStartSeconds(0);
@@ -234,6 +238,7 @@ export default function TheaterModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={video.title}

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ChefHat, Clock, Flame, Sparkles, Wheat, X } from 'lucide-react';
 
@@ -7,6 +8,9 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
   const [cookware, setCookware] = useState('handi');
   const [timeBudget, setTimeBudget] = useState('weekend');
   const [aromatics, setAromatics] = useState('royal');
+
+  const dialogRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -108,6 +112,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="What is in my kitchen matcher"

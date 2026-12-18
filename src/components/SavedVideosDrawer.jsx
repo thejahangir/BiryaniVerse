@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { Bookmark, Play, Trash2, X } from 'lucide-react';
 import { youtubeThumb } from '../utils/thumbnails';
 
@@ -9,6 +11,10 @@ export default function SavedVideosDrawer({
   onSelectVideo,
   onRemoveSaved,
 }) {
+  const dialogRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef, closeOnEscape: true });
+  useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
+
   if (!isOpen) return null;
 
   return (
@@ -19,6 +25,9 @@ export default function SavedVideosDrawer({
       />
 
       <aside
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
         aria-label="Saved Biryani Videos"
         className="relative z-10 w-full max-w-md bg-[#FFF8ED] dark:bg-[#181512] border-l border-[#EADFCF] dark:border-[#352F29] h-full flex flex-col shadow-2xl"
       >
@@ -52,12 +61,20 @@ export default function SavedVideosDrawer({
                 <Bookmark className="w-6 h-6" />
               </div>
               <h3 className="font-serif text-lg font-semibold text-[#24211E] dark:text-[#FFF8ED] mb-1">
-                No Saved Biryanis Yet
+                No saved videos yet
               </h3>
               <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] max-w-xs mx-auto">
-                Click the bookmark icon beside any creator name to save recipes and documentaries
-                for later.
+                Tap the{' '}
+                <Bookmark className="inline w-3.5 h-3.5 -mt-0.5 text-[#E58A22]" aria-label="bookmark" />{' '}
+                on any video to keep it here for later.
               </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-5 px-5 py-2.5 rounded-full text-sm font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
+              >
+                Browse videos
+              </button>
             </div>
           ) : (
             savedVideos.map((video) => {

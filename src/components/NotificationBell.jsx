@@ -1,5 +1,6 @@
 import { youtubeThumb } from '../utils/thumbnails';
-import { useEffect, useState } from 'react';
+import { useDialog, useSwipeToClose } from '../hooks/useDialog';
+import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bell,
@@ -22,6 +23,10 @@ export default function NotificationBell({
   const [open, setOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
+
+  const dialogRef = useRef(null);
+  useDialog({ isOpen: open, onClose: () => setOpen(false), containerRef: dialogRef });
+  useSwipeToClose({ isOpen: open, onClose: () => setOpen(false), panelRef: dialogRef, direction: 'right' });
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +64,7 @@ export default function NotificationBell({
         createPortal(
           <div
             aria-hidden={!open}
+            inert={!open}
             className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ${
               open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`}
@@ -71,6 +77,7 @@ export default function NotificationBell({
 
             {/* Slide-in Right Panel */}
             <aside
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-label="Trending and Masterclass Alerts"

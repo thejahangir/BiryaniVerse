@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Award, Check, CheckCircle2, Flame, NotebookPen, Share2, X } from 'lucide-react';
 
@@ -28,6 +29,10 @@ export default function BiryaniPassportDrawer({
   onSelectVideo,
 }) {
   const [copiedPassport, setCopiedPassport] = useState(false);
+
+  const dialogRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef });
+  useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -62,6 +67,7 @@ export default function BiryaniPassportDrawer({
   return createPortal(
     <div
       aria-hidden={!isOpen}
+      inert={!isOpen}
       className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ${
         isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
@@ -72,6 +78,7 @@ export default function BiryaniPassportDrawer({
       />
 
       <aside
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Biryani Passport and Cook Journal"

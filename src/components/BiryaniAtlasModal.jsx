@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Compass, MapPin, Store, Wheat, X } from 'lucide-react';
 import { ATLAS_REGIONS } from '../data/culinaryCompanion';
@@ -7,6 +8,9 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
   const [selectedPin, setSelectedPin] = useState(
     ATLAS_REGIONS.find((r) => r.id === 'hyderabad') || ATLAS_REGIONS[0]
   );
+
+  const dialogRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -26,6 +30,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Interactive South Asia Biryani Atlas"

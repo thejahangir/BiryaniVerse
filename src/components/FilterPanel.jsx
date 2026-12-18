@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -41,6 +42,10 @@ export default function FilterPanel({
 }) {
   const [copiedUrl, setCopiedUrl] = useState(false);
 
+  const dialogRef = useRef(null);
+  useDialog({ isOpen, onClose, containerRef: dialogRef });
+  useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
+
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -71,6 +76,7 @@ export default function FilterPanel({
   return createPortal(
     <div
       aria-hidden={!isOpen}
+      inert={!isOpen}
       className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ${
         isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
@@ -83,6 +89,7 @@ export default function FilterPanel({
 
       {/* Slide-in Right Filter Panel */}
       <aside
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Filter and Sort Biryani Videos"
