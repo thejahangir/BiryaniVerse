@@ -1,13 +1,16 @@
-import { Award, Bookmark, ChefHat, Map } from 'lucide-react';
+import { ChefHat, Map, Scale, UserRound } from 'lucide-react';
+
+const ITEM =
+  'relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer';
 
 export default function MobileBottomNav({
-  savedCount,
-  cookedCount,
   pantryActive,
+  isLoggedIn = false,
+  userName = '',
   onOpenAtlas,
   onOpenPantryMatcher,
-  onOpenSaved,
-  onOpenPassport,
+  onOpenDuel,
+  onOpenProfile,
 }) {
   return (
     <nav
@@ -18,7 +21,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenAtlas}
-          className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-taupe-800 dark:text-taupe-200 hover:text-saffron active:scale-95 transition-all cursor-pointer"
+          className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
           <Map className="w-4 h-4 text-leaf dark:text-leaf-light" />
           <span className="text-[10px] font-semibold leading-none">Map</span>
@@ -27,7 +30,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenPantryMatcher}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer ${
+          className={`${ITEM} ${
             pantryActive
               ? 'bg-leaf/12 text-leaf dark:text-leaf-light'
               : 'text-taupe-800 dark:text-taupe-200 hover:text-saffron'
@@ -39,38 +42,26 @@ export default function MobileBottomNav({
 
         <button
           type="button"
-          onClick={onOpenSaved}
-          className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-taupe-800 dark:text-taupe-200 hover:text-saffron active:scale-95 transition-all cursor-pointer"
+          onClick={onOpenDuel}
+          className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
-          <div className="relative">
-            <Bookmark
-              className={`w-4 h-4 ${
-                savedCount > 0 ? 'fill-saffron text-saffron' : 'text-saffron'
-              }`}
-            />
-            {savedCount > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-saffron text-white text-[9px] font-bold flex items-center justify-center">
-                {savedCount}
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] font-semibold leading-none">Saved</span>
+          <Scale className="w-4 h-4 text-saffron" />
+          <span className="text-[10px] font-semibold leading-none">Help me choose</span>
         </button>
 
         <button
           type="button"
-          onClick={onOpenPassport}
-          className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-taupe-800 dark:text-taupe-200 hover:text-leaf active:scale-95 transition-all cursor-pointer"
+          onClick={onOpenProfile}
+          className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
-          <div className="relative">
-            <Award className="w-4 h-4 text-leaf dark:text-leaf-light" />
-            {cookedCount > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-leaf text-white text-[9px] font-bold flex items-center justify-center">
-                {cookedCount}
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] font-semibold leading-none">My cooking</span>
+          {isLoggedIn ? (
+            <span className="w-5 h-5 -my-0.5 rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center">
+              {(userName.trim()[0] || '?').toUpperCase()}
+            </span>
+          ) : (
+            <UserRound className="w-4 h-4 text-saffron" />
+          )}
+          <span className="text-[10px] font-semibold leading-none">{isLoggedIn ? 'Profile' : 'Log in'}</span>
         </button>
       </div>
     </nav>

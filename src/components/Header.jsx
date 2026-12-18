@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Award,
-  Bookmark,
   ChefHat,
   Clock,
   Map,
   Moon,
   Scale,
   Search,
-  ShoppingBasket,
   SlidersHorizontal,
   Sparkles,
   Sun,
+  UserRound,
   X,
 } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
@@ -28,10 +26,9 @@ export default function Header({
   recentSearches = [],
   onSelectSuggestion,
   onClearRecentSearches,
-  savedCount,
-  onOpenSaved,
-  cookedCount = 0,
-  onOpenPassport,
+  userName = '',
+  isLoggedIn = false,
+  onOpenProfile,
   onOpenAtlas,
   onOpenPantryMatcher,
   onOpenDuel,
@@ -45,8 +42,6 @@ export default function Header({
   onSelectVideo,
   activeFilterCount,
   onOpenFilters,
-  shoppingCount = 0,
-  onOpenShoppingList,
 }) {
   const searchInputRef = useRef(null);
   const searchBoxRef = useRef(null);
@@ -219,52 +214,8 @@ export default function Header({
             )}
           </div>
 
-          {/* Right Controls: Desktop Passport & Saved + Bell & Dark Mode */}
+          {/* Right Controls: Bell, Dark Mode, Profile / Log in */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenPassport}
-              title="My cooking: biryanis you have made and your notes"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
-            >
-              <Award className="w-4 h-4 text-leaf dark:text-leaf-light" />
-              <span className="hidden lg:inline">My cooking</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
-                {cookedCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenSaved}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-            >
-              <Bookmark
-                className={`w-4 h-4 ${
-                  savedCount > 0 ? 'fill-saffron text-saffron' : 'text-saffron'
-                }`}
-              />
-              <span>Saved</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
-                {savedCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenShoppingList}
-              aria-label={`Shopping list${shoppingCount ? `, ${shoppingCount} ${shoppingCount === 1 ? 'recipe' : 'recipes'}` : ''}`}
-              title="Shopping list"
-              className="relative p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-            >
-              <ShoppingBasket className="w-4 h-4 text-saffron" />
-              {shoppingCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center">
-                  {shoppingCount}
-                </span>
-              )}
-            </button>
-
             <NotificationBell
               notifications={notifications}
               readIds={readNotificationIds}
@@ -284,6 +235,31 @@ export default function Header({
                 <Sun className="w-4 h-4 text-saffron" />
               ) : (
                 <Moon className="w-4 h-4 text-charcoal" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              aria-label={isLoggedIn ? 'My profile' : 'Log in'}
+              className={`hidden md:inline-flex items-center gap-2 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+                isLoggedIn
+                  ? 'pl-1 pr-3.5 py-1 border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron'
+                  : 'px-4 py-2 bg-saffron text-white hover:bg-saffron-hover'
+              }`}
+            >
+              {isLoggedIn ? (
+                <>
+                  <span className="w-8 h-8 rounded-full bg-saffron text-white flex items-center justify-center text-sm font-bold">
+                    {(userName.trim()[0] || '?').toUpperCase()}
+                  </span>
+                  <span className="max-w-[110px] truncate">My profile</span>
+                </>
+              ) : (
+                <>
+                  <UserRound className="w-4 h-4" aria-hidden="true" />
+                  Log in
+                </>
               )}
             </button>
           </div>

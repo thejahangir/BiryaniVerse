@@ -255,7 +255,8 @@ export default function TheaterModal({
   };
 
   const handleSaveJournal = () => {
-    onSaveJournal(video.id, { note: noteDraft.trim(), rating: ratingDraft });
+    // false = not saved yet (the login screen opened instead)
+    if (onSaveJournal(video.id, { note: noteDraft.trim(), rating: ratingDraft }) === false) return;
     setJournalSavedToast(true);
     setTimeout(() => setJournalSavedToast(false), 2000);
   };

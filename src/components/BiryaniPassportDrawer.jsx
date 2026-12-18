@@ -16,7 +16,7 @@ const REGIONAL_STAMPS = [
   'Mughlai',
 ];
 
-function getChefRank(count) {
+export function getChefRank(count) {
   if (count >= 10) return 'Biryani Master';
   if (count >= 5) return 'Expert Cook';
   if (count >= 2) return 'Home Cook';
@@ -32,10 +32,19 @@ export default function BiryaniPassportDrawer({
   watchedVideos = [],
   onSelectVideo,
   onExploreRegion,
+  focusSection,
 }) {
   const [copiedPassport, setCopiedPassport] = useState(false);
 
   const dialogRef = useRef(null);
+  const notesRef = useRef(null);
+
+  // Opened from 'My notes' in the profile: jump straight to the notes.
+  useEffect(() => {
+    if (!isOpen || focusSection !== 'notes') return undefined;
+    const t = setTimeout(() => notesRef.current?.scrollIntoView({ block: 'start' }), 80);
+    return () => clearTimeout(t);
+  }, [isOpen, focusSection]);
   useDialog({ isOpen, onClose, containerRef: dialogRef });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
@@ -197,7 +206,7 @@ export default function BiryaniPassportDrawer({
           <BiryaniDnaCard cookedVideos={cookedVideos} watchedVideos={watchedVideos} rank={rank} />
 
           {/* Cook Journal & Personal Notes */}
-          <div className="space-y-3">
+          <div ref={notesRef} className="space-y-3 scroll-mt-4">
             <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
               <NotebookPen className="w-4 h-4 text-saffron" />
               My notes ({journalEntries.length})

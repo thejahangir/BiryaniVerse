@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
-import BiryaniPassportDrawer from './components/BiryaniPassportDrawer';
+import BiryaniPassportDrawer, { getChefRank } from './components/BiryaniPassportDrawer';
 import FilterPanel from './components/FilterPanel';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import HeroSpotlight from './components/HeroSpotlight';
 import InstallPwaBanner from './components/InstallPwaBanner';
+import LoginScreen from './components/LoginScreen';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileCategoryBento from './components/MobileCategoryBento';
 import PantryMatcherModal from './components/PantryMatcherModal';
+import ProfileDrawer from './components/ProfileDrawer';
 import QuickFilterBar from './components/QuickFilterBar';
 import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
@@ -28,6 +30,8 @@ import { scrollBehavior } from './utils/motion';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
 import { suggestFilterRemovals } from './utils/filterVideos';
 import { useVideoFeed } from './hooks/useVideoFeed';
+import { displayName, useAuth } from './hooks/useAuth';
+import { clearUserCache, useUserData } from './hooks/useUserData';
 import { getOccasion } from './data/occasions';
 import { buildShoppingEntry } from './utils/shoppingList';
 
@@ -44,18 +48,14 @@ function getDayIndexFromKey(dayKey) {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
-// localStorage keys (values are JSON)
+// Device-only settings in localStorage (values are JSON). Saved videos, cooked list,
+// notes and the shopping list belong to the logged-in account (hooks/useUserData).
 const STORAGE_KEYS = {
   darkMode: 'biryaniverse_dark_mode',
-  saved: 'biryaniverse_saved_videos',
   watched: 'biryaniverse_watched_videos',
   readAlerts: 'biryaniverse_read_alerts',
   clearedAlerts: 'biryaniverse_cleared_alerts',
   recentSearches: 'biryaniverse_recent_searches',
-  cooked: 'biryaniverse_cooked_videos',
-  journal: 'biryaniverse_cook_journal',
-  shopping: 'biryaniverse_shopping_list',
-  shoppingHave: 'biryaniverse_shopping_have',
 };
 
 function getInitialUrlState() {
@@ -96,17 +96,31 @@ function getInitialUrlState() {
 export default function App() {
   const initialUrl = useMemo(() => getInitialUrlState(), []);
 
-  // Persisted user state
+  // Account: login and the user's saved things
+  const auth = useAuth();
+  const { user } = auth;
+  const userName = displayName(user);
+  const userData = useUserData(user);
+  const {
+    saved: savedIds,
+    cooked: cookedIds,
+    journal: journalMap,
+    shopping: shoppingList,
+    shoppingHave,
+  } = userData.data;
+  const updateUserData = userData.update;
+  const setSavedIds = useCallback((u) => updateUserData('saved', u), [updateUserData]);
+  const setCookedIds = useCallback((u) => updateUserData('cooked', u), [updateUserData]);
+  const setJournalMap = useCallback((u) => updateUserData('journal', u), [updateUserData]);
+  const setShoppingList = useCallback((u) => updateUserData('shopping', u), [updateUserData]);
+  const setShoppingHave = useCallback((u) => updateUserData('shoppingHave', u), [updateUserData]);
+
+  // Device settings
   const [darkMode, setDarkMode] = useLocalStorageState(STORAGE_KEYS.darkMode, false);
-  const [savedIds, setSavedIds] = useLocalStorageState(STORAGE_KEYS.saved, []);
   const [watchedIds, setWatchedIds] = useLocalStorageState(STORAGE_KEYS.watched, []);
   const [readAlertIds, setReadAlertIds] = useLocalStorageState(STORAGE_KEYS.readAlerts, []);
   const [clearedAlertIds, setClearedAlertIds] = useLocalStorageState(STORAGE_KEYS.clearedAlerts, []);
   const [recentSearches, setRecentSearches] = useLocalStorageState(STORAGE_KEYS.recentSearches, []);
-  const [cookedIds, setCookedIds] = useLocalStorageState(STORAGE_KEYS.cooked, []);
-  const [journalMap, setJournalMap] = useLocalStorageState(STORAGE_KEYS.journal, {});
-  const [shoppingList, setShoppingList] = useLocalStorageState(STORAGE_KEYS.shopping, []);
-  const [shoppingHave, setShoppingHave] = useLocalStorageState(STORAGE_KEYS.shoppingHave, []);
 
   // Filters & URL-synced view state
   const [activeCategory, setActiveCategory] = useState(initialUrl.category);
@@ -131,6 +145,9 @@ export default function App() {
   const [duelOpen, setDuelOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [shoppingOpen, setShoppingOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [passportFocus, setPassportFocus] = useState('');
+  const [login, setLogin] = useState({ open: false, reason: '', mode: 'login' });
   const [pantryActive, setPantryActive] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [todayKey, setTodayKey] = useState(() => getLocalDayKey());
@@ -235,6 +252,53 @@ export default function App() {
       .join(' ');
   }, [committedQuery, selectedChef, selectedTopic, selectedProtein]);
 
+  // Login gate: personal actions need an account. The action waits until the
+  // account's data has loaded, then runs (so nothing the guest tapped is lost).
+  const pendingActionRef = useRef(null);
+  const askLogin = useCallback((reason, action) => {
+    pendingActionRef.current = action || null;
+    setLogin({ open: true, reason, mode: 'login' });
+  }, []);
+  const cancelLogin = useCallback(() => {
+    pendingActionRef.current = null;
+    setLogin((l) => ({ ...l, open: false }));
+    auth.endRecovery();
+  }, [auth]);
+  const finishLogin = useCallback(() => {
+    setLogin((l) => ({ ...l, open: false }));
+  }, []);
+  useEffect(() => {
+    if (!userData.ready || !pendingActionRef.current) return;
+    const action = pendingActionRef.current;
+    pendingActionRef.current = null;
+    action();
+  }, [userData.ready]);
+  useEffect(() => {
+    if (auth.recoveryMode) setLogin({ open: true, reason: '', mode: 'new-password' });
+  }, [auth.recoveryMode]);
+  /** Run `open` now if logged in, otherwise after logging in. */
+  const withLogin = useCallback(
+    (reason, open) => () => (user ? open() : askLogin(reason, open)),
+    [user, askLogin]
+  );
+  const openSaved = withLogin('Log in to see your saved videos', () => setSavedDrawerOpen(true));
+  const openPassport = withLogin('Log in to see the biryanis you have cooked', () => {
+    setPassportFocus('');
+    setPassportOpen(true);
+  });
+  const openShopping = withLogin('Log in to see your shopping list', () => setShoppingOpen(true));
+  const openProfile = withLogin('', () => setProfileOpen(true));
+
+  const handleSignOut = useCallback(async () => {
+    const uid = user?.id;
+    await auth.signOut();
+    if (uid) clearUserCache(uid);
+    setProfileOpen(false);
+    setSavedDrawerOpen(false);
+    setPassportOpen(false);
+    setShoppingOpen(false);
+  }, [auth, user]);
+
   const toggleSave = useCallback((id) => {
     setSavedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -245,11 +309,18 @@ export default function App() {
   const [saveToast, setSaveToast] = useState(null);
   const handleToggleSave = useCallback(
     (id) => {
+      if (!user) {
+        askLogin('Log in to save this video', () => {
+          setSavedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+          setSaveToast({ key: Date.now(), id, saved: true });
+        });
+        return;
+      }
       const willSave = !savedIds.includes(id);
       toggleSave(id);
       setSaveToast({ key: Date.now(), id, saved: willSave });
     },
-    [savedIds, toggleSave]
+    [savedIds, toggleSave, user, askLogin, setSavedIds]
   );
   const undoSaveToggle = useCallback(() => {
     if (saveToast) toggleSave(saveToast.id);
@@ -257,24 +328,54 @@ export default function App() {
   }, [saveToast, toggleSave]);
   const dismissSaveToast = useCallback(() => setSaveToast(null), []);
 
-  const toggleCooked = useCallback((id) => {
-    setCookedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  }, []);
+  const toggleCooked = useCallback(
+    (id) => {
+      if (!user) {
+        askLogin('Log in to keep a record of what you cook', () =>
+          setCookedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+        );
+        return;
+      }
+      setCookedIds((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      );
+    },
+    [user, askLogin, setCookedIds]
+  );
 
-  const saveJournalEntry = useCallback((id, entry) => {
-    setJournalMap((prev) => ({
-      ...prev,
-      [id]: { ...entry, updatedAt: Date.now() },
-    }));
-  }, []);
+  // Returns false when the note could not be saved yet (login needed first).
+  const saveJournalEntry = useCallback(
+    (id, entry) => {
+      const write = () =>
+        setJournalMap((prev) => ({
+          ...prev,
+          [id]: { ...entry, updatedAt: Date.now() },
+        }));
+      if (!user) {
+        askLogin('Log in to save your notes', write);
+        return false;
+      }
+      write();
+      return true;
+    },
+    [user, askLogin, setJournalMap]
+  );
 
   // Shopping list: one entry per recipe; adding again updates the servings
-  const addToShoppingList = useCallback((video, servings, cookAlong) => {
-    const entry = buildShoppingEntry(video, cookAlong, servings);
-    setShoppingList((prev) => [...prev.filter((e) => e.id !== video.id), entry]);
-  }, []);
+  const addToShoppingList = useCallback(
+    (video, servings, cookAlong) => {
+      const add = () => {
+        const entry = buildShoppingEntry(video, cookAlong, servings);
+        setShoppingList((prev) => [...prev.filter((e) => e.id !== video.id), entry]);
+      };
+      if (!user) {
+        askLogin('Log in to make a shopping list', add);
+        return;
+      }
+      add();
+    },
+    [user, askLogin, setShoppingList]
+  );
   const removeShoppingEntry = useCallback((id) => {
     setShoppingList((prev) => prev.filter((e) => e.id !== id));
   }, []);
@@ -523,10 +624,9 @@ export default function App() {
           recordSearchTerm(term);
         }}
         onClearRecentSearches={() => setRecentSearches([])}
-        savedCount={savedIds.length}
-        onOpenSaved={() => setSavedDrawerOpen(true)}
-        cookedCount={cookedIds.length}
-        onOpenPassport={() => setPassportOpen(true)}
+        isLoggedIn={Boolean(user)}
+        userName={userName}
+        onOpenProfile={openProfile}
         onOpenAtlas={() => setAtlasOpen(true)}
         onOpenPantryMatcher={() => setPantryOpen(true)}
         onOpenDuel={() => setDuelOpen(true)}
@@ -553,8 +653,6 @@ export default function App() {
           (sortBy !== 'latest' ? 1 : 0)
         }
         onOpenFilters={() => setFilterPanelOpen(true)}
-        shoppingCount={shoppingList.length}
-        onOpenShoppingList={() => setShoppingOpen(true)}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-7">
@@ -651,8 +749,8 @@ export default function App() {
         onOpenAtlas={() => setAtlasOpen(true)}
         onOpenPantryMatcher={() => setPantryOpen(true)}
         onOpenDuel={() => setDuelOpen(true)}
-        onOpenSaved={() => setSavedDrawerOpen(true)}
-        onOpenPassport={() => setPassportOpen(true)}
+        onOpenSaved={openSaved}
+        onOpenPassport={openPassport}
         canInstallPwa={Boolean(deferredInstallPrompt) && !pwaInstalled}
         onInstallPwa={async () => {
           if (!deferredInstallPrompt) return;
@@ -715,10 +813,10 @@ export default function App() {
           activeVideo ? shoppingList.find((e) => e.id === activeVideo.id)?.servings : undefined
         }
         onAddToShoppingList={addToShoppingList}
-        onOpenShoppingList={() => {
+        onOpenShoppingList={withLogin('Log in to see your shopping list', () => {
           setActiveVideo(null);
           setShoppingOpen(true);
-        }}
+        })}
       />
 
       <ShoppingListDrawer
@@ -783,6 +881,7 @@ export default function App() {
         journalEntries={journalEntries}
         watchedVideos={watchedVideos}
         onSelectVideo={openVideoTheater}
+        focusSection={passportFocus}
         onExploreRegion={(pin) => {
           resetFilters();
           setActiveCategory('Regional Styles');
@@ -791,13 +890,59 @@ export default function App() {
       />
 
       <MobileBottomNav
-        savedCount={savedIds.length}
-        cookedCount={cookedIds.length}
         pantryActive={pantryActive}
+        isLoggedIn={Boolean(user)}
+        userName={userName}
         onOpenAtlas={() => setAtlasOpen(true)}
         onOpenPantryMatcher={() => setPantryOpen(true)}
+        onOpenDuel={() => setDuelOpen(true)}
+        onOpenProfile={openProfile}
+      />
+
+      <ProfileDrawer
+        isOpen={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        user={user}
+        name={userName}
+        syncState={userData.syncState}
+        level={getChefRank(cookedIds.length)}
+        counts={{
+          saved: savedIds.length,
+          cooked: cookedIds.length,
+          notes: Object.values(journalMap).filter((e) => e?.note || e?.rating).length,
+          shopping: shoppingList.length,
+        }}
         onOpenSaved={() => setSavedDrawerOpen(true)}
-        onOpenPassport={() => setPassportOpen(true)}
+        onOpenCooking={() => {
+          setPassportFocus('');
+          setPassportOpen(true);
+        }}
+        onOpenNotes={() => {
+          setPassportFocus('notes');
+          setPassportOpen(true);
+        }}
+        onOpenShopping={() => setShoppingOpen(true)}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((d) => !d)}
+        recentSearchCount={recentSearches.length}
+        onClearSearches={() => setRecentSearches([])}
+        canInstallApp={Boolean(deferredInstallPrompt) && !pwaInstalled}
+        onInstallApp={async () => {
+          if (!deferredInstallPrompt) return;
+          await deferredInstallPrompt.prompt();
+          setDeferredInstallPrompt(null);
+        }}
+        onUpdateName={auth.updateName}
+        onSignOut={handleSignOut}
+      />
+
+      <LoginScreen
+        isOpen={login.open}
+        initialMode={login.mode}
+        reason={login.reason}
+        auth={auth}
+        onClose={cancelLogin}
+        onSuccess={finishLogin}
       />
 
       <InstallPwaBanner
