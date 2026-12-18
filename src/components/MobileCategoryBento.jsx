@@ -29,7 +29,7 @@ export default function MobileCategoryBento({ activeCategory, onCategoryChange }
 
   return (
     <nav aria-label="Explore categories" className="md:hidden -mx-4">
-      <div ref={rowRef} className="relative flex gap-2 overflow-x-auto px-4 py-0.5 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={rowRef} className="relative flex gap-2 overflow-x-auto pl-4 pr-10 py-0.5 snap-x scroll-pl-4 [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {CATEGORIES.map(({ id, label, icon: Icon }) => {
           const isActive = activeCategory === id;
           return (

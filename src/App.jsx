@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Loader2, RotateCcw, Scale, SearchX, Sparkles, X } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
 import BiryaniPassportDrawer from './components/BiryaniPassportDrawer';
@@ -10,6 +10,7 @@ import InstallPwaBanner from './components/InstallPwaBanner';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileCategoryBento from './components/MobileCategoryBento';
 import PantryMatcherModal from './components/PantryMatcherModal';
+import QuickFilterBar from './components/QuickFilterBar';
 import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
 import SaveToast from './components/SaveToast';
@@ -393,9 +394,11 @@ export default function App() {
     if (loadingMore) return;
 
     // 1. Immediately reveal the next batch of 12 already-fetched videos
-    setVisibleCount((prev) => prev + VIDEOS_PER_PAGE);
+    const nextVisible = visibleCount + VIDEOS_PER_PAGE;
+    setVisibleCount(nextVisible);
 
-    // 2. Automatically fetch page + 1 in the background
+    // 2. Fetch page + 1 only when the buffer of already-loaded videos runs low
+    if (filteredVideos.length - nextVisible > VIDEOS_PER_PAGE) return;
     setLoadingMore(true);
     setLiveExhausted(false);
     const nextPage = page + 1;
@@ -572,6 +575,31 @@ export default function App() {
     [filteredVideos, visibleCount]
   );
 
+  // Infinite scroll: load the next batch when a sentinel below the feed comes
+  // within ~800px of the viewport. The Load more button stays as a fallback.
+  const loadMoreSentinelRef = useRef(null);
+  const handleLoadMoreRef = useRef(handleLoadMore);
+  useEffect(() => {
+    handleLoadMoreRef.current = handleLoadMore;
+  });
+  const autoLoadBlocked =
+    loading ||
+    loadingMore ||
+    (visibleVideos.length >= filteredVideos.length && (liveLoading || liveExhausted));
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || autoLoadBlocked || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) handleLoadMoreRef.current();
+      },
+      { rootMargin: '0px 0px 800px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+    // Re-observe after each batch so a still-visible sentinel triggers again.
+  }, [autoLoadBlocked, visibleCount, videos.length]);
+
   // Deterministic Daily "Discovery of the Day" across top viral recipes & documentaries
   const dailySpotlightPool = useMemo(() => {
     const enrichedCurated = mockBiryaniVideos.map(enrichVideoRecord);
@@ -723,6 +751,21 @@ export default function App() {
         <MobileCategoryBento
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
+        />
+
+        <QuickFilterBar
+          selectedTopic={selectedTopic}
+          onTopicChange={setSelectedTopic}
+          selectedProtein={selectedProtein}
+          onProteinChange={setSelectedProtein}
+          selectedDuration={selectedDuration}
+          onDurationChange={setSelectedDuration}
+          moreFilterCount={
+            (selectedLanguage !== 'All' ? 1 : 0) +
+            (sortBy !== 'latest' ? 1 : 0) +
+            (selectedChef ? 1 : 0)
+          }
+          onOpenFilters={() => setFilterPanelOpen(true)}
         />
 
         {/* Editorial Hero Spotlight Card (shown when browsing unfiltered main feed) */}
@@ -916,9 +959,10 @@ export default function App() {
           </div>
         )}
 
-        {/* Centered Load More Videos Button (Endless 12-card Pagination) */}
+        {/* Infinite-scroll sentinel + Load more fallback (12 videos per batch) */}
         {!loading && filteredVideos.length > 0 && (
           <div className="flex flex-col items-center pt-4 gap-2" aria-live="polite">
+            <div ref={loadMoreSentinelRef} aria-hidden="true" className="h-px w-full" />
             {visibleVideos.length >= filteredVideos.length && liveLoading ? (
               <p className="inline-flex items-center gap-2 text-sm text-[#6E645A] dark:text-[#B5AA9D]">
                 <Loader2 className="w-4 h-4 animate-spin text-[#E58A22]" />
