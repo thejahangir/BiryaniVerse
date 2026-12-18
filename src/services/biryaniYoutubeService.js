@@ -4,41 +4,10 @@ import {
   getNormalizedTitleKey,
 } from '../utils/videoEnrichment.js';
 
-const PIPED_INSTANCES = [
-  'https://kavin.rocks',
-  'https://projectsegfau.lt',
-  'https://syncpundit.io',
-  'https://leptons.xyz',
-  'https://private.coffee',
-  'https://privacy.com.de',
-  'https://adminforge.de',
-  'https://piped.yt',
-];
-
-const INVIDIOUS_INSTANCES = [
-  'https://yt.chocolatemoo53.com',
-  'https://nadeko.net',
-  'https://nerdvpn.de',
-  'https://tiekoetter.com',
-];
-
 export const VIDEOS_PER_PAGE = 12;
-const TIMEOUT_MS = 3500; // public Piped/Invidious mirrors
-const LOCAL_TIMEOUT_MS = 7500; // our /api/yt-search function (may cold-start + retry)
+const LIVE_TIMEOUT_MS = 7500; // our /api/yt-search function (may cold-start + retry)
 const MAX_DURATION_SECONDS = 10800; // Exclude raw multi-hour livestreams
 const CACHE_PREFIX = 'biryaniverse_yt_v5:';
-
-const PIPED_PAGE_MODIFIERS = [
-  '',
-  ' hyderabadi dum',
-  ' lucknowi awadhi',
-  ' kolkata',
-  ' donne',
-  ' malabar',
-  ' street food',
-  ' documentary',
-  ' veg kathal',
-];
 
 const CATEGORY_QUERY_POOLS = {
   'Regional Styles': [
@@ -73,21 +42,6 @@ const CATEGORY_QUERY_POOLS = {
   ],
 };
 
-let fastestInstance = null;
-
-function getCandidateInstances() {
-  const localProxy =
-    typeof window !== 'undefined' && window.location?.origin
-      ? [{ type: 'local-yt', url: `${window.location.origin}/api/yt-search` }]
-      : [];
-
-  return [
-    ...localProxy,
-    ...INVIDIOUS_INSTANCES.map((url) => ({ type: 'invidious', url })),
-    ...PIPED_INSTANCES.map((url) => ({ type: 'piped', url })),
-  ];
-}
-
 function buildBaseQuery(customQuery = '', categoryContext = 'All', page = 1) {
   const trimmed = customQuery.trim();
   const pool = CATEGORY_QUERY_POOLS[categoryContext];
@@ -110,16 +64,6 @@ function buildBaseQuery(customQuery = '', categoryContext = 'All', page = 1) {
   if (!trimmed) return 'Biryani recipe';
   if (/\bbiryani\b/i.test(trimmed)) return trimmed;
   return `Biryani recipe ${trimmed}`;
-}
-
-function buildRotatedQuery(baseQuery, page) {
-  const modifier = PIPED_PAGE_MODIFIERS[(page - 1) % PIPED_PAGE_MODIFIERS.length];
-  if (!modifier) return baseQuery;
-  const modWord = modifier.trim().split(' ')[0].toLowerCase();
-  if (baseQuery.toLowerCase().includes(modWord)) {
-    return `${baseQuery} ${page > 1 ? 'authentic' : ''}`.trim();
-  }
-  return `${baseQuery}${modifier}`;
 }
 
 function applyCategoryContext(item, categoryContext) {
@@ -152,120 +96,15 @@ function parseLocalItems(data, categoryContext) {
   );
 }
 
-function parsePipedItems(data, categoryContext) {
-  const items = Array.isArray(data?.items) ? data.items : [];
-  return items
-    .filter((item) => item?.type === 'stream' || item?.url?.includes('/watch?v='))
-    .map((item) => {
-      const idMatch = item.url?.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-      const id = idMatch ? idMatch[1] : null;
-      if (!id) return null;
-
-      return applyCategoryContext(
-        {
-          id,
-          title: item.title || 'Biryani Recipe',
-          channel: item.uploaderName || 'Culinary Creator',
-          channelAvatar: item.uploaderAvatar || '',
-          description: item.shortDescription || item.title || '',
-          durationSeconds: Number(item.duration) || 0,
-          viewCount: Number(item.views) || 0,
-          publishedText: item.uploadedDate || 'Recent',
-          publishedAt: Number(item.uploaded) || Date.now() - 86_400_000 * 7,
-          thumbnail: item.thumbnail || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-          source: 'piped',
-        },
-        categoryContext
-      );
-    })
-    .filter(Boolean);
-}
-
-function parseInvidiousItems(data, categoryContext) {
-  const items = Array.isArray(data) ? data : [];
-  return items
-    .filter((item) => item?.type === 'video' && item?.videoId)
-    .map((item) => {
-      const bestThumb =
-        item.videoThumbnails?.find((t) => t.quality === 'high')?.url ||
-        item.videoThumbnails?.[0]?.url;
-
-      return applyCategoryContext(
-        {
-          id: item.videoId,
-          title: item.title || 'Biryani Recipe',
-          channel: item.author || 'Culinary Creator',
-          channelAvatar: '',
-          description: item.description || item.title || '',
-          durationSeconds: Number(item.lengthSeconds) || 0,
-          viewCount: Number(item.viewCount) || 0,
-          publishedText: item.publishedText || 'Recent',
-          publishedAt: item.published ? Number(item.published) * 1000 : Date.now() - 86_400_000 * 7,
-          thumbnail: bestThumb || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
-          source: 'invidious',
-        },
-        categoryContext
-      );
-    });
-}
-
-async function fetchFromSingleInstance(instance, baseQuery, page, categoryContext) {
-  const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(),
-    instance.type === 'local-yt' ? LOCAL_TIMEOUT_MS : TIMEOUT_MS
-  );
-
+async function fetchLiveVideos(baseQuery, page, categoryContext) {
+  if (typeof window === 'undefined') return [];
   try {
-    if (instance.type === 'local-yt') {
-      const endpoint = `${instance.url}?q=${encodeURIComponent(baseQuery)}&page=${page}`;
-      const res = await fetch(endpoint, { signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const videos = parseLocalItems(json, categoryContext);
-      if (!videos.length) throw new Error('Empty local YouTube search');
-      return { videos, instance };
-    }
-
-    if (instance.type === 'piped') {
-      const pipedQuery = buildRotatedQuery(baseQuery, page);
-      const endpoint = `${instance.url}/search?q=${encodeURIComponent(pipedQuery)}&filter=videos`;
-      const res = await fetch(endpoint, { signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const videos = parsePipedItems(json, categoryContext);
-      if (!videos.length) throw new Error('Empty Piped search');
-      return { videos, instance };
-    }
-
-    const endpoint = `${instance.url}/api/v1/search?q=${encodeURIComponent(baseQuery)}&type=video&page=${page}`;
-    const res = await fetch(endpoint, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const videos = parseInvidiousItems(json, categoryContext);
-    if (!videos.length) throw new Error('Empty Invidious search');
-    return { videos, instance };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function raceAllInstances(baseQuery, page, categoryContext) {
-  // Query every source at once and take the first non-empty answer. Each
-  // request has its own timeout, so the worst case is LOCAL_TIMEOUT_MS before
-  // we fall back to the curated archive (instead of waiting on dead mirrors
-  // one wave at a time).
-  try {
-    const winner = await Promise.any(
-      getCandidateInstances().map((inst) =>
-        fetchFromSingleInstance(inst, baseQuery, page, categoryContext)
-      )
-    );
-    fastestInstance = winner.instance;
-    return winner.videos;
+    const endpoint = `/api/yt-search?q=${encodeURIComponent(baseQuery)}&page=${page}`;
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(LIVE_TIMEOUT_MS) });
+    if (!res.ok) return [];
+    return parseLocalItems(await res.json(), categoryContext);
   } catch {
-    fastestInstance = null;
-    return [];
+    return []; // timeout / network error: caller falls back to the curated archive
   }
 }
 
@@ -312,11 +151,11 @@ function getMatchingCuratedVideos(customQuery = '', categoryContext = 'All') {
 }
 
 /**
- * Fetches key-free Biryani YouTube videos from our local YouTube search
- * endpoint and public Piped & Invidious instances all at once (first non-empty
- * answer wins; per-source timeouts), caches live results in sessionStorage,
+ * Fetches Biryani YouTube videos from our /api/yt-search function (Vercel in
+ * production, Vite middleware in dev), caches live results in sessionStorage,
  * rotates category-specific queries on Regional Styles, Documentaries, etc.,
- * and merges matching curated videos on page 1.
+ * and merges matching curated videos on page 1. Falls back to the curated
+ * archive when live search is unavailable.
  */
 export async function fetchBiryaniVideos(
   customQuery = '',
@@ -334,7 +173,6 @@ export async function fetchBiryaniVideos(
         return {
           videos: parsed,
           source: 'session-cache',
-          fastestInstance: fastestInstance?.url || null,
         };
       }
     }
@@ -342,7 +180,7 @@ export async function fetchBiryaniVideos(
     // Ignore storage read errors
   }
 
-  const liveVideos = await raceAllInstances(baseQuery, page, categoryContext);
+  const liveVideos = await fetchLiveVideos(baseQuery, page, categoryContext);
   const curatedMatches =
     page === 1 ? getMatchingCuratedVideos(customQuery, categoryContext) : [];
 
@@ -362,6 +200,5 @@ export async function fetchBiryaniVideos(
   return {
     videos: combined,
     source: liveVideos.length > 0 ? 'live-aggregated' : 'curated-archive',
-    fastestInstance: fastestInstance?.url || null,
   };
 }
