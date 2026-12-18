@@ -669,7 +669,7 @@ export default function App() {
   }, [videos, activeVideo]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF8ED] dark:bg-[#181512] text-[#24211E] dark:text-[#FFF8ED] transition-colors">
+    <div className="min-h-screen flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream transition-colors">
       <Header
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
@@ -756,16 +756,16 @@ export default function App() {
 
         {/* Individually Dismissible Active Filter Chips */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[#6E645A] dark:text-[#B5AA9D] mr-1">
+              <span className="font-semibold text-taupe-600 dark:text-taupe-300 mr-1">
                 {filteredVideos.length} {filteredVideos.length === 1 ? 'result' : 'results'}:
               </span>
               {activeCategory !== 'All' && (
                 <button
                   type="button"
                   onClick={() => setActiveCategory('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E58A22]/15 text-[#C97110] dark:text-[#E58A22] font-semibold hover:bg-[#E58A22]/25 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-saffron/15 text-saffron-ink dark:text-saffron font-semibold hover:bg-saffron/25 cursor-pointer"
                 >
                   {activeCategory}
                   <X className="w-3 h-3" />
@@ -775,7 +775,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedTopic('')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C] font-semibold hover:bg-[#477447]/25 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-leaf/15 text-leaf dark:text-leaf-light font-semibold hover:bg-leaf/25 cursor-pointer"
                 >
                   {selectedTopic}
                   <X className="w-3 h-3" />
@@ -785,7 +785,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedChef('')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#24211E] dark:bg-[#FFF8ED] text-[#FFF8ED] dark:text-[#24211E] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-charcoal dark:bg-cream text-cream dark:text-charcoal font-semibold cursor-pointer"
                 >
                   Chef: {selectedChef}
                   <X className="w-3 h-3" />
@@ -795,7 +795,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedProtein('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] font-semibold hover:border-[#E58A22] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
                 >
                   {selectedProtein}
                   <X className="w-3 h-3" />
@@ -805,7 +805,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedLanguage('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] font-semibold hover:border-[#E58A22] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
                 >
                   {selectedLanguage}
                   <X className="w-3 h-3" />
@@ -815,7 +815,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedDuration('all')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] font-semibold hover:border-[#E58A22] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
                 >
                   {selectedDuration === 'quick'
                     ? 'Quick (<10m)'
@@ -832,7 +832,7 @@ export default function App() {
                     setSearchQuery('');
                     setCommittedQuery('');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] font-semibold hover:border-[#E58A22] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
                 >
                   &ldquo;{searchQuery.trim()}&rdquo;
                   <X className="w-3 h-3" />
@@ -843,7 +843,7 @@ export default function App() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-bold text-[#E58A22] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 font-bold text-saffron hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               Reset all
@@ -857,13 +857,13 @@ export default function App() {
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] overflow-hidden animate-pulse"
+                className="rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden animate-pulse"
               >
-                <div className="aspect-video bg-[#EADFCF]/60 dark:bg-[#352F29]" />
+                <div className="aspect-video bg-sand/60 dark:bg-umber" />
                 <div className="p-4 space-y-3">
-                  <div className="h-3 w-1/3 rounded bg-[#EADFCF] dark:bg-[#352F29]" />
-                  <div className="h-4 w-5/6 rounded bg-[#EADFCF] dark:bg-[#352F29]" />
-                  <div className="h-3 w-1/2 rounded bg-[#EADFCF] dark:bg-[#352F29]" />
+                  <div className="h-3 w-1/3 rounded bg-sand dark:bg-umber" />
+                  <div className="h-4 w-5/6 rounded bg-sand dark:bg-umber" />
+                  <div className="h-3 w-1/2 rounded bg-sand dark:bg-umber" />
                 </div>
               </div>
             ))}
@@ -871,17 +871,17 @@ export default function App() {
         ) : filteredVideos.length === 0 ? (
           <div
             role="status"
-            className="text-center py-14 px-6 rounded-3xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29]"
+            className="text-center py-14 px-6 rounded-3xl bg-white dark:bg-charcoal border border-sand dark:border-umber"
           >
-            <div className="w-14 h-14 rounded-full bg-[#E58A22]/15 text-[#E58A22] flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-4">
               <SearchX className="w-7 h-7" aria-hidden="true" />
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] mb-2">
+            <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream mb-2">
               {searchQuery.trim()
                 ? `No videos for “${searchQuery.trim()}”`
                 : 'No videos match these filters'}
             </h2>
-            <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] max-w-md mx-auto">
+            <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-md mx-auto">
               {emptyStateSuggestions.length > 0
                 ? 'Try removing one filter:'
                 : searchQuery.trim()
@@ -896,11 +896,11 @@ export default function App() {
                     key={s.key}
                     type="button"
                     onClick={() => applyFilterPatch(s.patch)}
-                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5 text-[#C97110] dark:text-[#E58A22]" aria-hidden="true" />
+                    <X className="w-3.5 h-3.5 text-saffron-ink dark:text-saffron" aria-hidden="true" />
                     Remove {s.label}
-                    <span className="text-xs font-medium text-[#6E645A] dark:text-[#B5AA9D]">
+                    <span className="text-xs font-medium text-taupe-600 dark:text-taupe-300">
                       · {s.count} {s.count === 1 ? 'video' : 'videos'}
                     </span>
                   </button>
@@ -912,7 +912,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-5 py-2.5 rounded-full text-sm font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
               >
                 Clear all filters
               </button>
@@ -923,7 +923,7 @@ export default function App() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-semibold text-[#C97110] dark:text-[#E58A22] hover:underline"
+                  className="text-sm font-semibold text-saffron-ink dark:text-saffron hover:underline"
                 >
                   Search YouTube instead ↗
                 </a>
@@ -955,17 +955,17 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setDuelOpen(true)}
-                    className="md:hidden col-span-full w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white dark:bg-[#24211E] border border-[#E58A22]/40 text-left cursor-pointer"
+                    className="md:hidden col-span-full w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white dark:bg-charcoal border border-saffron/40 text-left cursor-pointer"
                   >
                     <span>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#C97110] dark:text-[#E58A22]">
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron">
                         Can&rsquo;t decide? Cook this or that
                       </span>
-                      <span className="block font-serif text-base font-semibold text-[#24211E] dark:text-[#FFF8ED]">
+                      <span className="block font-serif text-base font-semibold text-charcoal dark:text-cream">
                         Kachchi or Pukki, Ambur or Dindigul
                       </span>
                     </span>
-                    <Scale className="w-5 h-5 text-[#E58A22] shrink-0" aria-hidden="true" />
+                    <Scale className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
                   </button>
                 )}
               </Fragment>
@@ -978,21 +978,21 @@ export default function App() {
           <div className="flex flex-col items-center pt-4 gap-2" aria-live="polite">
             <div ref={loadMoreSentinelRef} aria-hidden="true" className="h-px w-full" />
             {visibleVideos.length >= filteredVideos.length && liveLoading ? (
-              <p className="inline-flex items-center gap-2 text-sm text-[#6E645A] dark:text-[#B5AA9D]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#E58A22]" />
+              <p className="inline-flex items-center gap-2 text-sm text-taupe-600 dark:text-taupe-300">
+                <Loader2 className="w-4 h-4 animate-spin text-saffron" />
                 Finding more videos on YouTube…
               </p>
             ) : visibleVideos.length >= filteredVideos.length && liveExhausted && !loadingMore ? (
               <div className="text-center space-y-1">
-                <p className="text-sm font-semibold text-[#24211E] dark:text-[#FFF8ED]">
+                <p className="text-sm font-semibold text-charcoal dark:text-cream">
                   That&rsquo;s everything for now
                 </p>
-                <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+                <p className="text-xs text-taupe-600 dark:text-taupe-300">
                   Showing all {filteredVideos.length} videos.{' '}
                   <button
                     type="button"
                     onClick={handleLoadMore}
-                    className="font-bold text-[#C97110] dark:text-[#E58A22] hover:underline cursor-pointer"
+                    className="font-bold text-saffron-ink dark:text-saffron hover:underline cursor-pointer"
                   >
                     Try loading more
                   </button>
@@ -1004,7 +1004,7 @@ export default function App() {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={loadingMore}
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-bold bg-[#E58A22] hover:bg-[#CF7816] border border-[#E58A22] hover:border-[#CF7816] disabled:opacity-65 disabled:cursor-wait text-white shadow-sm hover:shadow transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover border border-saffron hover:border-saffron-hover disabled:opacity-65 disabled:cursor-wait text-white shadow-sm hover:shadow transition-colors cursor-pointer"
                 >
                   {loadingMore ? (
                     <>
@@ -1018,7 +1018,7 @@ export default function App() {
                     </>
                   )}
                 </button>
-                <span className="text-xs text-[#85796D] dark:text-[#A3988C]">
+                <span className="text-xs text-taupe-500 dark:text-taupe-400">
                   Showing {visibleVideos.length} of {filteredVideos.length} videos
                 </span>
               </>
@@ -1177,7 +1177,7 @@ export default function App() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
           aria-label="Back to top"
-          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 p-3 rounded-full bg-[#24211E] dark:bg-[#E58A22] text-[#FFF8ED] shadow-lg hover:scale-105 transition-transform cursor-pointer border border-[#E58A22]/40"
+          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 p-3 rounded-full bg-charcoal dark:bg-saffron text-cream shadow-lg hover:scale-105 transition-transform cursor-pointer border border-saffron/40"
         >
           <ArrowUp className="w-5 h-5" />
         </button>

@@ -14,12 +14,12 @@ const ROWS = [
 
 function SideCard({ side, video, onWatch, onSearch }) {
   return (
-    <article className="flex flex-col rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] overflow-hidden min-w-0">
-      <div className="px-4 pt-4 pb-3 border-b border-[#EADFCF]/80 dark:border-[#352F29]">
-        <h3 className="font-serif text-lg font-bold text-[#24211E] dark:text-[#FFF8ED] leading-snug">
+    <article className="flex flex-col rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden min-w-0">
+      <div className="px-4 pt-4 pb-3 border-b border-sand/80 dark:border-umber">
+        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {side.name}
         </h3>
-        <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D] mt-1 leading-relaxed">
+        <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-1 leading-relaxed">
           {side.cookWhen}
         </p>
       </div>
@@ -29,12 +29,12 @@ function SideCard({ side, video, onWatch, onSearch }) {
           const Icon = row.icon;
           return (
             <div key={row.key} className="flex items-start gap-2">
-              <Icon className="w-3.5 h-3.5 mt-0.5 text-[#E58A22] shrink-0" />
+              <Icon className="w-3.5 h-3.5 mt-0.5 text-saffron shrink-0" />
               <div className="min-w-0">
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-[#85796D] dark:text-[#A3988C]">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
                   {row.label}
                 </dt>
-                <dd className="text-sm text-[#24211E] dark:text-[#FFF8ED] leading-snug">
+                <dd className="text-sm text-charcoal dark:text-cream leading-snug">
                   {side[row.key]}
                 </dd>
               </div>
@@ -48,7 +48,7 @@ function SideCard({ side, video, onWatch, onSearch }) {
           <button
             type="button"
             onClick={() => onWatch(video)}
-            className="w-full flex items-center gap-3 text-left rounded-xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] p-2 hover:border-[#E58A22] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 text-left rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber p-2 hover:border-saffron transition-colors cursor-pointer"
           >
             <span className="relative w-16 h-11 rounded-lg overflow-hidden bg-black shrink-0">
               {video.thumbnail && (
@@ -57,10 +57,10 @@ function SideCard({ side, video, onWatch, onSearch }) {
               <Play className="absolute inset-0 m-auto w-4 h-4 text-white fill-white drop-shadow" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E58A22]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-saffron">
                 Watch this one
               </span>
-              <span className="block text-xs font-semibold text-[#24211E] dark:text-[#FFF8ED] line-clamp-2">
+              <span className="block text-xs font-semibold text-charcoal dark:text-cream line-clamp-2">
                 {video.title}
               </span>
             </span>
@@ -69,7 +69,7 @@ function SideCard({ side, video, onWatch, onSearch }) {
           <button
             type="button"
             onClick={() => onSearch(side.searchQuery)}
-            className="w-full px-3 py-2.5 rounded-xl text-xs font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] cursor-pointer"
+            className="w-full px-3 py-2.5 rounded-xl text-xs font-bold bg-saffron text-white hover:bg-saffron-hover cursor-pointer"
           >
             Find a {side.name} video
           </button>
@@ -113,14 +113,14 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
       aria-label="Cook this or that"
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="absolute inset-0 bg-[#181512]/80 backdrop-blur-sm" onClick={onClose} />
-      <div ref={sheetRef} className="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] shadow-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#EADFCF] dark:border-[#352F29] bg-white/90 dark:bg-[#24211E]/90">
+      <div className="absolute inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
+      <div ref={sheetRef} className="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-sand dark:border-umber bg-white/90 dark:bg-charcoal/90">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E58A22]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-saffron">
               Cook this or that
             </span>
-            <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-snug">
+            <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-snug">
               {duel.question}
             </h2>
           </div>
@@ -128,7 +128,7 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
             type="button"
             onClick={onClose}
             aria-label="Close cook this or that"
-            className="p-2 rounded-full bg-[#24211E] text-[#FFF8ED] dark:bg-[#352F29] hover:bg-[#E58A22] transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -143,8 +143,8 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
                 onClick={() => setDuelId(item.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                   item.id === duel.id
-                    ? 'bg-[#E58A22] text-white'
-                    : 'bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22]'
+                    ? 'bg-saffron text-white'
+                    : 'bg-white dark:bg-charcoal border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
                 }`}
               >
                 {item.label}

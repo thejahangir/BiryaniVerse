@@ -103,14 +103,14 @@ export default function NextDayDumPanel({ recipeName }) {
   return (
     <div className="space-y-4">
       <div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#477447] dark:text-[#8CCF8C]">
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
           <Sunrise className="w-3 h-3" />
           Next-day dum
         </span>
-        <h3 className="font-serif text-lg font-bold text-[#24211E] dark:text-[#FFF8ED] leading-snug">
+        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {recipeName ? `Leftover ${recipeName}` : 'Leftover biryani'}
         </h3>
-        <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D] mt-0.5">
+        <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
           Reheat what is left in the pot, or give it a fresh top layer.
         </p>
       </div>
@@ -125,14 +125,14 @@ export default function NextDayDumPanel({ recipeName }) {
               onClick={() => choosePath(item.id)}
               className={`text-left p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                 active
-                  ? 'bg-[#E58A22]/10 border-[#E58A22]'
-                  : 'bg-white dark:bg-[#24211E] border-[#EADFCF] dark:border-[#352F29] hover:border-[#E58A22]'
+                  ? 'bg-saffron/10 border-saffron'
+                  : 'bg-white dark:bg-charcoal border-sand dark:border-umber hover:border-saffron'
               }`}
             >
-              <span className="block text-sm font-bold text-[#24211E] dark:text-[#FFF8ED]">
+              <span className="block text-sm font-bold text-charcoal dark:text-cream">
                 {item.title}
               </span>
-              <span className="block text-xs text-[#6E645A] dark:text-[#B5AA9D] mt-0.5">
+              <span className="block text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
                 {item.summary}
               </span>
             </button>
@@ -141,7 +141,7 @@ export default function NextDayDumPanel({ recipeName }) {
       </div>
 
       {path && (
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] space-y-3">
+        <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
           {path.id === 'topup' && (
             <div className="flex gap-1.5">
               {[
@@ -154,8 +154,8 @@ export default function NextDayDumPanel({ recipeName }) {
                   onClick={() => setTopping(option.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                     topping === option.id
-                      ? 'bg-[#24211E] text-[#FFF8ED] dark:bg-[#E58A22]'
-                      : 'bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED]'
+                      ? 'bg-charcoal text-cream dark:bg-saffron'
+                      : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream'
                   }`}
                 >
                   <Egg className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export default function NextDayDumPanel({ recipeName }) {
           )}
 
           {path.id === 'topup' && (
-            <p className="text-xs text-[#5C534A] dark:text-[#CFC5B9]">
+            <p className="text-xs text-taupe-700 dark:text-taupe-200">
               {topping === 'egg'
                 ? 'Scramble or fry the eggs in the ghee so they stay in soft pieces on top of the rice.'
                 : 'Brown the keema in the ghee with the chilli until it loses its raw smell, then lay it on the rice.'}
@@ -182,13 +182,13 @@ export default function NextDayDumPanel({ recipeName }) {
                     type="button"
                     onClick={() => setChecked((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                     className={`w-full flex items-start gap-2 text-left p-1.5 rounded-xl text-xs cursor-pointer ${
-                      done ? 'opacity-65' : 'hover:bg-[#FFF8ED] dark:hover:bg-[#181512]'
+                      done ? 'opacity-65' : 'hover:bg-cream dark:hover:bg-espresso'
                     }`}
                   >
                     <span
                       className={`mt-0.5 w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
                         done
-                          ? 'bg-[#477447] border-[#477447] text-white'
+                          ? 'bg-leaf border-leaf text-white'
                           : 'border-[#CBBBA6] dark:border-[#4A423A]'
                       }`}
                     >
@@ -197,8 +197,8 @@ export default function NextDayDumPanel({ recipeName }) {
                     <span
                       className={
                         done
-                          ? 'line-through text-[#85796D]'
-                          : 'text-[#24211E] dark:text-[#FFF8ED] leading-relaxed'
+                          ? 'line-through text-taupe-500'
+                          : 'text-charcoal dark:text-cream leading-relaxed'
                       }
                     >
                       {step}
@@ -212,18 +212,18 @@ export default function NextDayDumPanel({ recipeName }) {
           <div
             className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
               remaining === 0 && phase === 'dum'
-                ? 'bg-[#477447]/15 border-[#477447]'
+                ? 'bg-leaf/15 border-leaf'
                 : running
-                  ? 'bg-[#E58A22]/10 border-[#E58A22]'
-                  : 'bg-[#FFF8ED] dark:bg-[#181512] border-[#EADFCF] dark:border-[#352F29]'
+                  ? 'bg-saffron/10 border-saffron'
+                  : 'bg-cream dark:bg-espresso border-sand dark:border-umber'
             }`}
           >
             <div>
-              <span className="text-xs font-bold text-[#24211E] dark:text-[#FFF8ED] flex items-center gap-1.5">
-                <Timer className="w-3.5 h-3.5 text-[#E58A22]" />
+              <span className="text-xs font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
+                <Timer className="w-3.5 h-3.5 text-saffron" />
                 {phase === 'rest' ? path.restLabel : 'Low tawa dum'}
               </span>
-              <span className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D] block">
+              <span className="text-[11px] text-taupe-600 dark:text-taupe-300 block">
                 {remaining === 0
                   ? phase === 'rest'
                     ? 'Open the lid and serve.'
@@ -232,7 +232,7 @@ export default function NextDayDumPanel({ recipeName }) {
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tabular-nums text-[#24211E] dark:text-[#FFF8ED]">
+              <span className="text-sm font-bold tabular-nums text-charcoal dark:text-cream">
                 {formatTimerClock(remaining)}
               </span>
               <button
@@ -246,7 +246,7 @@ export default function NextDayDumPanel({ recipeName }) {
                   setRunning((value) => !value);
                 }}
                 aria-label={running ? 'Pause timer' : 'Start timer'}
-                className="p-1.5 rounded-lg bg-[#E58A22] text-white hover:bg-[#CF7816] cursor-pointer"
+                className="p-1.5 rounded-lg bg-saffron text-white hover:bg-saffron-hover cursor-pointer"
               >
                 {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-white" />}
               </button>
@@ -258,7 +258,7 @@ export default function NextDayDumPanel({ recipeName }) {
                   setRemaining(path.seconds);
                 }}
                 aria-label="Reset timer"
-                className="p-1.5 rounded-lg bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-[#6E645A] cursor-pointer"
+                className="p-1.5 rounded-lg bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -269,14 +269,14 @@ export default function NextDayDumPanel({ recipeName }) {
             <button
               type="button"
               onClick={startRest}
-              className="w-full px-3 py-2 rounded-full text-xs font-bold bg-[#477447] text-white cursor-pointer"
+              className="w-full px-3 py-2 rounded-full text-xs font-bold bg-leaf text-white cursor-pointer"
             >
               Start {formatTimerClock(path.restSeconds)} rest
             </button>
           )}
 
           {phase === 'rest' && (
-            <p className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D]">
+            <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
               Rest clock is {formatTimerClock(phaseSeconds)}. The dum flame stays off.
             </p>
           )}

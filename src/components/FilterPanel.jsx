@@ -83,7 +83,7 @@ export default function FilterPanel({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#181512]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -93,21 +93,21 @@ export default function FilterPanel({
         role="dialog"
         aria-modal="true"
         aria-label="Filter and Sort Biryani Videos"
-        className={`relative z-10 w-full max-w-md h-full flex flex-col bg-[#FFF8ED] dark:bg-[#181512] border-l border-[#EADFCF] dark:border-[#352F29] shadow-2xl transform transition-transform duration-300 ease-out ${
+        className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#EADFCF] dark:border-[#352F29]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E58A22]/15 text-[#E58A22] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-saffron/15 text-saffron flex items-center justify-center">
               <SlidersHorizontal className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight">
+              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 Filters & Display
               </h2>
-              <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+              <p className="text-xs text-taupe-600 dark:text-taupe-300">
                 Refine by region, protein, language & duration
               </p>
             </div>
@@ -117,27 +117,27 @@ export default function FilterPanel({
             type="button"
             onClick={onClose}
             aria-label="Close filter panel"
-            className="p-2 rounded-full hover:bg-[#EADFCF]/60 dark:hover:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] transition-colors cursor-pointer"
+            className="p-2 rounded-full hover:bg-sand/60 dark:hover:bg-charcoal text-charcoal dark:text-cream transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Utility Action Bar */}
-        <div className="px-6 py-2.5 border-b border-[#EADFCF]/70 dark:border-[#352F29] bg-white/60 dark:bg-[#24211E]/60 flex items-center justify-between gap-2">
+        <div className="px-6 py-2.5 border-b border-sand/70 dark:border-umber bg-white/60 dark:bg-charcoal/60 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleCopyShareUrl}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E463E] dark:text-[#CFC5B9] hover:text-[#E58A22] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-800 dark:text-taupe-200 hover:text-saffron cursor-pointer"
           >
             {copiedUrl ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#477447]" />
-                <span className="text-[#477447] dark:text-[#8CCF8C]">Filter link copied!</span>
+                <Check className="w-3.5 h-3.5 text-leaf" />
+                <span className="text-leaf dark:text-leaf-light">Filter link copied!</span>
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 text-[#E58A22]" />
+                <Share2 className="w-3.5 h-3.5 text-saffron" />
                 <span>Share filter URL</span>
               </>
             )}
@@ -147,7 +147,7 @@ export default function FilterPanel({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#E58A22] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-saffron hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset all
@@ -159,7 +159,7 @@ export default function FilterPanel({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Category */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
               Category
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -172,8 +172,8 @@ export default function FilterPanel({
                     onClick={() => onCategoryChange(category)}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#E58A22] text-white shadow-xs'
-                        : 'bg-white dark:bg-[#24211E] text-[#4E463E] dark:text-[#CFC5B9] border border-[#EADFCF] dark:border-[#352F29] hover:border-[#E58A22]'
+                        ? 'bg-saffron text-white shadow-xs'
+                        : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-saffron'
                     }`}
                   >
                     {category}
@@ -185,7 +185,7 @@ export default function FilterPanel({
 
           {/* Regional Style / Topic */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
               Regional Style & Topic
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -194,8 +194,8 @@ export default function FilterPanel({
                 onClick={() => onTopicChange('')}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   selectedTopic === ''
-                    ? 'bg-[#477447] text-white shadow-xs'
-                    : 'bg-white dark:bg-[#24211E] text-[#4E463E] dark:text-[#CFC5B9] border border-[#EADFCF] dark:border-[#352F29] hover:border-[#477447]'
+                    ? 'bg-leaf text-white shadow-xs'
+                    : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
                 }`}
               >
                 All Styles
@@ -209,8 +209,8 @@ export default function FilterPanel({
                     onClick={() => onTopicChange(active ? '' : pill)}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#477447] text-white shadow-xs'
-                        : 'bg-white dark:bg-[#24211E] text-[#4E463E] dark:text-[#CFC5B9] border border-[#EADFCF] dark:border-[#352F29] hover:border-[#477447]'
+                        ? 'bg-leaf text-white shadow-xs'
+                        : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
                     }`}
                   >
                     {pill}
@@ -222,7 +222,7 @@ export default function FilterPanel({
 
           {/* Protein Type */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Protein / Dish Type
             </label>
             <CustomSelect
@@ -235,7 +235,7 @@ export default function FilterPanel({
 
           {/* Language */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Language
             </label>
             <CustomSelect
@@ -248,7 +248,7 @@ export default function FilterPanel({
 
           {/* Duration */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Video Duration
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -261,8 +261,8 @@ export default function FilterPanel({
                     onClick={() => onDurationChange(d.id)}
                     className={`px-3 py-2 rounded-xl text-xs font-semibold text-left border transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#E58A22]/15 border-[#E58A22] text-[#C97110] dark:text-[#E58A22]'
-                        : 'bg-white dark:bg-[#24211E] border-[#EADFCF] dark:border-[#352F29] text-[#4E463E] dark:text-[#CFC5B9] hover:border-[#E58A22]/60'
+                        ? 'bg-saffron/15 border-saffron text-saffron-ink dark:text-saffron'
+                        : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-taupe-800 dark:text-taupe-200 hover:border-saffron/60'
                     }`}
                   >
                     {d.label}
@@ -273,9 +273,9 @@ export default function FilterPanel({
           </div>
 
           {/* Sort & Layout Row */}
-          <div className="grid grid-cols-2 gap-4 pt-2 border-t border-[#EADFCF]/70 dark:border-[#352F29]">
+          <div className="grid grid-cols-2 gap-4 pt-2 border-t border-sand/70 dark:border-umber">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
                 Sort Order
               </label>
               <CustomSelect
@@ -292,21 +292,21 @@ export default function FilterPanel({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6E645A] dark:text-[#B5AA9D] mb-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
                 View Layout
               </label>
               <div
                 role="group"
                 aria-label="View layout"
-                className="grid grid-cols-2 rounded-xl border border-[#EADFCF] dark:border-[#352F29] bg-white dark:bg-[#24211E] p-1"
+                className="grid grid-cols-2 rounded-xl border border-sand dark:border-umber bg-white dark:bg-charcoal p-1"
               >
                 <button
                   type="button"
                   onClick={() => onViewModeChange('grid')}
                   className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     viewMode === 'grid'
-                      ? 'bg-[#E58A22] text-white'
-                      : 'text-[#6E645A] dark:text-[#B5AA9D] hover:text-[#24211E] dark:hover:text-[#FFF8ED]'
+                      ? 'bg-saffron text-white'
+                      : 'text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
@@ -317,8 +317,8 @@ export default function FilterPanel({
                   onClick={() => onViewModeChange('list')}
                   className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     viewMode === 'list'
-                      ? 'bg-[#E58A22] text-white'
-                      : 'text-[#6E645A] dark:text-[#B5AA9D] hover:text-[#24211E] dark:hover:text-[#FFF8ED]'
+                      ? 'bg-saffron text-white'
+                      : 'text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
                   }`}
                 >
                   <List className="w-3.5 h-3.5" />
@@ -330,11 +330,11 @@ export default function FilterPanel({
         </div>
 
         {/* Bottom Sticky CTA */}
-        <div className="p-5 border-t border-[#EADFCF] dark:border-[#352F29] bg-white/90 dark:bg-[#24211E]/90">
+        <div className="p-5 border-t border-sand dark:border-umber bg-white/90 dark:bg-charcoal/90">
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 rounded-full text-sm font-bold bg-[#E58A22] hover:bg-[#CF7816] text-white shadow-sm transition-colors cursor-pointer"
+            className="w-full py-3 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-sm transition-colors cursor-pointer"
           >
             Show {resultCount} {resultCount === 1 ? 'Video' : 'Videos'}
           </button>

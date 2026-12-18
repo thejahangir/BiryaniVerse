@@ -20,7 +20,7 @@ export default function SavedVideosDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-[#181512]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -29,16 +29,16 @@ export default function SavedVideosDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Saved Biryani Videos"
-        className="relative z-10 w-full max-w-md bg-[#FFF8ED] dark:bg-[#181512] border-l border-[#EADFCF] dark:border-[#352F29] h-full flex flex-col shadow-2xl"
+        className="relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#EADFCF] dark:border-[#352F29]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
-            <Bookmark className="w-5 h-5 text-[#E58A22] fill-[#E58A22]" />
+            <Bookmark className="w-5 h-5 text-saffron fill-saffron" />
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED]">
+              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">
                 Saved Videos & Recipes
               </h2>
-              <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+              <p className="text-xs text-taupe-600 dark:text-taupe-300">
                 Bookmarked recipes & documentaries ({savedVideos.length})
               </p>
             </div>
@@ -48,7 +48,7 @@ export default function SavedVideosDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close Saved Drawer"
-            className="p-2 rounded-full hover:bg-[#EADFCF]/60 dark:hover:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] cursor-pointer"
+            className="p-2 rounded-full hover:bg-sand/60 dark:hover:bg-charcoal text-charcoal dark:text-cream cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -56,22 +56,22 @@ export default function SavedVideosDrawer({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
           {savedVideos.length === 0 ? (
-            <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-[#EADFCF] dark:border-[#352F29] bg-white/70 dark:bg-[#24211E]/70">
-              <div className="w-12 h-12 rounded-full bg-[#E58A22]/15 text-[#E58A22] flex items-center justify-center mx-auto mb-3">
+            <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-sand dark:border-umber bg-white/70 dark:bg-charcoal/70">
+              <div className="w-12 h-12 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-3">
                 <Bookmark className="w-6 h-6" />
               </div>
-              <h3 className="font-serif text-lg font-semibold text-[#24211E] dark:text-[#FFF8ED] mb-1">
+              <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
                 No saved videos yet
               </h3>
-              <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] max-w-xs mx-auto">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-xs mx-auto">
                 Tap the{' '}
-                <Bookmark className="inline w-3.5 h-3.5 -mt-0.5 text-[#E58A22]" aria-label="bookmark" />{' '}
+                <Bookmark className="inline w-3.5 h-3.5 -mt-0.5 text-saffron" aria-label="bookmark" />{' '}
                 on any video to keep it here for later.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-5 px-5 py-2.5 rounded-full text-sm font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
+                className="mt-5 px-5 py-2.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
               >
                 Browse videos
               </button>
@@ -82,7 +82,7 @@ export default function SavedVideosDrawer({
               return (
                 <div
                   key={video.id}
-                  className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] hover:border-[#E58A22]/60 transition-colors"
+                  className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber hover:border-saffron/60 transition-colors"
                 >
                   <button
                     type="button"
@@ -98,18 +98,18 @@ export default function SavedVideosDrawer({
                       className="w-full h-full object-cover"
                     />
                     {isWatched && (
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#477447] text-white">
+                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-leaf text-white">
                         Watched
                       </span>
                     )}
-                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-[#181512]/85 text-white">
+                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-espresso/85 text-white">
                       {video.durationFormatted}
                     </span>
                   </button>
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#477447] dark:text-[#8CCF8C]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
                         {video.region} • {video.category}
                       </span>
                       <button
@@ -120,14 +120,14 @@ export default function SavedVideosDrawer({
                         }}
                         className="text-left block w-full cursor-pointer"
                       >
-                        <h4 className="font-serif text-sm font-bold text-[#24211E] dark:text-[#FFF8ED] line-clamp-2 hover:text-[#E58A22] transition-colors">
+                        <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2 hover:text-saffron transition-colors">
                           {video.title}
                         </h4>
                       </button>
                     </div>
 
                     <div className="flex items-center justify-between pt-1.5">
-                      <span className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D] truncate">
+                      <span className="text-[11px] text-taupe-600 dark:text-taupe-300 truncate">
                         {video.channel}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
@@ -137,15 +137,15 @@ export default function SavedVideosDrawer({
                             onSelectVideo(video);
                             onClose();
                           }}
-                          className="p-1.5 rounded-lg text-[#E58A22] hover:bg-[#E58A22]/10 cursor-pointer"
+                          className="p-1.5 rounded-lg text-saffron hover:bg-saffron/10 cursor-pointer"
                           title="Watch video"
                         >
-                          <Play className="w-3.5 h-3.5 fill-[#E58A22]" />
+                          <Play className="w-3.5 h-3.5 fill-saffron" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onRemoveSaved(video.id)}
-                          className="p-1.5 rounded-lg text-[#85796D] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          className="p-1.5 rounded-lg text-taupe-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                           title="Remove bookmark"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

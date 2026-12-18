@@ -10,14 +10,14 @@ function getPrimaryBadge(video, isCooked) {
     return {
       icon: Award,
       label: 'Cooked',
-      className: 'bg-[#477447] text-white',
+      className: 'bg-leaf text-white',
     };
   }
   if (video.isViral) {
     return {
       icon: Flame,
       label: 'Viral 1M+',
-      className: 'bg-[#E58A22] text-white',
+      className: 'bg-saffron text-white',
     };
   }
   if (video.isTrending) {
@@ -25,7 +25,7 @@ function getPrimaryBadge(video, isCooked) {
       icon: TrendingUp,
       label: 'Trending',
       className:
-        'bg-[#FFF8ED] dark:bg-[#181512] border border-[#E58A22]/50 text-[#C97110] dark:text-[#E58A22]',
+        'bg-cream dark:bg-espresso border border-saffron/50 text-saffron-ink dark:text-saffron',
     };
   }
   if (video.region && video.region !== 'Other') {
@@ -33,7 +33,7 @@ function getPrimaryBadge(video, isCooked) {
       icon: MapPin,
       label: video.region,
       className:
-        'bg-[#477447]/15 text-[#477447] dark:bg-[#477447]/25 dark:text-[#8CCF8C]',
+        'bg-leaf/15 text-leaf dark:bg-leaf/25 dark:text-leaf-light',
     };
   }
   return null;
@@ -62,11 +62,11 @@ function SaveButton({ video, isSaved, onToggleSave }) {
       aria-pressed={isSaved}
       title={isSaved ? 'Saved' : 'Save for later'}
       // 44px tap target; negative margin keeps the footer row compact.
-      className="-my-2 -mr-2 w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-[#FFF8ED] dark:hover:bg-[#181512] transition-colors cursor-pointer"
+      className="-my-2 -mr-2 w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-cream dark:hover:bg-espresso transition-colors cursor-pointer"
     >
       <Bookmark
         className={`w-[18px] h-[18px] ${
-          isSaved ? 'fill-[#E58A22] text-[#E58A22]' : 'text-[#85796D] dark:text-[#A3988C]'
+          isSaved ? 'fill-saffron text-saffron' : 'text-taupe-500 dark:text-taupe-400'
         }`}
       />
     </button>
@@ -90,17 +90,17 @@ function Thumbnail({ video, isWatched, onWatch, className = '', sizes }) {
         decoding="async"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
       />
-      <div className="hidden sm:flex absolute inset-0 items-center justify-center bg-[#181512]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-        <span className="w-11 h-11 rounded-full bg-[#E58A22] text-white flex items-center justify-center shadow-lg">
+      <div className="hidden sm:flex absolute inset-0 items-center justify-center bg-espresso/35 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+        <span className="w-11 h-11 rounded-full bg-saffron text-white flex items-center justify-center shadow-lg">
           <Play className="w-5 h-5 fill-white ml-0.5" />
         </span>
       </div>
       {isWatched && (
-        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-[#477447] text-white shadow-xs">
+        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-leaf text-white shadow-xs">
           Watched
         </span>
       )}
-      <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold tabular-nums bg-[#181512]/85 text-white">
+      <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold tabular-nums bg-espresso/85 text-white">
         {video.durationFormatted}
       </span>
     </button>
@@ -109,17 +109,17 @@ function Thumbnail({ video, isWatched, onWatch, className = '', sizes }) {
 
 function CardFooter({ video, isSaved, onToggleSave, onSelectChef, showDate = false }) {
   return (
-    <div className="pt-2.5 border-t border-[#EADFCF]/70 dark:border-[#352F29] flex items-center justify-between gap-2">
+    <div className="pt-2.5 border-t border-sand/70 dark:border-umber flex items-center justify-between gap-2">
       <div className="min-w-0 flex items-baseline gap-1.5 text-xs">
         <button
           type="button"
           onClick={() => onSelectChef?.(video.channel)}
           title={`Show all videos by ${video.channel}`}
-          className="font-bold text-[#24211E] dark:text-[#FFF8ED] hover:text-[#E58A22] transition-colors truncate cursor-pointer"
+          className="font-bold text-charcoal dark:text-cream hover:text-saffron transition-colors truncate cursor-pointer"
         >
           {video.channel}
         </button>
-        <span className="shrink-0 text-[#6E645A] dark:text-[#B5AA9D]">
+        <span className="shrink-0 text-taupe-600 dark:text-taupe-300">
           · {video.viewsFormatted}
           {showDate && video.publishedText ? ` · ${video.publishedText}` : ''}
         </span>
@@ -141,7 +141,7 @@ export default function VideoCard({
 }) {
   if (viewMode === 'list') {
     return (
-      <article className="group flex flex-col sm:flex-row items-stretch bg-white dark:bg-[#24211E] rounded-2xl border border-[#EADFCF] dark:border-[#352F29] overflow-hidden hover:border-[#E58A22]/70 hover:shadow-md transition-all">
+      <article className="group flex flex-col sm:flex-row items-stretch bg-white dark:bg-charcoal rounded-2xl border border-sand dark:border-umber overflow-hidden hover:border-saffron/70 hover:shadow-md transition-all">
         <Thumbnail
           video={video}
           isWatched={isWatched}
@@ -160,11 +160,11 @@ export default function VideoCard({
               onClick={() => onWatch(video)}
               className="text-left block w-full cursor-pointer"
             >
-              <h3 className="font-serif text-lg font-bold text-[#24211E] dark:text-[#FFF8ED] group-hover:text-[#E58A22] transition-colors line-clamp-2 leading-snug">
+              <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream group-hover:text-saffron transition-colors line-clamp-2 leading-snug">
                 {video.title}
               </h3>
             </button>
-            <p className="text-sm text-[#6E645A] dark:text-[#B5AA9D] mt-1 line-clamp-2">
+            <p className="text-sm text-taupe-600 dark:text-taupe-300 mt-1 line-clamp-2">
               {video.description}
             </p>
           </div>
@@ -182,7 +182,7 @@ export default function VideoCard({
   }
 
   return (
-    <article className="group flex flex-col bg-white dark:bg-[#24211E] rounded-2xl border border-[#EADFCF] dark:border-[#352F29] overflow-hidden hover:border-[#E58A22]/70 hover:shadow-md transition-all">
+    <article className="group flex flex-col bg-white dark:bg-charcoal rounded-2xl border border-sand dark:border-umber overflow-hidden hover:border-saffron/70 hover:shadow-md transition-all">
       <Thumbnail
         video={video}
         isWatched={isWatched}
@@ -201,7 +201,7 @@ export default function VideoCard({
             onClick={() => onWatch(video)}
             className="text-left block w-full cursor-pointer"
           >
-            <h3 className="font-serif text-base font-bold text-[#24211E] dark:text-[#FFF8ED] leading-snug group-hover:text-[#E58A22] transition-colors line-clamp-2">
+            <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream leading-snug group-hover:text-saffron transition-colors line-clamp-2">
               {video.title}
             </h3>
           </button>

@@ -14,8 +14,8 @@ const DURATION_CHIPS = [
 function Chip({ active, onClick, children, tone = 'saffron' }) {
   const activeClass =
     tone === 'green'
-      ? 'bg-[#477447] border-[#477447] text-white'
-      : 'bg-[#E58A22] border-[#E58A22] text-white';
+      ? 'bg-leaf border-leaf text-white'
+      : 'bg-saffron border-saffron text-white';
   return (
     <button
       type="button"
@@ -24,7 +24,7 @@ function Chip({ active, onClick, children, tone = 'saffron' }) {
       className={`shrink-0 inline-flex items-center gap-1 h-9 px-3.5 rounded-full border text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
         active
           ? activeClass
-          : 'bg-white dark:bg-[#24211E] border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22]'
+          : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
       }`}
     >
       {children}
@@ -34,7 +34,7 @@ function Chip({ active, onClick, children, tone = 'saffron' }) {
 }
 
 function Divider() {
-  return <span aria-hidden="true" className="shrink-0 w-px h-5 bg-[#EADFCF] dark:bg-[#352F29]" />;
+  return <span aria-hidden="true" className="shrink-0 w-px h-5 bg-sand dark:bg-umber" />;
 }
 
 /**
@@ -94,12 +94,12 @@ export default function QuickFilterBar({
         <button
           type="button"
           onClick={onOpenFilters}
-          className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-dashed border-[#D9C9B2] dark:border-[#3A342D] text-sm font-semibold text-[#6E645A] dark:text-[#B5AA9D] hover:border-[#E58A22] hover:text-[#E58A22] cursor-pointer whitespace-nowrap"
+          className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-dashed border-[#D9C9B2] dark:border-umber-light text-sm font-semibold text-taupe-600 dark:text-taupe-300 hover:border-saffron hover:text-saffron cursor-pointer whitespace-nowrap"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           More filters
           {moreFilterCount > 0 && (
-            <span className="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-[#E58A22] text-white text-[11px] font-bold">
+            <span className="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-saffron text-white text-[11px] font-bold">
               {moreFilterCount}
             </span>
           )}

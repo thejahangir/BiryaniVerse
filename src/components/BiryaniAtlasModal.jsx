@@ -37,22 +37,22 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
     >
       <div
-        className="fixed inset-0 bg-[#181512]/75 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/75 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-5xl rounded-3xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative z-10 w-full max-w-5xl rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#24211E]/95 border-b border-[#EADFCF] dark:border-[#352F29]">
+        <div className="flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-leaf/15 text-leaf dark:text-leaf-light flex items-center justify-center">
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24211E] dark:text-[#FFF8ED]">
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal dark:text-cream">
                 South Asia Biryani Atlas
               </h2>
-              <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+              <p className="text-xs text-taupe-600 dark:text-taupe-300">
                 Click any city pin to trace spice routes, signature rice & regional videos
               </p>
             </div>
@@ -62,7 +62,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
             type="button"
             onClick={onClose}
             aria-label="Close Biryani Atlas"
-            className="p-2 rounded-full bg-[#24211E] text-[#FFF8ED] dark:bg-[#352F29] hover:bg-[#E58A22] transition-colors cursor-pointer"
+            className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -71,7 +71,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
         {/* Map + Inspector Grid */}
         <div className="grid lg:grid-cols-12 flex-1 overflow-y-auto">
           {/* Interactive SVG Subcontinent Map */}
-          <div className="lg:col-span-7 p-4 sm:p-6 flex items-center justify-center bg-gradient-to-br from-[#F7E8D0] via-[#FFF8ED] to-[#EFE1CA] dark:from-[#201C18] dark:via-[#181512] dark:to-[#24211E] border-b lg:border-b-0 lg:border-r border-[#EADFCF] dark:border-[#352F29]">
+          <div className="lg:col-span-7 p-4 sm:p-6 flex items-center justify-center bg-gradient-to-br from-[#F7E8D0] via-cream to-[#EFE1CA] dark:from-[#201C18] dark:via-espresso dark:to-charcoal border-b lg:border-b-0 lg:border-r border-sand dark:border-umber">
             <svg
               viewBox="0 0 420 460"
               className="w-full max-w-[420px] h-auto select-none drop-shadow-sm"
@@ -125,15 +125,15 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                     {isSelected && (
                       <circle
                         r="16"
-                        className="fill-[#E58A22]/25 animate-ping"
+                        className="fill-saffron/25 animate-ping"
                       />
                     )}
                     <circle
                       r={isSelected ? '9' : '6.5'}
                       className={
                         isSelected
-                          ? 'fill-[#E58A22] stroke-white dark:stroke-[#181512]'
-                          : 'fill-[#477447] stroke-white dark:stroke-[#181512] group-hover:fill-[#E58A22]'
+                          ? 'fill-saffron stroke-white dark:stroke-espresso'
+                          : 'fill-leaf stroke-white dark:stroke-espresso group-hover:fill-saffron'
                       }
                       strokeWidth="2.5"
                     />
@@ -142,8 +142,8 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                       y="4"
                       className={`text-[10px] font-bold transition-colors ${
                         isSelected
-                          ? 'fill-[#C97110] dark:fill-[#E58A22]'
-                          : 'fill-[#24211E] dark:fill-[#FFF8ED]'
+                          ? 'fill-saffron-ink dark:fill-saffron'
+                          : 'fill-charcoal dark:fill-cream'
                       }`}
                     >
                       {pin.city}
@@ -160,39 +160,39 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
               <>
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E58A22] text-white">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-saffron text-white">
                       <MapPin className="w-3 h-3" />
                       {selectedPin.city}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C]">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-leaf/15 text-leaf dark:text-leaf-light">
                       {selectedPin.regionKey}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#85796D] dark:text-[#A3988C] block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 block">
                       Culinary Lineage
                     </span>
-                    <h3 className="font-serif text-2xl font-bold text-[#24211E] dark:text-[#FFF8ED] mt-0.5">
+                    <h3 className="font-serif text-2xl font-bold text-charcoal dark:text-cream mt-0.5">
                       {selectedPin.route}
                     </h3>
                   </div>
 
-                  <p className="text-sm text-[#5C534A] dark:text-[#CFC5B9] leading-relaxed">
+                  <p className="text-sm text-taupe-700 dark:text-taupe-200 leading-relaxed">
                     {selectedPin.summary}
                   </p>
 
-                  <div className="p-3.5 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-2">
                     <div className="flex items-center gap-2 text-xs">
-                      <Wheat className="w-4 h-4 text-[#E58A22] shrink-0" />
-                      <span className="text-[#24211E] dark:text-[#FFF8ED]">
+                      <Wheat className="w-4 h-4 text-saffron shrink-0" />
+                      <span className="text-charcoal dark:text-cream">
                         <strong>Signature Rice:</strong> {selectedPin.rice}
                       </span>
                     </div>
                     <div className="flex items-start gap-2 text-xs">
-                      <Store className="w-4 h-4 text-[#477447] shrink-0 mt-0.5" />
-                      <span className="text-[#5C534A] dark:text-[#CFC5B9]">
-                        <strong className="text-[#24211E] dark:text-[#FFF8ED]">
+                      <Store className="w-4 h-4 text-leaf shrink-0 mt-0.5" />
+                      <span className="text-taupe-700 dark:text-taupe-200">
+                        <strong className="text-charcoal dark:text-cream">
                           Iconic Houses:
                         </strong>{' '}
                         {selectedPin.streetSpots.join(' • ')}
@@ -202,7 +202,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                 </div>
 
                 {/* Quick Region Switcher + CTA */}
-                <div className="space-y-3 pt-4 border-t border-[#EADFCF] dark:border-[#352F29]">
+                <div className="space-y-3 pt-4 border-t border-sand dark:border-umber">
                   <div className="flex flex-wrap gap-1.5">
                     {ATLAS_REGIONS.map((pin) => (
                       <button
@@ -211,8 +211,8 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                         onClick={() => setSelectedPin(pin)}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                           selectedPin.id === pin.id
-                            ? 'bg-[#24211E] text-[#FFF8ED] dark:bg-[#FFF8ED] dark:text-[#24211E]'
-                            : 'bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-[#6E645A] dark:text-[#B5AA9D] hover:border-[#E58A22]'
+                            ? 'bg-charcoal text-cream dark:bg-cream dark:text-charcoal'
+                            : 'bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 dark:text-taupe-300 hover:border-saffron'
                         }`}
                       >
                         {pin.city}
@@ -226,7 +226,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                       onSelectRegion(selectedPin.topicFilter);
                       onClose();
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full text-sm font-bold bg-[#E58A22] hover:bg-[#CF7816] text-white shadow-sm transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-sm transition-colors cursor-pointer"
                   >
                     Watch {selectedPin.city} Biryani Videos
                     <ArrowRight className="w-4 h-4" />

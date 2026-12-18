@@ -50,11 +50,11 @@ export default function NotificationBell({
         onClick={() => setOpen(true)}
         aria-label="Biryani alerts and viral discoveries"
         title="Viral & Masterclass Alerts"
-        className="relative p-2 sm:p-2.5 rounded-full border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+        className="relative p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E58A22] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -71,7 +71,7 @@ export default function NotificationBell({
           >
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-[#181512]/55 backdrop-blur-xs"
+              className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
               onClick={() => setOpen(false)}
             />
 
@@ -81,21 +81,21 @@ export default function NotificationBell({
               role="dialog"
               aria-modal="true"
               aria-label="Trending and Masterclass Alerts"
-              className={`relative z-10 w-full max-w-md h-full flex flex-col bg-[#FFF8ED] dark:bg-[#181512] border-l border-[#EADFCF] dark:border-[#352F29] shadow-2xl transform transition-transform duration-300 ease-out ${
+              className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
                 open ? 'translate-x-0' : 'translate-x-full'
               }`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-6 py-5 border-b border-[#EADFCF] dark:border-[#352F29]">
+              <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#E58A22]/15 text-[#E58A22] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-saffron/15 text-saffron flex items-center justify-center">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight">
+                    <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
                       Viral & Masterclass Alerts
                     </h2>
-                    <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+                    <p className="text-xs text-taupe-600 dark:text-taupe-300">
                       {unreadCount > 0
                         ? `${unreadCount} unread 500K+ & deep-dive discoveries`
                         : 'All viral biryani discoveries caught up'}
@@ -107,7 +107,7 @@ export default function NotificationBell({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close notifications panel"
-                  className="p-2 rounded-full hover:bg-[#EADFCF]/60 dark:hover:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] transition-colors cursor-pointer"
+                  className="p-2 rounded-full hover:bg-sand/60 dark:hover:bg-charcoal text-charcoal dark:text-cream transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -115,8 +115,8 @@ export default function NotificationBell({
 
               {/* Action Bar */}
               {notifications.length > 0 && (
-                <div className="px-6 py-2.5 border-b border-[#EADFCF]/70 dark:border-[#352F29] bg-white/60 dark:bg-[#24211E]/60 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#6E645A] dark:text-[#B5AA9D]">
+                <div className="px-6 py-2.5 border-b border-sand/70 dark:border-umber bg-white/60 dark:bg-charcoal/60 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-taupe-600 dark:text-taupe-300">
                     {notifications.length}{' '}
                     {notifications.length === 1 ? 'notification' : 'notifications'}
                   </span>
@@ -125,7 +125,7 @@ export default function NotificationBell({
                       <button
                         type="button"
                         onClick={onMarkAllRead}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#477447] dark:text-[#8CCF8C] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-leaf dark:text-leaf-light hover:underline cursor-pointer"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         Mark all read
@@ -134,7 +134,7 @@ export default function NotificationBell({
                     <button
                       type="button"
                       onClick={onClearAll}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#85796D] hover:text-red-600 dark:text-[#A3988C] dark:hover:text-red-400 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-taupe-500 hover:text-red-600 dark:text-taupe-400 dark:hover:text-red-400 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Clear all
@@ -146,12 +146,12 @@ export default function NotificationBell({
               {/* Scrollable Notification Feed */}
               <div className="flex-1 overflow-y-auto p-5 space-y-3">
                 {notifications.length === 0 ? (
-                  <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-[#EADFCF] dark:border-[#352F29] bg-white/70 dark:bg-[#24211E]/70">
-                    <Bell className="w-8 h-8 text-[#E58A22] mx-auto mb-3 opacity-80" />
-                    <h3 className="font-serif text-lg font-semibold text-[#24211E] dark:text-[#FFF8ED] mb-1">
+                  <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-sand dark:border-umber bg-white/70 dark:bg-charcoal/70">
+                    <Bell className="w-8 h-8 text-saffron mx-auto mb-3 opacity-80" />
+                    <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
                       No Alerts Right Now
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#6E645A] dark:text-[#B5AA9D]">
+                    <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
                       Load more biryani videos to discover trending 500K+ recipes and masterclasses.
                     </p>
                   </div>
@@ -170,17 +170,17 @@ export default function NotificationBell({
                         }}
                         className={`w-full text-left p-3 rounded-2xl border transition-all flex gap-3 cursor-pointer ${
                           isUnread
-                            ? 'bg-white dark:bg-[#24211E] border-[#E58A22]/50 shadow-xs hover:border-[#E58A22]'
-                            : 'bg-white/70 dark:bg-[#24211E]/60 border-[#EADFCF] dark:border-[#352F29] hover:border-[#E58A22]/60'
+                            ? 'bg-white dark:bg-charcoal border-saffron/50 shadow-xs hover:border-saffron'
+                            : 'bg-white/70 dark:bg-charcoal/60 border-sand dark:border-umber hover:border-saffron/60'
                         }`}
                       >
-                        <div className="relative w-28 h-18 rounded-xl overflow-hidden shrink-0 bg-black border border-[#EADFCF] dark:border-[#352F29]">
+                        <div className="relative w-28 h-18 rounded-xl overflow-hidden shrink-0 bg-black border border-sand dark:border-umber">
                           <img
                             src={youtubeThumb(item, 'mqdefault')}
                             alt={item.title}
                             className="w-full h-full object-cover"
                           />
-                          <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-[#181512]/85 text-white">
+                          <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-espresso/85 text-white">
                             {item.durationFormatted}
                           </span>
                         </div>
@@ -189,41 +189,41 @@ export default function NotificationBell({
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5 mb-1">
                               {item.isViral ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E58A22] text-white">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-saffron text-white">
                                   <Flame className="w-2.5 h-2.5" />
                                   Viral 1M+
                                 </span>
                               ) : item.isTrending ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C]">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
                                   <TrendingUp className="w-2.5 h-2.5" />
                                   500K+
                                 </span>
                               ) : null}
 
                               {isMasterclass && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#24211E] dark:bg-[#FFF8ED] text-[#FFF8ED] dark:text-[#24211E]">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-charcoal dark:bg-cream text-cream dark:text-charcoal">
                                   <Clock className="w-2.5 h-2.5" />
                                   Masterclass
                                 </span>
                               )}
 
-                              <span className="text-[10px] font-semibold text-[#85796D] dark:text-[#A3988C] truncate">
+                              <span className="text-[10px] font-semibold text-taupe-500 dark:text-taupe-400 truncate">
                                 {item.region}
                               </span>
                             </div>
 
-                            <p className="font-serif text-sm font-bold text-[#24211E] dark:text-[#FFF8ED] line-clamp-2 leading-snug">
+                            <p className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2 leading-snug">
                               {item.title}
                             </p>
                           </div>
 
                           <div className="flex items-center justify-between gap-2 pt-1">
-                            <span className="text-[11px] text-[#6E645A] dark:text-[#B5AA9D] truncate">
+                            <span className="text-[11px] text-taupe-600 dark:text-taupe-300 truncate">
                               {item.channel} • {item.viewsFormatted}
                             </span>
                             {isUnread && (
                               <span
-                                className="w-2 h-2 rounded-full bg-[#E58A22] shrink-0"
+                                className="w-2 h-2 rounded-full bg-saffron shrink-0"
                                 title="Unread"
                               />
                             )}

@@ -87,7 +87,7 @@ export default function Header({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#EADFCF] dark:border-[#352F29] bg-[#FFF8ED]/92 dark:bg-[#181512]/92 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 border-b border-sand dark:border-umber bg-cream/92 dark:bg-espresso/92 backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Main Header Bar */}
         <div className="flex items-center justify-between gap-2 sm:gap-5 h-14 sm:h-16">
@@ -100,7 +100,7 @@ export default function Header({
                 onSearchChange('');
               }}
               aria-label="BiryaniVerse Home"
-              className="flex items-center text-left group shrink-0 cursor-pointer dark:bg-[#FFF8ED] dark:px-2.5 dark:py-1 dark:rounded-xl transition-all"
+              className="flex items-center text-left group shrink-0 cursor-pointer dark:bg-cream dark:px-2.5 dark:py-1 dark:rounded-xl transition-all"
             >
               <img
                 src={bvLogo}
@@ -114,7 +114,7 @@ export default function Header({
                 type="button"
                 onClick={() => onCategoryChange('All')}
                 title="Clear active section"
-                className="md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E58A22]/15 text-[#C97110] dark:text-[#E58A22] truncate max-w-[110px] cursor-pointer"
+                className="md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-saffron/15 text-saffron-ink dark:text-saffron truncate max-w-[110px] cursor-pointer"
               >
                 <span className="truncate">{activeCategory}</span>
                 <X className="w-2.5 h-2.5 shrink-0" />
@@ -126,7 +126,7 @@ export default function Header({
           <div ref={searchBoxRef} className="flex-1 max-w-lg hidden md:block relative">
             <form onSubmit={handleFormSubmit}>
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-[#85796D] dark:text-[#A3988C] absolute left-3.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-taupe-500 dark:text-taupe-400 absolute left-3.5 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -135,19 +135,19 @@ export default function Header({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search biryanis, chefs, regions, techniques..."
                   aria-label="Search BiryaniVerse"
-                  className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#3A342D] text-[#24211E] dark:text-[#FFF8ED] placeholder:text-[#968A7E] focus:outline-none focus:ring-2 focus:ring-[#E58A22]/50 focus:border-[#E58A22] transition-all"
+                  className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-all"
                 />
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="Clear search"
-                    className="absolute right-3 p-1 rounded-full text-[#85796D] hover:text-[#24211E] dark:hover:text-[#FFF8ED] cursor-pointer"
+                    className="absolute right-3 p-1 rounded-full text-taupe-500 hover:text-charcoal dark:hover:text-cream cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <kbd className="absolute right-3.5 px-1.5 py-0.5 text-[11px] rounded border border-[#EADFCF] dark:border-[#3A342D] bg-[#FFF8ED] dark:bg-[#181512] text-[#85796D] dark:text-[#A3988C]">
+                  <kbd className="absolute right-3.5 px-1.5 py-0.5 text-[11px] rounded border border-sand dark:border-umber-light bg-cream dark:bg-espresso text-taupe-500 dark:text-taupe-400">
                     /
                   </kbd>
                 )}
@@ -155,18 +155,18 @@ export default function Header({
             </form>
 
             {searchFocused && (
-              <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] shadow-xl p-4 space-y-3 z-50">
+              <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber shadow-xl p-4 space-y-3 z-50">
                 {recentSearches.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#85796D] dark:text-[#A3988C]">
-                        <Clock className="w-3 h-3 text-[#E58A22]" />
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
+                        <Clock className="w-3 h-3 text-saffron" />
                         Recent Searches
                       </span>
                       <button
                         type="button"
                         onClick={onClearRecentSearches}
-                        className="text-[11px] font-semibold text-[#85796D] hover:text-[#E58A22] cursor-pointer"
+                        className="text-[11px] font-semibold text-taupe-500 hover:text-saffron cursor-pointer"
                       >
                         Clear
                       </button>
@@ -180,7 +180,7 @@ export default function Header({
                             onSelectSuggestion(term);
                             setSearchFocused(false);
                           }}
-                          className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-full text-xs font-medium bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
                         >
                           {term}
                         </button>
@@ -191,7 +191,7 @@ export default function Header({
 
                 {filteredSuggestions.length > 0 && (
                   <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#477447] dark:text-[#8CCF8C] mb-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light mb-1.5">
                       <Sparkles className="w-3 h-3" />
                       Popular Cravings & Styles
                     </span>
@@ -204,7 +204,7 @@ export default function Header({
                             onSelectSuggestion(item);
                             setSearchFocused(false);
                           }}
-                          className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#477447]/10 text-[#477447] dark:bg-[#477447]/25 dark:text-[#8CCF8C] hover:bg-[#477447] hover:text-white transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-full text-xs font-semibold bg-leaf/10 text-leaf dark:bg-leaf/25 dark:text-leaf-light hover:bg-leaf hover:text-white transition-colors cursor-pointer"
                         >
                           {item}
                         </button>
@@ -222,11 +222,11 @@ export default function Header({
               type="button"
               onClick={onOpenPassport}
               title="Biryani Passport & Cook Journal"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#477447] transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
             >
-              <Award className="w-4 h-4 text-[#477447] dark:text-[#8CCF8C]" />
+              <Award className="w-4 h-4 text-leaf dark:text-leaf-light" />
               <span className="hidden lg:inline">Passport</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C]">
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
                 {cookedCount}
               </span>
             </button>
@@ -234,15 +234,15 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenSaved}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
             >
               <Bookmark
                 className={`w-4 h-4 ${
-                  savedCount > 0 ? 'fill-[#E58A22] text-[#E58A22]' : 'text-[#E58A22]'
+                  savedCount > 0 ? 'fill-saffron text-saffron' : 'text-saffron'
                 }`}
               />
               <span>Saved</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-[#E58A22]/15 text-[#C97110] dark:text-[#E58A22]">
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
                 {savedCount}
               </span>
             </button>
@@ -260,12 +260,12 @@ export default function Header({
               onClick={onToggleDarkMode}
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to warm dark mode'}
               title={darkMode ? 'Warm Cream Light Mode' : 'Espresso Dark Mode'}
-              className="p-2 sm:p-2.5 rounded-full border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
             >
               {darkMode ? (
-                <Sun className="w-4 h-4 text-[#E58A22]" />
+                <Sun className="w-4 h-4 text-saffron" />
               ) : (
-                <Moon className="w-4 h-4 text-[#24211E]" />
+                <Moon className="w-4 h-4 text-charcoal" />
               )}
             </button>
           </div>
@@ -275,20 +275,20 @@ export default function Header({
         <div className="flex items-center gap-2 pb-2.5 md:hidden">
           <form onSubmit={handleFormSubmit} className="flex-1 min-w-0">
             <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-[#85796D] absolute left-3.5 pointer-events-none" />
+              <Search className="w-4 h-4 text-taupe-500 absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search biryanis, chefs, regions..."
-                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#3A342D] text-[#24211E] dark:text-[#FFF8ED] placeholder:text-[#968A7E] focus:outline-none focus:ring-2 focus:ring-[#E58A22]/50"
+                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 p-1 text-[#85796D]"
+                  className="absolute right-2.5 p-1 text-taupe-500"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -302,14 +302,14 @@ export default function Header({
             aria-label="Open filters panel"
             className={`relative inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border shrink-0 transition-colors cursor-pointer ${
               activeFilterCount > 0
-                ? 'border-[#E58A22] bg-[#E58A22] text-white'
-                : 'border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED]'
+                ? 'border-saffron bg-saffron text-white'
+                : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold bg-white text-[#E58A22]">
+              <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold bg-white text-saffron">
                 {activeFilterCount}
               </span>
             )}
@@ -331,8 +331,8 @@ export default function Header({
                   onClick={() => onCategoryChange(category)}
                   className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'border-[#E58A22] text-[#C97110] dark:text-[#E58A22]'
-                      : 'border-transparent text-[#6E645A] dark:text-[#B5AA9D] hover:text-[#24211E] dark:hover:text-[#FFF8ED]'
+                      ? 'border-saffron text-saffron-ink dark:text-saffron'
+                      : 'border-transparent text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
                   }`}
                 >
                   {category}
@@ -346,9 +346,9 @@ export default function Header({
               type="button"
               onClick={onOpenAtlas}
               title="Interactive Biryani Atlas Map"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#477447] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
             >
-              <Map className="w-3.5 h-3.5 text-[#477447] dark:text-[#8CCF8C]" />
+              <Map className="w-3.5 h-3.5 text-leaf dark:text-leaf-light" />
               <span className="hidden lg:inline">Atlas</span>
             </button>
 
@@ -356,9 +356,9 @@ export default function Header({
               type="button"
               onClick={onOpenDuel}
               title="Cook this or that"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
             >
-              <Scale className="w-3.5 h-3.5 text-[#E58A22]" />
+              <Scale className="w-3.5 h-3.5 text-saffron" />
               <span className="hidden lg:inline">Tonight</span>
             </button>
 
@@ -368,11 +368,11 @@ export default function Header({
               title="What's in My Kitchen? Matcher"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 pantryActive
-                  ? 'border-[#477447] bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C]'
-                  : 'border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#477447]'
+                  ? 'border-leaf bg-leaf/15 text-leaf dark:text-leaf-light'
+                  : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf'
               }`}
             >
-              <ChefHat className="w-3.5 h-3.5 text-[#E58A22]" />
+              <ChefHat className="w-3.5 h-3.5 text-saffron" />
               <span className="hidden lg:inline">In My Kitchen</span>
             </button>
 
@@ -383,14 +383,14 @@ export default function Header({
               title="Filter & Display Options"
               className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
                 activeFilterCount > 0
-                  ? 'border-[#E58A22] bg-[#E58A22]/15 text-[#C97110] dark:text-[#E58A22]'
-                  : 'border-[#EADFCF] dark:border-[#3A342D] bg-white dark:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22]'
+                  ? 'border-saffron bg-saffron/15 text-saffron-ink dark:text-saffron'
+                  : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#E58A22]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-saffron" />
               <span>Filters</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-[#E58A22] text-white">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-saffron text-white">
                   {activeFilterCount}
                 </span>
               )}

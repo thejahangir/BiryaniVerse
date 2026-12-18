@@ -73,7 +73,7 @@ export default function BiryaniPassportDrawer({
       }`}
     >
       <div
-        className="fixed inset-0 bg-[#181512]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -82,22 +82,22 @@ export default function BiryaniPassportDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Biryani Passport and Cook Journal"
-        className={`relative z-10 w-full max-w-md h-full flex flex-col bg-[#FFF8ED] dark:bg-[#181512] border-l border-[#EADFCF] dark:border-[#352F29] shadow-2xl transform transition-transform duration-300 ease-out ${
+        className={`relative z-10 w-full max-w-md h-full flex flex-col bg-cream dark:bg-espresso border-l border-sand dark:border-umber shadow-2xl transform transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#EADFCF] dark:border-[#352F29]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-leaf/15 text-leaf dark:text-leaf-light flex items-center justify-center">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight">
+              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 Biryani Passport
               </h2>
-              <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
-                Rank: <strong className="text-[#E58A22]">{rank}</strong>
+              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+                Rank: <strong className="text-saffron">{rank}</strong>
               </p>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function BiryaniPassportDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close Biryani Passport"
-            className="p-2 rounded-full hover:bg-[#EADFCF]/60 dark:hover:bg-[#24211E] text-[#24211E] dark:text-[#FFF8ED] cursor-pointer"
+            className="p-2 rounded-full hover:bg-sand/60 dark:hover:bg-charcoal text-charcoal dark:text-cream cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -114,10 +114,10 @@ export default function BiryaniPassportDrawer({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Shareable Passport Summary Card */}
-          <div className="p-5 rounded-2xl bg-[#24211E] text-[#FFF8ED] border border-[#E58A22]/40 space-y-4">
+          <div className="p-5 rounded-2xl bg-charcoal text-cream border border-saffron/40 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10px] uppercase tracking-widest font-bold text-[#E58A22]">
+                <span className="text-[10px] uppercase tracking-widest font-bold text-saffron">
                   Culinary Rank
                 </span>
                 <h3 className="font-serif text-2xl font-bold">{rank}</h3>
@@ -125,7 +125,7 @@ export default function BiryaniPassportDrawer({
               <button
                 type="button"
                 onClick={handleSharePassport}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#E58A22] text-white hover:bg-[#CF7816] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
               >
                 {copiedPassport ? (
                   <>
@@ -142,15 +142,15 @@ export default function BiryaniPassportDrawer({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#181512] border border-[#352F29]">
-                <span className="text-[#B5AA9D] block">Dishes Cooked</span>
-                <strong className="text-lg font-bold text-[#E58A22]">
+              <div className="p-3 rounded-xl bg-espresso border border-umber">
+                <span className="text-taupe-300 block">Dishes Cooked</span>
+                <strong className="text-lg font-bold text-saffron">
                   {cookedVideos.length}
                 </strong>
               </div>
-              <div className="p-3 rounded-xl bg-[#181512] border border-[#352F29]">
-                <span className="text-[#B5AA9D] block">Regions Mastered</span>
-                <strong className="text-lg font-bold text-[#8CCF8C]">
+              <div className="p-3 rounded-xl bg-espresso border border-umber">
+                <span className="text-taupe-300 block">Regions Mastered</span>
+                <strong className="text-lg font-bold text-leaf-light">
                   {earnedRegions.size} / {REGIONAL_STAMPS.length}
                 </strong>
               </div>
@@ -158,7 +158,7 @@ export default function BiryaniPassportDrawer({
 
             {/* Regional Stamps */}
             <div>
-              <span className="text-[10px] uppercase tracking-wider font-bold text-[#B5AA9D] block mb-2">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-taupe-300 block mb-2">
                 Regional Stamps
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -169,8 +169,8 @@ export default function BiryaniPassportDrawer({
                       key={region}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                         earned
-                          ? 'bg-[#477447] text-white border-[#477447]'
-                          : 'bg-[#181512] text-[#85796D] border-[#352F29]'
+                          ? 'bg-leaf text-white border-leaf'
+                          : 'bg-espresso text-taupe-500 border-umber'
                       }`}
                     >
                       {earned && <CheckCircle2 className="w-3 h-3" />}
@@ -184,14 +184,14 @@ export default function BiryaniPassportDrawer({
 
           {/* Cook Journal & Personal Notes */}
           <div className="space-y-3">
-            <h3 className="font-serif text-lg font-bold text-[#24211E] dark:text-[#FFF8ED] flex items-center gap-2">
-              <NotebookPen className="w-4 h-4 text-[#E58A22]" />
+            <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
+              <NotebookPen className="w-4 h-4 text-saffron" />
               My Kitchen Journal ({journalEntries.length})
             </h3>
 
             {journalEntries.length === 0 ? (
-              <div className="p-6 rounded-2xl border border-dashed border-[#EADFCF] dark:border-[#352F29] text-center bg-white/60 dark:bg-[#24211E]/60">
-                <p className="text-xs sm:text-sm text-[#6E645A] dark:text-[#B5AA9D]">
+              <div className="p-6 rounded-2xl border border-dashed border-sand dark:border-umber text-center bg-white/60 dark:bg-charcoal/60">
+                <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
                   Open any video and click <strong>&ldquo;Cooked It&rdquo;</strong> or save a kitchen
                   note to earn regional stamps and log your spice tweaks!
                 </p>
@@ -205,10 +205,10 @@ export default function BiryaniPassportDrawer({
                     onSelectVideo(entry.video);
                     onClose();
                   }}
-                  className="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] hover:border-[#E58A22] transition-all cursor-pointer space-y-2"
+                  className="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber hover:border-saffron transition-all cursor-pointer space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#477447]/15 text-[#477447] dark:text-[#8CCF8C]">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
                       {entry.video.region}
                     </span>
                     {entry.rating > 0 && (
@@ -218,8 +218,8 @@ export default function BiryaniPassportDrawer({
                             key={lvl}
                             className={`w-3 h-3 ${
                               lvl <= entry.rating
-                                ? 'text-[#E58A22] fill-[#E58A22]'
-                                : 'text-[#EADFCF] dark:text-[#352F29]'
+                                ? 'text-saffron fill-saffron'
+                                : 'text-sand dark:text-umber'
                             }`}
                           />
                         ))}
@@ -227,12 +227,12 @@ export default function BiryaniPassportDrawer({
                     )}
                   </div>
 
-                  <h4 className="font-serif text-sm font-bold text-[#24211E] dark:text-[#FFF8ED] line-clamp-2">
+                  <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2">
                     {entry.video.title}
                   </h4>
 
                   {entry.note && (
-                    <p className="text-xs text-[#5C534A] dark:text-[#CFC5B9] bg-[#FFF8ED] dark:bg-[#181512] p-2.5 rounded-xl border border-[#EADFCF]/80 dark:border-[#352F29]">
+                    <p className="text-xs text-taupe-700 dark:text-taupe-200 bg-cream dark:bg-espresso p-2.5 rounded-xl border border-sand/80 dark:border-umber">
                       &ldquo;{entry.note}&rdquo;
                     </p>
                   )}

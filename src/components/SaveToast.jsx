@@ -23,10 +23,10 @@ export default function SaveToast({ toast, onUndo, onDismiss, onOpenSaved }) {
         <div
           key={toast.key}
           role="status"
-          className="pointer-events-auto flex items-center gap-3 pl-4 pr-2 py-2 rounded-full bg-[#24211E] dark:bg-[#FFF8ED] text-[#FFF8ED] dark:text-[#24211E] shadow-xl text-sm"
+          className="pointer-events-auto flex items-center gap-3 pl-4 pr-2 py-2 rounded-full bg-charcoal dark:bg-cream text-cream dark:text-charcoal shadow-xl text-sm"
         >
           <Bookmark
-            className={`w-4 h-4 shrink-0 text-[#E58A22] ${toast.saved ? 'fill-[#E58A22]' : ''}`}
+            className={`w-4 h-4 shrink-0 text-saffron ${toast.saved ? 'fill-saffron' : ''}`}
             aria-hidden="true"
           />
           <span className="font-medium">
@@ -36,7 +36,7 @@ export default function SaveToast({ toast, onUndo, onDismiss, onOpenSaved }) {
                 <button
                   type="button"
                   onClick={onOpenSaved}
-                  className="underline underline-offset-2 hover:text-[#E58A22] cursor-pointer"
+                  className="underline underline-offset-2 hover:text-saffron cursor-pointer"
                 >
                   your list
                 </button>
@@ -48,7 +48,7 @@ export default function SaveToast({ toast, onUndo, onDismiss, onOpenSaved }) {
           <button
             type="button"
             onClick={onUndo}
-            className="px-3 h-9 rounded-full font-bold text-[#E58A22] hover:bg-white/10 dark:hover:bg-black/5 cursor-pointer"
+            className="px-3 h-9 rounded-full font-bold text-saffron hover:bg-white/10 dark:hover:bg-black/5 cursor-pointer"
           >
             Undo
           </button>

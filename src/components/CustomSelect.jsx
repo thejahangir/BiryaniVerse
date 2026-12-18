@@ -53,15 +53,15 @@ export default function CustomSelect({
         aria-expanded={open}
         aria-label={ariaLabel || label}
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-[#24211E] border transition-all cursor-pointer text-left ${
+        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-charcoal border transition-all cursor-pointer text-left ${
           open
-            ? 'border-[#E58A22] ring-2 ring-[#E58A22]/30 text-[#24211E] dark:text-[#FFF8ED]'
-            : 'border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED] hover:border-[#E58A22]/70'
+            ? 'border-saffron ring-2 ring-saffron/30 text-charcoal dark:text-cream'
+            : 'border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron/70'
         }`}
       >
         <span className="truncate">{selectedOption?.label}</span>
         <ChevronDown
-          className={`w-4 h-4 text-[#E58A22] shrink-0 transition-transform duration-200 ${
+          className={`w-4 h-4 text-saffron shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -71,7 +71,7 @@ export default function CustomSelect({
         <ul
           role="listbox"
           aria-label={ariaLabel || label}
-          className={`absolute left-0 right-0 z-50 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] shadow-xl p-1.5 space-y-0.5 ${
+          className={`absolute left-0 right-0 z-50 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber shadow-xl p-1.5 space-y-0.5 ${
             openUp ? 'bottom-full mb-1.5' : 'mt-1.5'
           }`}
         >
@@ -87,12 +87,12 @@ export default function CustomSelect({
                   }}
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#E58A22]/15 text-[#C97110] dark:text-[#E58A22] font-bold'
-                      : 'text-[#24211E] dark:text-[#FFF8ED] hover:bg-[#FFF8ED] dark:hover:bg-[#181512]'
+                      ? 'bg-saffron/15 text-saffron-ink dark:text-saffron font-bold'
+                      : 'text-charcoal dark:text-cream hover:bg-cream dark:hover:bg-espresso'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#E58A22] shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-saffron shrink-0" />}
                 </button>
               </li>
             );

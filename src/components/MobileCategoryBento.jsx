@@ -42,12 +42,12 @@ export default function MobileCategoryBento({ activeCategory, onCategoryChange }
               aria-pressed={isActive}
               className={`snap-start shrink-0 inline-flex items-center gap-1.5 h-10 px-4 rounded-full border text-sm font-semibold transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#E58A22] border-[#E58A22] text-white shadow-sm'
-                  : 'bg-white dark:bg-[#24211E] border-[#EADFCF] dark:border-[#352F29] text-[#24211E] dark:text-[#FFF8ED]'
+                  ? 'bg-saffron border-saffron text-white shadow-sm'
+                  : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-charcoal dark:text-cream'
               }`}
             >
               <Icon
-                className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#E58A22]'}`}
+                className={`w-4 h-4 ${isActive ? 'text-white' : 'text-saffron'}`}
                 aria-hidden="true"
               />
               {label}

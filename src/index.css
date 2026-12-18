@@ -7,12 +7,30 @@
   --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --default-font-family: var(--font-sans);
-  --color-saffron: #E58A22;
-  --color-charcoal: #24211E;
-  --color-cream: #FFF8ED;
-  --color-border-warm: #EADFCF;
-  --color-biryani-green: #477447;
-  --color-espresso: #181512;
+  /* Brand palette — use as bg-saffron, text-taupe-600, border-sand/60, etc. */
+  --color-saffron: #E58A22;        /* brand accent, primary buttons */
+  --color-saffron-hover: #CF7816;  /* primary button hover */
+  --color-saffron-ink: #C97110;    /* saffron text on light backgrounds */
+
+  --color-cream: #FFF8ED;          /* light page background */
+  --color-sand: #EADFCF;           /* light borders & dividers */
+  --color-charcoal: #24211E;       /* light text; dark-mode cards */
+  --color-espresso: #181512;       /* dark page background */
+  --color-umber: #352F29;          /* dark borders */
+  --color-umber-light: #3A342D;    /* dark input borders */
+
+  --color-leaf: #477447;           /* green accent */
+  --color-leaf-light: #8CCF8C;     /* green accent on dark */
+
+  /* Warm greys for secondary text (200 lightest → 800 darkest) */
+  --color-taupe-200: #CFC5B9;
+  --color-taupe-300: #B5AA9D;
+  --color-taupe-400: #A3988C;
+  --color-taupe-450: #968A7E;
+  --color-taupe-500: #85796D;
+  --color-taupe-600: #6E645A;
+  --color-taupe-700: #5C534A;
+  --color-taupe-800: #4E463E;
 }
 
 @layer base {
@@ -27,13 +45,13 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #FFF8ED;
+    background-color: var(--color-cream);
     color-scheme: light;
   }
 
   /* Set before first paint by the inline script in index.html */
   html.dark {
-    background-color: #181512;
+    background-color: var(--color-espresso);
     color-scheme: dark;
   }
 
@@ -48,7 +66,7 @@
  * Text inputs keep their own focus ring styles.
  */
 :where(a, button, select, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid #E58A22;
+  outline: 2px solid var(--color-saffron);
   outline-offset: 2px;
 }
 
@@ -96,10 +114,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(229, 138, 34, 0.35);
+  background: color-mix(in oklab, var(--color-saffron) 35%, transparent);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(229, 138, 34, 0.6);
+  background: color-mix(in oklab, var(--color-saffron) 60%, transparent);
 }

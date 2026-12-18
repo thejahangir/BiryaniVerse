@@ -96,47 +96,47 @@ export default function InstallPwaBanner({
     <div
       role="region"
       aria-label="Add BiryaniVerse to Home Screen"
-      className="fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-[#24211E] border border-[#E58A22]/50 shadow-2xl p-4 space-y-3"
+      className="fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-charcoal border border-saffron/50 shadow-2xl p-4 space-y-3"
     >
       <div className="flex items-start gap-3">
         <img
           src={bvIco}
           alt="BiryaniVerse App Icon"
-          className="w-11 h-11 rounded-xl shrink-0 border border-[#EADFCF] dark:border-[#352F29]"
+          className="w-11 h-11 rounded-xl shrink-0 border border-sand dark:border-umber"
         />
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight">
+            <h3 className="text-sm font-bold text-charcoal dark:text-cream leading-tight">
               Add BiryaniVerse to Home Screen
             </h3>
             <button
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss install prompt"
-              className="p-1 -mt-1 -mr-1 rounded-full text-[#85796D] hover:text-[#24211E] dark:hover:text-[#FFF8ED] cursor-pointer"
+              className="p-1 -mt-1 -mr-1 rounded-full text-taupe-500 hover:text-charcoal dark:hover:text-cream cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D] mt-0.5 leading-snug">
+          <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5 leading-snug">
             Launch instantly like an app with saved recipes &amp; offline kitchen access.
           </p>
         </div>
       </div>
 
       {showInstructions && (
-        <div className="p-3 rounded-xl bg-[#FFF8ED] dark:bg-[#181512] border border-[#EADFCF] dark:border-[#352F29] text-xs text-[#24211E] dark:text-[#FFF8ED] space-y-1.5">
+        <div className="p-3 rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber text-xs text-charcoal dark:text-cream space-y-1.5">
           {isIos ? (
             <>
               <p className="flex items-center gap-1.5">
-                <Share className="w-3.5 h-3.5 text-[#E58A22] shrink-0" />
+                <Share className="w-3.5 h-3.5 text-saffron shrink-0" />
                 <span>
                   1. Tap the <strong>Share</strong> button in Safari&apos;s toolbar.
                 </span>
               </p>
               <p className="flex items-center gap-1.5">
-                <PlusSquare className="w-3.5 h-3.5 text-[#477447] shrink-0" />
+                <PlusSquare className="w-3.5 h-3.5 text-leaf shrink-0" />
                 <span>
                   2. Select <strong>Add to Home Screen</strong>.
                 </span>
@@ -155,14 +155,14 @@ export default function InstallPwaBanner({
         <button
           type="button"
           onClick={handleDismiss}
-          className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#6E645A] dark:text-[#B5AA9D] hover:text-[#24211E] dark:hover:text-[#FFF8ED] cursor-pointer"
+          className="px-3 py-1.5 rounded-full text-xs font-semibold text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
         >
           Not now
         </button>
         <button
           type="button"
           onClick={handleInstallClick}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#E58A22] hover:bg-[#CF7816] text-white shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white shadow-xs transition-colors cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           {showInstructions ? 'Got it' : 'Add to Home Screen'}
