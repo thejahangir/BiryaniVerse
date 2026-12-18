@@ -89,43 +89,175 @@ function extractVideoRenderers(sections = []) {
   return { items, nextToken };
 }
 
-async function fetchFirstPage(query) {
-  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    query
-  )}&sp=EgIQAQ%253D%253D`;
-  const res = await fetch(searchUrl, { headers: YT_HEADERS });
-  if (!res.ok) throw new Error(`YouTube HTTP ${res.status}`);
-  const html = await res.text();
-  const match = html.match(/var ytInitialData = (\{.+?\});<\/script>/);
-  if (!match) throw new Error('ytInitialData not found');
+const REQUEST_TIMEOUT_MS = 3000;
+const INNERTUBE_URL = 'https://www.youtube.com/youtubei/v1/search?prettyPrint=false';
+const INNERTUBE_CONTEXT = {
+  client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'IN' },
+};
+// Pre-accepted consent cookie so YouTube doesn't serve its consent wall.
+const CONSENT_COOKIE = 'SOCS=CAI; CONSENT=YES+1';
 
-  const data = JSON.parse(match[1]);
-  const sections =
-    data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer
-      ?.contents || [];
-  return extractVideoRenderers(sections);
+async function timedFetch(url, options = {}) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 }
 
-async function fetchContinuation(token) {
-  const res = await fetch('https://www.youtube.com/youtubei/v1/search', {
+function sectionsFromSearchData(data) {
+  return (
+    data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer
+      ?.contents || []
+  );
+}
+
+async function postInnertube(body) {
+  const res = await timedFetch(INNERTUBE_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'User-Agent': YT_HEADERS['User-Agent'],
+      'Accept-Language': YT_HEADERS['Accept-Language'],
+      Cookie: CONSENT_COOKIE,
     },
-    body: JSON.stringify({
-      context: { client: { clientName: 'WEB', clientVersion: '2.20240501.00.00' } },
-      continuation: token,
-    }),
+    body: JSON.stringify({ context: INNERTUBE_CONTEXT, ...body }),
   });
   if (!res.ok) throw new Error(`YouTube HTTP ${res.status}`);
-  const json = await res.json();
+  return res.json();
+}
+
+async function fetchFirstPageInnertube(query) {
+  // params = "videos only" search filter
+  const data = await postInnertube({ query, params: 'EgIQAQ%3D%3D' });
+  return extractVideoRenderers(sectionsFromSearchData(data));
+}
+
+async function fetchFirstPageHtml(query) {
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    query
+  )}&sp=EgIQAQ%253D%253D`;
+  const res = await timedFetch(searchUrl, { headers: { ...YT_HEADERS, Cookie: CONSENT_COOKIE } });
+  if (!res.ok) throw new Error(`YouTube HTTP ${res.status}`);
+  const html = await res.text();
+  const match = html.match(/var ytInitialData = (\{.+?\});<\/script>/);
+  if (!match) throw new Error('ytInitialData not found');
+  return extractVideoRenderers(sectionsFromSearchData(JSON.parse(match[1])));
+}
+
+async function fetchFirstPage(query) {
+  // Try the lighter JSON endpoint first, then the HTML results page.
+  let lastError;
+  for (const attempt of [fetchFirstPageInnertube, fetchFirstPageHtml]) {
+    try {
+      const parsed = await attempt(query);
+      if (parsed.items.length > 0) return parsed;
+      lastError = new Error('No videos in YouTube response');
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
+async function fetchContinuation(token) {
+  const json = await postInnertube({ continuation: token });
   const contItems =
     json?.onResponseReceivedCommands?.[0]?.appendContinuationItemsAction?.continuationItems || [];
   return extractVideoRenderers(contItems);
 }
 
+// ---- Official YouTube Data API v3 (used when YOUTUBE_API_KEY is set) ----
+
+const apiPageTokens = new Map();
+
+function parseIsoDuration(iso = '') {
+  const m = String(iso).match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return 0;
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+}
+
+function relativeText(ms) {
+  const days = Math.max(0, Math.floor((Date.now() - ms) / 86_400_000));
+  if (days < 1) return 'Today';
+  if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
+  if (days < 30) return `${Math.floor(days / 7)} week${days >= 14 ? 's' : ''} ago`;
+  if (days < 365) return `${Math.floor(days / 30)} month${days >= 60 ? 's' : ''} ago`;
+  const years = Math.floor(days / 365);
+  return `${years} year${years > 1 ? 's' : ''} ago`;
+}
+
+async function fetchApiSearchPage(apiKey, query, pageToken) {
+  const params = new URLSearchParams({
+    key: apiKey,
+    part: 'snippet',
+    type: 'video',
+    maxResults: '20',
+    q: query,
+  });
+  if (pageToken) params.set('pageToken', pageToken);
+  const res = await timedFetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
+  if (!res.ok) throw new Error(`YouTube API HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fetchViaDataApi(apiKey, query, key, target) {
+  let current = target - 1;
+  while (current >= 1 && !apiPageTokens.has(`${key}:${current}`)) current -= 1;
+
+  let search;
+  do {
+    const token = current >= 1 ? apiPageTokens.get(`${key}:${current}`) : undefined;
+    search = await fetchApiSearchPage(apiKey, query, token);
+    current = Math.max(current, 0) + 1;
+    if (search.nextPageToken) apiPageTokens.set(`${key}:${current}`, search.nextPageToken);
+    else if (current < target) return [];
+  } while (current < target);
+
+  const ids = (search.items || []).map((it) => it.id?.videoId).filter(Boolean);
+  if (!ids.length) return [];
+
+  const details = await timedFetch(
+    `https://www.googleapis.com/youtube/v3/videos?${new URLSearchParams({
+      key: apiKey,
+      part: 'contentDetails,statistics,snippet',
+      id: ids.join(','),
+    })}`
+  );
+  if (!details.ok) throw new Error(`YouTube API HTTP ${details.status}`);
+  const detailJson = await details.json();
+
+  return (detailJson.items || [])
+    .map((v) => {
+      const publishedAt = Date.parse(v.snippet?.publishedAt) || Date.now();
+      return {
+        id: v.id,
+        title: v.snippet?.title || 'Biryani Recipe',
+        channel: v.snippet?.channelTitle || 'Culinary Creator',
+        channelAvatar: '',
+        description: v.snippet?.description || '',
+        durationSeconds: parseIsoDuration(v.contentDetails?.duration),
+        viewCount: Number(v.statistics?.viewCount) || 0,
+        publishedText: relativeText(publishedAt),
+        publishedAt,
+        thumbnail: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+      };
+    })
+    .filter((v) => v.durationSeconds > 0);
+}
+
 export async function fetchYoutubeSearchPage(query, page = 1) {
+  const apiKey = typeof process !== 'undefined' ? process.env?.YOUTUBE_API_KEY : undefined;
+  if (apiKey) {
+    const key = query.trim().toLowerCase() || 'biryani recipe';
+    const target = Math.min(Math.max(1, page), MAX_PAGE);
+    try {
+      const items = await fetchViaDataApi(apiKey, query, key, target);
+      if (items.length) return items;
+    } catch {
+      // Quota exhausted or API error: fall through to the scraper below.
+    }
+  }
+  return scrapeYoutubeSearchPage(query, page);
+}
+
+async function scrapeYoutubeSearchPage(query, page = 1) {
   const key = query.trim().toLowerCase() || 'biryani recipe';
   const target = Math.min(Math.max(1, page), MAX_PAGE);
 
@@ -160,5 +292,7 @@ export async function handleYoutubeSearch(rawUrl) {
   const q = urlObj.searchParams.get('q') || 'Biryani recipe';
   const page = Math.max(1, Number(urlObj.searchParams.get('page') || 1) || 1);
   const items = await fetchYoutubeSearchPage(q, page);
+  // Treat an empty result as a failure so it isn't cached by the CDN or client.
+  if (!items.length) throw new Error('No videos found');
   return { items, page, query: q };
 }

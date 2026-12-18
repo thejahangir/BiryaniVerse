@@ -23,9 +23,10 @@ const INVIDIOUS_INSTANCES = [
 ];
 
 export const VIDEOS_PER_PAGE = 12;
-const TIMEOUT_MS = 3500;
+const TIMEOUT_MS = 3500; // public Piped/Invidious mirrors
+const LOCAL_TIMEOUT_MS = 7500; // our /api/yt-search function (may cold-start + retry)
 const MAX_DURATION_SECONDS = 10800; // Exclude raw multi-hour livestreams
-const CACHE_PREFIX = 'biryaniverse_yt_v4:';
+const CACHE_PREFIX = 'biryaniverse_yt_v5:';
 
 const PIPED_PAGE_MODIFIERS = [
   '',
@@ -210,7 +211,10 @@ function parseInvidiousItems(data, categoryContext) {
 
 async function fetchFromSingleInstance(instance, baseQuery, page, categoryContext) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    instance.type === 'local-yt' ? LOCAL_TIMEOUT_MS : TIMEOUT_MS
+  );
 
   try {
     if (instance.type === 'local-yt') {
@@ -246,43 +250,23 @@ async function fetchFromSingleInstance(instance, baseQuery, page, categoryContex
   }
 }
 
-async function raceInstanceWaves(baseQuery, page, categoryContext) {
-  const candidates = getCandidateInstances();
-  const ordered = fastestInstance
-    ? [
-        fastestInstance,
-        ...candidates.filter((inst) => inst.url !== fastestInstance.url),
-      ]
-    : candidates;
-
-  if (fastestInstance) {
-    try {
-      const quick = await fetchFromSingleInstance(
-        fastestInstance,
-        baseQuery,
-        page,
-        categoryContext
-      );
-      return quick.videos;
-    } catch {
-      fastestInstance = null;
-    }
+async function raceAllInstances(baseQuery, page, categoryContext) {
+  // Query every source at once and take the first non-empty answer. Each
+  // request has its own timeout, so the worst case is LOCAL_TIMEOUT_MS before
+  // we fall back to the curated archive (instead of waiting on dead mirrors
+  // one wave at a time).
+  try {
+    const winner = await Promise.any(
+      getCandidateInstances().map((inst) =>
+        fetchFromSingleInstance(inst, baseQuery, page, categoryContext)
+      )
+    );
+    fastestInstance = winner.instance;
+    return winner.videos;
+  } catch {
+    fastestInstance = null;
+    return [];
   }
-
-  for (let i = 0; i < ordered.length; i += 3) {
-    const wave = ordered.slice(i, i + 3);
-    try {
-      const winner = await Promise.any(
-        wave.map((inst) => fetchFromSingleInstance(inst, baseQuery, page, categoryContext))
-      );
-      fastestInstance = winner.instance;
-      return winner.videos;
-    } catch {
-      // Advance to next wave of 3 instances
-    }
-  }
-
-  return [];
 }
 
 function cleanAndDeduplicate(videos) {
@@ -329,8 +313,8 @@ function getMatchingCuratedVideos(customQuery = '', categoryContext = 'All') {
 
 /**
  * Fetches key-free Biryani YouTube videos from our local YouTube search
- * endpoint and public Piped & Invidious instances in parallel waves of 3
- * (3.5s AbortController timeout), caches paginated results in sessionStorage,
+ * endpoint and public Piped & Invidious instances all at once (first non-empty
+ * answer wins; per-source timeouts), caches live results in sessionStorage,
  * rotates category-specific queries on Regional Styles, Documentaries, etc.,
  * and merges matching curated videos on page 1.
  */
@@ -358,7 +342,7 @@ export async function fetchBiryaniVideos(
     // Ignore storage read errors
   }
 
-  const liveVideos = await raceInstanceWaves(baseQuery, page, categoryContext);
+  const liveVideos = await raceAllInstances(baseQuery, page, categoryContext);
   const curatedMatches =
     page === 1 ? getMatchingCuratedVideos(customQuery, categoryContext) : [];
 
@@ -368,7 +352,7 @@ export async function fetchBiryaniVideos(
       : cleanAndDeduplicate(liveVideos);
 
   try {
-    if (combined.length > 0) {
+    if (liveVideos.length > 0 && combined.length > 0) {
       sessionStorage.setItem(cacheKey, JSON.stringify(combined));
     }
   } catch {
