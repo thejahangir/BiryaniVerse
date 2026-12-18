@@ -1,3 +1,4 @@
+import { scrollBehavior } from '../utils/motion';
 import { Bookmark, Compass, Download, Globe2, Scale, UtensilsCrossed } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
 import { CATEGORIES } from '../utils/videoEnrichment';
@@ -48,7 +49,7 @@ export default function Footer({
                   type="button"
                   onClick={() => {
                     onCategoryChange(cat);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({ top: 0, behavior: scrollBehavior() });
                   }}
                   className="text-left hover:text-[#E58A22] transition-colors cursor-pointer"
                 >

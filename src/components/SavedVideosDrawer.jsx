@@ -1,4 +1,5 @@
 import { Bookmark, Play, Trash2, X } from 'lucide-react';
+import { youtubeThumb } from '../utils/thumbnails';
 
 export default function SavedVideosDrawer({
   isOpen,
@@ -75,7 +76,7 @@ export default function SavedVideosDrawer({
                     className="relative w-32 h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer bg-black"
                   >
                     <img
-                      src={video.thumbnail}
+                      src={youtubeThumb(video, 'mqdefault')}
                       alt={video.title}
                       className="w-full h-full object-cover"
                     />

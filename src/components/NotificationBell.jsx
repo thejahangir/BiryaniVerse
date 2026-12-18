@@ -1,3 +1,4 @@
+import { youtubeThumb } from '../utils/thumbnails';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -168,7 +169,7 @@ export default function NotificationBell({
                       >
                         <div className="relative w-28 h-18 rounded-xl overflow-hidden shrink-0 bg-black border border-[#EADFCF] dark:border-[#352F29]">
                           <img
-                            src={item.thumbnail}
+                            src={youtubeThumb(item, 'mqdefault')}
                             alt={item.title}
                             className="w-full h-full object-cover"
                           />

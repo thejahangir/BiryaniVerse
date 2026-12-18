@@ -27,6 +27,14 @@
 
   html {
     scroll-behavior: smooth;
+    background-color: #FFF8ED;
+    color-scheme: light;
+  }
+
+  /* Set before first paint by the inline script in index.html */
+  html.dark {
+    background-color: #181512;
+    color-scheme: dark;
   }
 
   h1, h2, h3, h4, .font-editorial {
@@ -42,6 +50,39 @@
 :where(a, button, select, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid #E58A22;
   outline-offset: 2px;
+}
+
+/*
+ * Reduced motion: for visitors who ask their OS to minimise animation, drop
+ * smooth scrolling, hover zooms, pulsing skeletons/badges and slide/fade
+ * transitions. Loading spinners keep spinning because they convey state.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+  }
+
+  .hover\:scale-105:hover,
+  .group:hover .group-hover\:scale-105,
+  .group:hover .group-hover\:scale-100 {
+    scale: none !important;
+  }
 }
 
 /* Custom subtle scrollbars for editorial polish */

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Clock, Flame, Play, Scale, Wheat, X } from 'lucide-react';
 import { pickVideoForSide, STYLE_DUELS } from '../data/styleDuels';
+import { youtubeThumb } from '../utils/thumbnails';
 
 const ROWS = [
   { key: 'meat', label: 'Meat', icon: Flame },
@@ -50,7 +51,7 @@ function SideCard({ side, video, onWatch, onSearch }) {
           >
             <span className="relative w-16 h-11 rounded-lg overflow-hidden bg-black shrink-0">
               {video.thumbnail && (
-                <img src={video.thumbnail} alt="" className="w-full h-full object-cover" />
+                <img src={youtubeThumb(video, 'mqdefault')} alt="" loading="lazy" className="w-full h-full object-cover" />
               )}
               <Play className="absolute inset-0 m-auto w-4 h-4 text-white fill-white drop-shadow" />
             </span>

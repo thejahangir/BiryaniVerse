@@ -1,4 +1,5 @@
 import { Bookmark, Calendar, Flame, MapPin, Play, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { youtubeThumb } from '../utils/thumbnails';
 
 function formatShortDate(dayKey) {
   if (!dayKey) return '';
@@ -35,8 +36,9 @@ export default function HeroSpotlight({
             className="w-full h-full block group cursor-pointer"
           >
             <img
-              src={video.thumbnail}
+              src={youtubeThumb(video)}
               alt={video.title}
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/55 via-transparent to-transparent" />

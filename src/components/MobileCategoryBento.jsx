@@ -1,3 +1,4 @@
+import { scrollBehavior } from '../utils/motion';
 import { useEffect, useRef } from 'react';
 import { Compass, Film, Flame, Sparkles, UtensilsCrossed } from 'lucide-react';
 
@@ -24,7 +25,7 @@ export default function MobileCategoryBento({ activeCategory, onCategoryChange }
     const chip = activeRef.current;
     if (!row || !chip) return;
     const target = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-    row.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    row.scrollTo({ left: Math.max(0, target), behavior: scrollBehavior() });
   }, [activeCategory]);
 
   return (

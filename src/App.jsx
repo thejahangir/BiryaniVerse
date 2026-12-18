@@ -23,6 +23,7 @@ import {
 } from './services/biryaniYoutubeService';
 import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
+import { scrollBehavior } from './utils/motion';
 
 function getLocalDayKey(date = new Date()) {
   const y = date.getFullYear();
@@ -1161,7 +1162,7 @@ export default function App() {
       {showBackToTop && !saveToast && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
           aria-label="Back to top"
           className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 p-3 rounded-full bg-[#24211E] dark:bg-[#E58A22] text-[#FFF8ED] shadow-lg hover:scale-105 transition-transform cursor-pointer border border-[#E58A22]/40"
         >

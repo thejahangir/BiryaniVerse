@@ -1,4 +1,5 @@
 import { Award, Bookmark, Flame, MapPin, Play, TrendingUp } from 'lucide-react';
+import { youtubeThumb, youtubeThumbSrcSet } from '../utils/thumbnails';
 
 /**
  * Pick the single most useful badge for a card, in priority order:
@@ -72,7 +73,7 @@ function SaveButton({ video, isSaved, onToggleSave }) {
   );
 }
 
-function Thumbnail({ video, isWatched, onWatch, className = '' }) {
+function Thumbnail({ video, isWatched, onWatch, className = '', sizes }) {
   return (
     <button
       type="button"
@@ -81,9 +82,12 @@ function Thumbnail({ video, isWatched, onWatch, className = '' }) {
       className={`relative bg-black overflow-hidden cursor-pointer block ${className}`}
     >
       <img
-        src={video.thumbnail}
+        src={youtubeThumb(video)}
+        srcSet={youtubeThumbSrcSet(video)}
+        sizes={sizes}
         alt=""
         loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
       />
       <div className="hidden sm:flex absolute inset-0 items-center justify-center bg-[#181512]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
@@ -143,6 +147,7 @@ export default function VideoCard({
           isWatched={isWatched}
           onWatch={onWatch}
           className="sm:w-64 aspect-video sm:aspect-auto shrink-0"
+          sizes="(min-width: 640px) 256px, calc(100vw - 32px)"
         />
 
         <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between gap-2.5 min-w-0">
@@ -183,6 +188,7 @@ export default function VideoCard({
         isWatched={isWatched}
         onWatch={onWatch}
         className="aspect-video w-full"
+        sizes="(min-width: 1280px) 395px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, calc(100vw - 32px)"
       />
 
       <div className="flex-1 p-4 flex flex-col justify-between gap-3">

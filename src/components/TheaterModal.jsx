@@ -30,6 +30,7 @@ import {
 } from '../data/culinaryCompanion';
 import { formatScaledQuantity } from '../utils/formatQuantity';
 import NextDayDumPanel from './NextDayDumPanel';
+import { youtubeThumb } from '../utils/thumbnails';
 
 const SERVING_OPTIONS = [2, 4, 6, 10];
 
@@ -468,7 +469,7 @@ export default function TheaterModal({
                         >
                           <div className="relative aspect-video bg-black overflow-hidden">
                             <img
-                              src={rel.thumbnail}
+                              src={youtubeThumb(rel, 'mqdefault')}
                               alt={rel.title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
