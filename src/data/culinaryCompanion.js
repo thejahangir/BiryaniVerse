@@ -669,3 +669,9 @@ export function extractChaptersFromVideo(video) {
     };
   });
 }
+
+/** Which cooking style and protein the cook-along uses for a video. */
+export function getRecipeProfile(video) {
+  const style = detectRecipeStyle(video);
+  return { style, kind: proteinKind(video, style) };
+}

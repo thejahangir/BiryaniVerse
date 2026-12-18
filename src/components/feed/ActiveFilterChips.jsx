@@ -1,5 +1,6 @@
 import { RotateCcw, X } from 'lucide-react';
 import { DURATION_LABELS } from '../../utils/filterVideos';
+import { getOccasion } from '../../data/occasions';
 
 const STYLES = {
   saffron: 'bg-saffron/15 text-saffron-ink dark:text-saffron hover:bg-saffron/25',
@@ -13,6 +14,12 @@ function getActiveChips(f) {
   const search = f.search.trim();
   return [
     f.category !== 'All' && { key: 'category', label: f.category, style: 'saffron', patch: { category: 'All' } },
+    f.collection && {
+      key: 'collection',
+      label: getOccasion(f.collection)?.title || f.collection,
+      style: 'saffron',
+      patch: { collection: '' },
+    },
     f.topic && { key: 'topic', label: f.topic, style: 'leaf', patch: { topic: '' } },
     f.chef && { key: 'chef', label: `Chef: ${f.chef}`, style: 'solid', patch: { chef: '' } },
     f.protein !== 'All' && { key: 'protein', label: f.protein, style: 'plain', patch: { protein: 'All' } },
@@ -23,6 +30,7 @@ function getActiveChips(f) {
       style: 'plain',
       patch: { duration: 'all' },
     },
+    f.mild && { key: 'mild', label: 'Mild only', style: 'leaf', patch: { mild: false } },
     search && { key: 'search', label: `“${search}”`, style: 'plain', patch: { search: '' } },
   ].filter(Boolean);
 }

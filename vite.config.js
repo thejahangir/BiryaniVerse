@@ -34,4 +34,14 @@ function youtubeSearchMiddlewarePlugin() {
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss(), youtubeSearchMiddlewarePlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change less often than app code, so cache them apart.
+        manualChunks(id) {
+          if (id.includes('node_modules')) return 'vendor';
+        },
+      },
+    },
+  },
 });

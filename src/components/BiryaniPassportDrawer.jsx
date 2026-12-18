@@ -2,6 +2,9 @@ import { useEffect, useState, useRef } from 'react';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Award, Check, CheckCircle2, Flame, NotebookPen, Share2, X } from 'lucide-react';
+import { getRegionTheme } from '../data/regionThemes';
+import BiryaniDnaCard from './BiryaniDnaCard';
+import PassportMap from './PassportMap';
 
 const REGIONAL_STAMPS = [
   'Hyderabadi',
@@ -26,7 +29,9 @@ export default function BiryaniPassportDrawer({
   onClose,
   cookedVideos,
   journalEntries,
+  watchedVideos = [],
   onSelectVideo,
+  onExploreRegion,
 }) {
   const [copiedPassport, setCopiedPassport] = useState(false);
 
@@ -167,10 +172,9 @@ export default function BiryaniPassportDrawer({
                   return (
                     <span
                       key={region}
+                      style={earned ? { background: getRegionTheme(region).accent, borderColor: getRegionTheme(region).accentDark } : undefined}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                        earned
-                          ? 'bg-leaf text-white border-leaf'
-                          : 'bg-espresso text-taupe-500 border-umber'
+                        earned ? 'text-white' : 'bg-espresso text-taupe-500 border-umber'
                       }`}
                     >
                       {earned && <CheckCircle2 className="w-3 h-3" />}
@@ -181,6 +185,16 @@ export default function BiryaniPassportDrawer({
               </div>
             </div>
           </div>
+
+          <PassportMap
+            cookedVideos={cookedVideos}
+            onExplore={(pin) => {
+              onExploreRegion(pin);
+              onClose();
+            }}
+          />
+
+          <BiryaniDnaCard cookedVideos={cookedVideos} watchedVideos={watchedVideos} rank={rank} />
 
           {/* Cook Journal & Personal Notes */}
           <div className="space-y-3">

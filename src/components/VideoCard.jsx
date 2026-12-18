@@ -1,5 +1,8 @@
 import { Award, Bookmark, Flame, MapPin, Play, TrendingUp } from 'lucide-react';
 import { youtubeThumb, youtubeThumbSrcSet } from '../utils/thumbnails';
+import { describeHeat, FLAVOUR_AXES, getFlavourProfile } from '../utils/flavourProfile';
+import { regionVars } from '../data/regionThemes';
+import FlavourRadar from './cook/FlavourRadar';
 
 /**
  * Pick the single most useful badge for a card, in priority order:
@@ -32,8 +35,9 @@ function getPrimaryBadge(video, isCooked) {
     return {
       icon: MapPin,
       label: video.region,
+      style: regionVars(video.region),
       className:
-        'bg-leaf/15 text-leaf dark:bg-leaf/25 dark:text-leaf-light',
+        'bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)',
     };
   }
   return null;
@@ -45,10 +49,25 @@ function PrimaryBadge({ video, isCooked }) {
   const Icon = badge.icon;
   return (
     <span
+      style={badge.style}
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badge.className}`}
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
       {badge.label}
+    </span>
+  );
+}
+
+function FlavourChip({ video }) {
+  const profile = getFlavourProfile(video);
+  const summary = FLAVOUR_AXES.map((a) => `${a.label} ${profile[a.key]}/5`).join(' · ');
+  return (
+    <span
+      title={summary}
+      className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-taupe-600 dark:text-taupe-300"
+    >
+      <FlavourRadar profile={profile} size={22} compact />
+      {describeHeat(profile.heat)}
     </span>
   );
 }
@@ -152,8 +171,9 @@ export default function VideoCard({
 
         <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between gap-2.5 min-w-0">
           <div>
-            <div className="mb-2 empty:hidden">
+            <div className="mb-2 flex items-center gap-2">
               <PrimaryBadge video={video} isCooked={isCooked} />
+              <FlavourChip video={video} />
             </div>
             <button
               type="button"
@@ -193,8 +213,9 @@ export default function VideoCard({
 
       <div className="flex-1 p-4 flex flex-col justify-between gap-3">
         <div>
-          <div className="mb-2 empty:hidden">
+          <div className="mb-2 flex items-center gap-2">
             <PrimaryBadge video={video} isCooked={isCooked} />
+            <FlavourChip video={video} />
           </div>
           <button
             type="button"

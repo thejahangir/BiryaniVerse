@@ -14,10 +14,12 @@ import QuickFilterBar from './components/QuickFilterBar';
 import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
 import SaveToast from './components/SaveToast';
+import ShoppingListDrawer from './components/ShoppingListDrawer';
 import TheaterModal from './components/TheaterModal';
 import ActiveFilterChips from './components/feed/ActiveFilterChips';
 import FeedEmptyState from './components/feed/FeedEmptyState';
 import FeedFooter from './components/feed/FeedFooter';
+import OccasionCollections from './components/feed/OccasionCollections';
 import VideoGrid, { VideoGridSkeleton } from './components/feed/VideoGrid';
 
 import { mockBiryaniVideos } from './data/mockBiryaniVideos';
@@ -26,6 +28,8 @@ import { scrollBehavior } from './utils/motion';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
 import { suggestFilterRemovals } from './utils/filterVideos';
 import { useVideoFeed } from './hooks/useVideoFeed';
+import { getOccasion } from './data/occasions';
+import { buildShoppingEntry } from './utils/shoppingList';
 
 function getLocalDayKey(date = new Date()) {
   const y = date.getFullYear();
@@ -50,6 +54,8 @@ const STORAGE_KEYS = {
   recentSearches: 'biryaniverse_recent_searches',
   cooked: 'biryaniverse_cooked_videos',
   journal: 'biryaniverse_cook_journal',
+  shopping: 'biryaniverse_shopping_list',
+  shoppingHave: 'biryaniverse_shopping_have',
 };
 
 function getInitialUrlState() {
@@ -65,6 +71,8 @@ function getInitialUrlState() {
       view: params.get('view') === 'list' ? 'list' : 'grid',
       search: params.get('q') || '',
       chef: params.get('chef') || '',
+      mild: params.get('mild') === '1',
+      collection: getOccasion(params.get('col') || '') ? params.get('col') : '',
       videoId: params.get('v') || '',
     };
   } catch {
@@ -78,6 +86,8 @@ function getInitialUrlState() {
       view: 'grid',
       search: '',
       chef: '',
+      mild: false,
+      collection: '',
       videoId: '',
     };
   }
@@ -95,6 +105,8 @@ export default function App() {
   const [recentSearches, setRecentSearches] = useLocalStorageState(STORAGE_KEYS.recentSearches, []);
   const [cookedIds, setCookedIds] = useLocalStorageState(STORAGE_KEYS.cooked, []);
   const [journalMap, setJournalMap] = useLocalStorageState(STORAGE_KEYS.journal, {});
+  const [shoppingList, setShoppingList] = useLocalStorageState(STORAGE_KEYS.shopping, []);
+  const [shoppingHave, setShoppingHave] = useLocalStorageState(STORAGE_KEYS.shoppingHave, []);
 
   // Filters & URL-synced view state
   const [activeCategory, setActiveCategory] = useState(initialUrl.category);
@@ -103,6 +115,8 @@ export default function App() {
   const [selectedLanguage, setSelectedLanguage] = useState(initialUrl.language);
   const [selectedDuration, setSelectedDuration] = useState(initialUrl.duration);
   const [selectedChef, setSelectedChef] = useState(initialUrl.chef);
+  const [selectedMild, setSelectedMild] = useState(initialUrl.mild);
+  const [selectedCollection, setSelectedCollection] = useState(initialUrl.collection);
   const [sortBy, setSortBy] = useState(initialUrl.sort);
   const [viewMode, setViewMode] = useState(initialUrl.view);
   const [searchQuery, setSearchQuery] = useState(initialUrl.search);
@@ -116,6 +130,7 @@ export default function App() {
   const [pantryOpen, setPantryOpen] = useState(false);
   const [duelOpen, setDuelOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
+  const [shoppingOpen, setShoppingOpen] = useState(false);
   const [pantryActive, setPantryActive] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [todayKey, setTodayKey] = useState(() => getLocalDayKey());
@@ -164,6 +179,8 @@ export default function App() {
       if (selectedLanguage !== 'All') params.set('lang', selectedLanguage);
       if (selectedDuration !== 'all') params.set('dur', selectedDuration);
       if (selectedChef) params.set('chef', selectedChef);
+      if (selectedMild) params.set('mild', '1');
+      if (selectedCollection) params.set('col', selectedCollection);
       if (sortBy !== 'latest') params.set('sort', sortBy);
       if (viewMode !== 'grid') params.set('view', viewMode);
       if (searchQuery.trim()) params.set('q', searchQuery.trim());
@@ -184,6 +201,8 @@ export default function App() {
     selectedLanguage,
     selectedDuration,
     selectedChef,
+    selectedMild,
+    selectedCollection,
     sortBy,
     viewMode,
     searchQuery,
@@ -251,6 +270,27 @@ export default function App() {
     }));
   }, []);
 
+  // Shopping list: one entry per recipe; adding again updates the servings
+  const addToShoppingList = useCallback((video, servings, cookAlong) => {
+    const entry = buildShoppingEntry(video, cookAlong, servings);
+    setShoppingList((prev) => [...prev.filter((e) => e.id !== video.id), entry]);
+  }, []);
+  const removeShoppingEntry = useCallback((id) => {
+    setShoppingList((prev) => prev.filter((e) => e.id !== id));
+  }, []);
+  const clearShoppingList = useCallback(() => {
+    setShoppingList([]);
+    setShoppingHave([]);
+  }, []);
+  const toggleShoppingHave = useCallback((key) => {
+    setShoppingHave((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  }, []);
+  const setShoppingHaveMany = useCallback((keys, have) => {
+    setShoppingHave((prev) =>
+      have ? [...new Set([...prev, ...keys])] : prev.filter((k) => !keys.includes(k))
+    );
+  }, []);
+
   const recordSearchTerm = useCallback((term) => {
     const clean = term.trim();
     if (!clean) return;
@@ -271,19 +311,23 @@ export default function App() {
     setSelectedLanguage('All');
     setSelectedDuration('all');
     setSelectedChef('');
+    setSelectedMild(false);
+    setSelectedCollection('');
     setPantryActive(false);
     setSearchQuery('');
     setCommittedQuery('');
   };
 
-  const hasActiveFilters =
+  const hasOtherFilters =
     activeCategory !== 'All' ||
     Boolean(selectedTopic) ||
     selectedProtein !== 'All' ||
     selectedLanguage !== 'All' ||
     selectedDuration !== 'all' ||
     Boolean(selectedChef) ||
+    selectedMild ||
     Boolean(searchQuery.trim());
+  const hasActiveFilters = hasOtherFilters || Boolean(selectedCollection);
 
   // Multi-Dimensional Filtering & Sorting (logic lives in utils/filterVideos)
   const filterState = useMemo(
@@ -294,6 +338,8 @@ export default function App() {
       language: selectedLanguage,
       duration: selectedDuration,
       chef: selectedChef,
+      mild: selectedMild,
+      collection: selectedCollection,
       search: searchQuery,
       sort: sortBy,
     }),
@@ -304,6 +350,8 @@ export default function App() {
       selectedLanguage,
       selectedDuration,
       selectedChef,
+      selectedMild,
+      selectedCollection,
       searchQuery,
       sortBy,
     ]
@@ -352,6 +400,8 @@ export default function App() {
     if ('language' in patch) setSelectedLanguage(patch.language);
     if ('chef' in patch) setSelectedChef(patch.chef);
     if ('category' in patch) setActiveCategory(patch.category);
+    if ('mild' in patch) setSelectedMild(patch.mild);
+    if ('collection' in patch) setSelectedCollection(patch.collection);
   };
 
   // Deterministic Daily "Discovery of the Day" across top viral recipes & documentaries
@@ -413,6 +463,11 @@ export default function App() {
   const cookedVideos = useMemo(
     () => cookedIds.map((id) => videoLookup.get(id)).filter(Boolean),
     [cookedIds, videoLookup]
+  );
+
+  const watchedVideos = useMemo(
+    () => watchedIds.map((id) => videoLookup.get(id)).filter(Boolean),
+    [watchedIds, videoLookup]
   );
 
   const journalEntries = useMemo(() => {
@@ -498,6 +553,8 @@ export default function App() {
           (sortBy !== 'latest' ? 1 : 0)
         }
         onOpenFilters={() => setFilterPanelOpen(true)}
+        shoppingCount={shoppingList.length}
+        onOpenShoppingList={() => setShoppingOpen(true)}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-7">
@@ -514,6 +571,8 @@ export default function App() {
           onProteinChange={setSelectedProtein}
           selectedDuration={selectedDuration}
           onDurationChange={setSelectedDuration}
+          mild={selectedMild}
+          onMildChange={setSelectedMild}
           moreFilterCount={
             (selectedLanguage !== 'All' ? 1 : 0) +
             (sortBy !== 'latest' ? 1 : 0) +
@@ -533,6 +592,14 @@ export default function App() {
             onToggleSave={handleToggleSave}
             onSelectChef={(chef) => setSelectedChef(chef)}
             onWatch={openVideoTheater}
+          />
+        )}
+
+        {!hasOtherFilters && (
+          <OccasionCollections
+            videos={videos}
+            activeId={selectedCollection}
+            onSelect={setSelectedCollection}
           />
         )}
 
@@ -643,6 +710,26 @@ export default function App() {
         }}
         onSelectVideo={openVideoTheater}
         onClose={() => setActiveVideo(null)}
+        defaultServings={getOccasion(selectedCollection)?.servings}
+        shoppingServings={
+          activeVideo ? shoppingList.find((e) => e.id === activeVideo.id)?.servings : undefined
+        }
+        onAddToShoppingList={addToShoppingList}
+        onOpenShoppingList={() => {
+          setActiveVideo(null);
+          setShoppingOpen(true);
+        }}
+      />
+
+      <ShoppingListDrawer
+        isOpen={shoppingOpen}
+        onClose={() => setShoppingOpen(false)}
+        entries={shoppingList}
+        haveKeys={shoppingHave}
+        onToggleHave={toggleShoppingHave}
+        onSetHave={setShoppingHaveMany}
+        onRemoveEntry={removeShoppingEntry}
+        onClearAll={clearShoppingList}
       />
 
       <BiryaniAtlasModal
@@ -694,7 +781,13 @@ export default function App() {
         onClose={() => setPassportOpen(false)}
         cookedVideos={cookedVideos}
         journalEntries={journalEntries}
+        watchedVideos={watchedVideos}
         onSelectVideo={openVideoTheater}
+        onExploreRegion={(pin) => {
+          resetFilters();
+          setActiveCategory('Regional Styles');
+          setSelectedTopic(pin.topicFilter);
+        }}
       />
 
       <MobileBottomNav

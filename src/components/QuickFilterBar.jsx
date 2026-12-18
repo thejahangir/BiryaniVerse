@@ -1,4 +1,4 @@
-import { Clock, SlidersHorizontal, X } from 'lucide-react';
+import { Clock, Leaf, SlidersHorizontal, X } from 'lucide-react';
 import { PROTEIN_FILTERS, TOPIC_PILLS } from '../utils/videoEnrichment';
 
 // Veg is already covered by the "Veg / Kathal" topic chip.
@@ -49,6 +49,8 @@ export default function QuickFilterBar({
   onProteinChange,
   selectedDuration,
   onDurationChange,
+  mild = false,
+  onMildChange,
   moreFilterCount = 0,
   onOpenFilters,
 }) {
@@ -90,6 +92,11 @@ export default function QuickFilterBar({
             {label}
           </Chip>
         ))}
+
+        <Chip tone="green" active={mild} onClick={() => onMildChange(!mild)}>
+          <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
+          Mild only
+        </Chip>
 
         <button
           type="button"

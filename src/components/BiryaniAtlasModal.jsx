@@ -3,6 +3,7 @@ import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Compass, MapPin, Store, Wheat, X } from 'lucide-react';
 import { ATLAS_REGIONS } from '../data/culinaryCompanion';
+import { ATLAS_OUTLINE, ATLAS_VIEWBOX } from '../data/atlasShape';
 
 export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
   const [selectedPin, setSelectedPin] = useState(
@@ -73,14 +74,14 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
           {/* Interactive SVG Subcontinent Map */}
           <div className="lg:col-span-7 p-4 sm:p-6 flex items-center justify-center bg-gradient-to-br from-[#F7E8D0] via-cream to-[#EFE1CA] dark:from-[#201C18] dark:via-espresso dark:to-charcoal border-b lg:border-b-0 lg:border-r border-sand dark:border-umber">
             <svg
-              viewBox="0 0 420 460"
+              viewBox={ATLAS_VIEWBOX}
               className="w-full max-w-[420px] h-auto select-none drop-shadow-sm"
               role="img"
               aria-label="Map of regional biryani traditions across South Asia"
             >
               {/* Subtle Stylized Subcontinent Silhouette */}
               <path
-                d="M158 34 L204 42 L222 76 L246 96 L282 126 L326 142 L352 162 L334 202 L298 228 L272 252 L248 286 L224 334 L208 386 L186 430 L166 422 L144 378 L126 324 L112 266 L82 232 L54 202 L48 164 L82 122 L116 92 L138 56 Z"
+                d={ATLAS_OUTLINE}
                 className="fill-[#FFFDF9] dark:fill-[#2A2520] stroke-[#D7C3A5] dark:stroke-[#4A4137]"
                 strokeWidth="2.5"
                 strokeLinejoin="round"

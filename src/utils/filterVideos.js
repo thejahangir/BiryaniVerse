@@ -1,6 +1,9 @@
 // Client-side feed filtering & sorting, shared by the feed and the empty
 // state (which re-runs it with one filter removed to suggest a fix).
 
+import { getOccasion } from '../data/occasions';
+import { isMild } from './flavourProfile';
+
 export const DURATION_LABELS = {
   quick: 'Under 10 min',
   standard: '10–30 min',
@@ -28,10 +31,11 @@ function matchesDuration(video, duration) {
 
 /**
  * @param {object[]} videos
- * @param {{category, topic, protein, language, duration, chef, search, sort}} f
+ * @param {{category, topic, protein, language, duration, chef, search, sort, mild, collection}} f
  */
 export function filterAndSortVideos(videos, f) {
   const q = (f.search || '').trim().toLowerCase();
+  const occasion = f.collection ? getOccasion(f.collection) : null;
 
   const matched = videos.filter((video) => {
     if (f.category === 'Regional Styles') {
@@ -44,6 +48,8 @@ export function filterAndSortVideos(videos, f) {
     if (f.language && f.language !== 'All' && video.language !== f.language) return false;
     if (!matchesDuration(video, f.duration)) return false;
     if (f.chef && video.channel.toLowerCase() !== f.chef.toLowerCase()) return false;
+    if (f.mild && !isMild(video)) return false;
+    if (occasion && !occasion.match(video)) return false;
     if (q) {
       const haystack =
         `${video.title} ${video.channel} ${video.region} ${video.protein} ${video.category} ${video.language} ${video.description}`.toLowerCase();
@@ -71,6 +77,8 @@ export function suggestFilterRemovals(videos, f) {
     f.duration !== 'all' && { key: 'duration', label: DURATION_LABELS[f.duration] || f.duration, patch: { duration: 'all' } },
     f.language !== 'All' && { key: 'language', label: f.language, patch: { language: 'All' } },
     f.chef && { key: 'chef', label: `Chef: ${f.chef}`, patch: { chef: '' } },
+    f.mild && { key: 'mild', label: 'Mild only', patch: { mild: false } },
+    f.collection && { key: 'collection', label: getOccasion(f.collection)?.title || f.collection, patch: { collection: '' } },
     f.category !== 'All' && { key: 'category', label: f.category, patch: { category: 'All' } },
   ].filter(Boolean);
 

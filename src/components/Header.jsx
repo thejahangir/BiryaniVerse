@@ -8,6 +8,7 @@ import {
   Moon,
   Scale,
   Search,
+  ShoppingBasket,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -44,6 +45,8 @@ export default function Header({
   onSelectVideo,
   activeFilterCount,
   onOpenFilters,
+  shoppingCount = 0,
+  onOpenShoppingList,
 }) {
   const searchInputRef = useRef(null);
   const searchBoxRef = useRef(null);
@@ -245,6 +248,21 @@ export default function Header({
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
                 {savedCount}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenShoppingList}
+              aria-label={`Shopping list${shoppingCount ? `, ${shoppingCount} ${shoppingCount === 1 ? 'recipe' : 'recipes'}` : ''}`}
+              title="Shopping list"
+              className="relative p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
+            >
+              <ShoppingBasket className="w-4 h-4 text-saffron" />
+              {shoppingCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center">
+                  {shoppingCount}
+                </span>
+              )}
             </button>
 
             <NotificationBell

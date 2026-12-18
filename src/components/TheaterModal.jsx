@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialog } from '../hooks/useDialog';
 import {
   Award,
+  Hand,
+  ShoppingBasket,
   Bookmark,
   Check,
   CheckCircle2,
@@ -32,30 +34,17 @@ import {
 import { formatScaledQuantity } from '../utils/formatQuantity';
 import NextDayDumPanel from './NextDayDumPanel';
 import { youtubeThumb } from '../utils/thumbnails';
+import { playTimerChime } from '../utils/chime';
+import { formatDuration, getCookPlan, METHOD_LABELS } from '../data/cookPlan';
+import { describeHeat, getFlavourProfile } from '../utils/flavourProfile';
+import { getRegionTheme, regionPattern, regionVars } from '../data/regionThemes';
+import CookPlanner from './cook/CookPlanner';
+import DonenessGuide from './cook/DonenessGuide';
+import FlavourRadar from './cook/FlavourRadar';
+import HandsFreeCookMode from './cook/HandsFreeCookMode';
+import LayeringDiagram from './cook/LayeringDiagram';
 
-const SERVING_OPTIONS = [2, 4, 6, 10];
-
-function playTimerChime() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    [523.25, 659.25, 783.99].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.16);
-      osc.stop(ctx.currentTime + idx * 0.16 + 0.45);
-    });
-  } catch {
-    // Ignore Web Audio blocks
-  }
-}
+const SERVING_OPTIONS = [2, 4, 6, 10, 25, 50];
 
 function isSingularAmount(qty) {
   return qty === '1' || /^[⅛¼½¾]$/.test(qty);
@@ -87,6 +76,10 @@ export default function TheaterModal({
   onSearchPairing,
   onSelectVideo,
   onClose,
+  defaultServings,
+  shoppingServings,
+  onAddToShoppingList,
+  onOpenShoppingList,
 }) {
   const [shareToast, setShareToast] = useState(false);
   const [startSeconds, setStartSeconds] = useState(0);
@@ -111,6 +104,9 @@ export default function TheaterModal({
   const [journalSavedToast, setJournalSavedToast] = useState(false);
 
   const cookAlong = useMemo(() => getCookAlongForVideo(video), [video]);
+  const cookPlan = useMemo(() => (video ? getCookPlan(video) : null), [video]);
+  const flavour = useMemo(() => getFlavourProfile(video), [video]);
+  const [cookModeOpen, setCookModeOpen] = useState(false);
   const chapters = useMemo(() => extractChaptersFromVideo(video), [video]);
   const pairings = useMemo(
     () => REGIONAL_PAIRINGS[video?.region] || REGIONAL_PAIRINGS.Other,
@@ -124,7 +120,8 @@ export default function TheaterModal({
   useEffect(() => {
     if (!video) return;
     setStartSeconds(0);
-    setServings(cookAlong.baseServings);
+    setServings(defaultServings || cookAlong.baseServings);
+    setCookModeOpen(false);
     setCheckedIngredients({});
     setRunningTimerId(null);
     const initialTimers = {};
@@ -135,7 +132,7 @@ export default function TheaterModal({
     setNoteDraft(journalEntry?.note || '');
     setRatingDraft(journalEntry?.rating || 0);
     setJournalSavedToast(false);
-  }, [video, cookAlong, journalEntry]);
+  }, [video, cookAlong, journalEntry, defaultServings]);
 
   // Screen Wake Lock availability check & cleanup
   useEffect(() => {
@@ -258,7 +255,11 @@ export default function TheaterModal({
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-saffron text-white shrink-0">
               {video.category}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-leaf/15 text-leaf dark:bg-leaf/25 dark:text-leaf-light shrink-0">
+            <span
+              style={regionVars(video.region)}
+              title={`${video.region} · ${getRegionTheme(video.region).motif}`}
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)"
+            >
               {video.region}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-leaf dark:text-leaf-light truncate">
@@ -347,6 +348,17 @@ export default function TheaterModal({
             </div>
           </div>
         </div>
+
+        {/* Regional pattern strip */}
+        <div
+          aria-hidden="true"
+          className="h-2.5 shrink-0 opacity-70 dark:opacity-60"
+          style={{
+            backgroundImage: regionPattern(video.region),
+            backgroundSize: '12px 12px',
+            backgroundColor: `${getRegionTheme(video.region).accent}14`,
+          }}
+        />
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
@@ -530,6 +542,53 @@ export default function TheaterModal({
 
               {activeCompanionTab === 'cook' && (
                 <div className="space-y-5">
+                  {/* Hands-free mode */}
+                  <button
+                    type="button"
+                    onClick={() => setCookModeOpen(true)}
+                    className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-charcoal dark:bg-cream text-cream dark:text-charcoal hover:bg-saffron dark:hover:bg-saffron dark:hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    <span className="w-10 h-10 rounded-xl bg-saffron text-white flex items-center justify-center shrink-0">
+                      <Hand className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-sm">Hands-free cook mode</span>
+                      <span className="block text-[11px] opacity-80">
+                        {cookPlan.steps.length} big-text steps · voice control · read aloud
+                      </span>
+                    </span>
+                  </button>
+
+                  {/* Flavour profile & method */}
+                  <div
+                    style={regionVars(video.region)}
+                    className="relative p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-[0.07] dark:opacity-[0.1] pointer-events-none"
+                      style={{ backgroundImage: regionPattern(video.region), backgroundSize: '22px 22px' }}
+                    />
+                    <div className="relative flex items-center gap-3">
+                      <FlavourRadar profile={flavour} size={150} />
+                      <div className="min-w-0 space-y-1.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
+                          {video.region} · {getRegionTheme(video.region).motif}
+                        </span>
+                        <p className="font-serif text-base font-bold text-charcoal dark:text-cream leading-snug">
+                          {describeHeat(flavour.heat)} heat
+                        </p>
+                        <p className="text-[11px] text-taupe-600 dark:text-taupe-300 leading-snug">
+                          {METHOD_LABELS[cookPlan.method]}
+                        </p>
+                        <p className="text-[11px] font-semibold text-taupe-700 dark:text-taupe-200">
+                          <Clock className="inline w-3 h-3 -mt-0.5 mr-0.5 text-saffron" aria-hidden="true" />
+                          {formatDuration(cookPlan.totalMinutes)} start to finish
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Serving Scaler & Checklist */}
                   <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-sand/70 dark:border-umber">
@@ -546,13 +605,14 @@ export default function TheaterModal({
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-saffron mr-0.5" />
+                      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Servings">
+                        <Users className="w-3.5 h-3.5 text-saffron mr-0.5" aria-hidden="true" />
                         {SERVING_OPTIONS.map((count) => (
                           <button
                             key={count}
                             type="button"
                             onClick={() => setServings(count)}
+                            aria-pressed={servings === count}
                             className={`min-w-[28px] px-1.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                               servings === count
                                 ? 'bg-saffron text-white'
@@ -620,6 +680,59 @@ export default function TheaterModal({
                         );
                       })}
                     </ul>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-sand/70 dark:border-umber">
+                      <button
+                        type="button"
+                        onClick={() => onAddToShoppingList(video, servings, cookAlong)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                          shoppingServings === servings
+                            ? 'bg-leaf text-white'
+                            : 'bg-saffron text-white hover:bg-saffron-hover'
+                        }`}
+                      >
+                        {shoppingServings === servings ? (
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <ShoppingBasket className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        {shoppingServings === servings
+                          ? `On your list for ${servings}`
+                          : shoppingServings
+                            ? `Update list to ${servings} servings`
+                            : 'Add to shopping list'}
+                      </button>
+                      {shoppingServings ? (
+                        <button
+                          type="button"
+                          onClick={onOpenShoppingList}
+                          className="text-xs font-bold text-saffron hover:underline cursor-pointer"
+                        >
+                          Open list
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <CookPlanner key={video.id} plan={cookPlan} />
+
+                  {/* Layering & doneness */}
+                  <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-4">
+                    <LayeringDiagram key={video.id} layers={cookPlan.layers} title="How the pot is layered" />
+                    <details className="group">
+                      <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-bold text-charcoal dark:text-cream">
+                        Doneness guides
+                        <span className="text-xs font-semibold text-saffron group-open:hidden">Show</span>
+                        <span className="text-xs font-semibold text-saffron hidden group-open:inline">Hide</span>
+                      </summary>
+                      <div className="mt-3 space-y-2.5">
+                        {cookPlan.steps
+                          .filter((st) => st.doneness)
+                          .map((st) => (
+                            <DonenessGuide key={st.id} spec={st.doneness} />
+                          ))}
+                      </div>
+                    </details>
                   </div>
 
                   {/* Live Dum Timers */}
@@ -829,6 +942,7 @@ export default function TheaterModal({
           Recipe link copied to clipboard!
         </div>
       )}
+      <HandsFreeCookMode open={cookModeOpen} onClose={() => setCookModeOpen(false)} plan={cookPlan} />
     </div>
   );
 }
