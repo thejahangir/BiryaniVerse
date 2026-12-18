@@ -631,8 +631,6 @@ export default function App() {
         onOpenPantryMatcher={() => setPantryOpen(true)}
         onOpenDuel={() => setDuelOpen(true)}
         pantryActive={pantryActive}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((d) => !d)}
         notifications={viralNotifications}
         readNotificationIds={readAlertIds}
         onMarkAllNotificationsRead={() =>

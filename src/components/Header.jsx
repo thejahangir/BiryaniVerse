@@ -3,12 +3,10 @@ import {
   ChefHat,
   Clock,
   Map,
-  Moon,
   Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
-  Sun,
   UserRound,
   X,
 } from 'lucide-react';
@@ -33,8 +31,6 @@ export default function Header({
   onOpenPantryMatcher,
   onOpenDuel,
   pantryActive = false,
-  darkMode,
-  onToggleDarkMode,
   notifications,
   readNotificationIds,
   onMarkAllNotificationsRead,
@@ -214,7 +210,7 @@ export default function Header({
             )}
           </div>
 
-          {/* Right Controls: Bell, Dark Mode, Profile / Log in */}
+          {/* Right Controls: Bell, Profile / Log in (theme lives in My profile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell
               notifications={notifications}
@@ -226,25 +222,12 @@ export default function Header({
 
             <button
               type="button"
-              onClick={onToggleDarkMode}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to warm dark mode'}
-              title={darkMode ? 'Warm Cream Light Mode' : 'Espresso Dark Mode'}
-              className="p-2 sm:p-2.5 rounded-full border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-            >
-              {darkMode ? (
-                <Sun className="w-4 h-4 text-saffron" />
-              ) : (
-                <Moon className="w-4 h-4 text-charcoal" />
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={onOpenProfile}
               aria-label={isLoggedIn ? 'My profile' : 'Log in'}
+              title={isLoggedIn ? 'My profile' : undefined}
               className={`hidden md:inline-flex items-center gap-2 rounded-full text-sm font-bold transition-colors cursor-pointer ${
                 isLoggedIn
-                  ? 'pl-1 pr-3.5 py-1 border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron'
+                  ? 'p-0.5 border border-sand dark:border-umber-light bg-white dark:bg-charcoal hover:border-saffron'
                   : 'px-4 py-2 bg-saffron text-white hover:bg-saffron-hover'
               }`}
             >
@@ -253,7 +236,6 @@ export default function Header({
                   <span className="w-8 h-8 rounded-full bg-saffron text-white flex items-center justify-center text-sm font-bold">
                     {(userName.trim()[0] || '?').toUpperCase()}
                   </span>
-                  <span className="max-w-[110px] truncate">My profile</span>
                 </>
               ) : (
                 <>
