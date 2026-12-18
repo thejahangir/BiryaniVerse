@@ -1,5 +1,5 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Loader2, RotateCcw, Scale, SearchX, Sparkles, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
 import BiryaniPassportDrawer from './components/BiryaniPassportDrawer';
 import FilterPanel from './components/FilterPanel';
@@ -15,16 +15,17 @@ import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
 import SaveToast from './components/SaveToast';
 import TheaterModal from './components/TheaterModal';
-import VideoCard from './components/VideoCard';
-import {
-  fetchBiryaniVideos,
-  getCuratedVideos,
-  VIDEOS_PER_PAGE,
-} from './services/biryaniYoutubeService';
+import ActiveFilterChips from './components/feed/ActiveFilterChips';
+import FeedEmptyState from './components/feed/FeedEmptyState';
+import FeedFooter from './components/feed/FeedFooter';
+import VideoGrid, { VideoGridSkeleton } from './components/feed/VideoGrid';
+
 import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 import { scrollBehavior } from './utils/motion';
-import { filterAndSortVideos, suggestFilterRemovals } from './utils/filterVideos';
+import { useLocalStorageState } from './hooks/useLocalStorageState';
+import { suggestFilterRemovals } from './utils/filterVideos';
+import { useVideoFeed } from './hooks/useVideoFeed';
 
 function getLocalDayKey(date = new Date()) {
   const y = date.getFullYear();
@@ -39,24 +40,17 @@ function getDayIndexFromKey(dayKey) {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
-const STORAGE_DARK_KEY = 'biryaniverse_dark_mode';
-const STORAGE_SAVED_KEY = 'biryaniverse_saved_videos';
-const STORAGE_WATCHED_KEY = 'biryaniverse_watched_videos';
-const STORAGE_ALERTS_KEY = 'biryaniverse_read_alerts';
-const STORAGE_CLEARED_ALERTS_KEY = 'biryaniverse_cleared_alerts';
-const STORAGE_RECENT_SEARCHES_KEY = 'biryaniverse_recent_searches';
-const STORAGE_COOKED_KEY = 'biryaniverse_cooked_videos';
-const STORAGE_JOURNAL_KEY = 'biryaniverse_cook_journal';
-
-function getInitialDarkMode() {
-  try {
-    const stored = localStorage.getItem(STORAGE_DARK_KEY);
-    if (stored !== null) return stored === 'true';
-    return false;
-  } catch {
-    return false;
-  }
-}
+// localStorage keys (values are JSON)
+const STORAGE_KEYS = {
+  darkMode: 'biryaniverse_dark_mode',
+  saved: 'biryaniverse_saved_videos',
+  watched: 'biryaniverse_watched_videos',
+  readAlerts: 'biryaniverse_read_alerts',
+  clearedAlerts: 'biryaniverse_cleared_alerts',
+  recentSearches: 'biryaniverse_recent_searches',
+  cooked: 'biryaniverse_cooked_videos',
+  journal: 'biryaniverse_cook_journal',
+};
 
 function getInitialUrlState() {
   try {
@@ -92,56 +86,15 @@ function getInitialUrlState() {
 export default function App() {
   const initialUrl = useMemo(() => getInitialUrlState(), []);
 
-  const [darkMode, setDarkMode] = useState(getInitialDarkMode);
-  const [savedIds, setSavedIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [watchedIds, setWatchedIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_WATCHED_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [readAlertIds, setReadAlertIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_ALERTS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [clearedAlertIds, setClearedAlertIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_CLEARED_ALERTS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [recentSearches, setRecentSearches] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_RECENT_SEARCHES_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [cookedIds, setCookedIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_COOKED_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-  const [journalMap, setJournalMap] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_JOURNAL_KEY) || '{}');
-    } catch {
-      return {};
-    }
-  });
+  // Persisted user state
+  const [darkMode, setDarkMode] = useLocalStorageState(STORAGE_KEYS.darkMode, false);
+  const [savedIds, setSavedIds] = useLocalStorageState(STORAGE_KEYS.saved, []);
+  const [watchedIds, setWatchedIds] = useLocalStorageState(STORAGE_KEYS.watched, []);
+  const [readAlertIds, setReadAlertIds] = useLocalStorageState(STORAGE_KEYS.readAlerts, []);
+  const [clearedAlertIds, setClearedAlertIds] = useLocalStorageState(STORAGE_KEYS.clearedAlerts, []);
+  const [recentSearches, setRecentSearches] = useLocalStorageState(STORAGE_KEYS.recentSearches, []);
+  const [cookedIds, setCookedIds] = useLocalStorageState(STORAGE_KEYS.cooked, []);
+  const [journalMap, setJournalMap] = useLocalStorageState(STORAGE_KEYS.journal, {});
 
   // Filters & URL-synced view state
   const [activeCategory, setActiveCategory] = useState(initialUrl.category);
@@ -154,18 +107,6 @@ export default function App() {
   const [viewMode, setViewMode] = useState(initialUrl.view);
   const [searchQuery, setSearchQuery] = useState(initialUrl.search);
   const [committedQuery, setCommittedQuery] = useState(initialUrl.search);
-
-  // Aggregation Engine & Pagination State
-  const [videos, setVideos] = useState([]);
-  const [visibleCount, setVisibleCount] = useState(VIDEOS_PER_PAGE);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  // True while live YouTube results are still arriving behind curated ones
-  const [liveLoading, setLiveLoading] = useState(false);
-  // True once a "load more" fetch returns nothing new (end of results or offline)
-  const [liveExhausted, setLiveExhausted] = useState(false);
-  const [sourceMode, setSourceMode] = useState('curated-archive');
 
   // Modals & Drawers
   const [activeVideo, setActiveVideo] = useState(null);
@@ -208,72 +149,10 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Sync Dark Mode
+  // Apply dark mode to <html> (index.html sets it pre-paint on first load)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
-    try {
-      localStorage.setItem(STORAGE_DARK_KEY, String(darkMode));
-    } catch {
-      // Ignore storage errors
-    }
   }, [darkMode]);
-
-  // Persist Saved, Watched & Alert Read states
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(savedIds));
-    } catch {
-      // Ignore
-    }
-  }, [savedIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_WATCHED_KEY, JSON.stringify(watchedIds));
-    } catch {
-      // Ignore
-    }
-  }, [watchedIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_ALERTS_KEY, JSON.stringify(readAlertIds));
-    } catch {
-      // Ignore
-    }
-  }, [readAlertIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_CLEARED_ALERTS_KEY, JSON.stringify(clearedAlertIds));
-    } catch {
-      // Ignore
-    }
-  }, [clearedAlertIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_RECENT_SEARCHES_KEY, JSON.stringify(recentSearches));
-    } catch {
-      // Ignore
-    }
-  }, [recentSearches]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_COOKED_KEY, JSON.stringify(cookedIds));
-    } catch {
-      // Ignore
-    }
-  }, [cookedIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(journalMap));
-    } catch {
-      // Ignore
-    }
-  }, [journalMap]);
 
   // Sync Filter & Modal State to URLSearchParams
   useEffect(() => {
@@ -336,93 +215,6 @@ export default function App() {
       .filter(Boolean)
       .join(' ');
   }, [committedQuery, selectedChef, selectedTopic, selectedProtein]);
-
-  // Reset visible batch to 12 whenever client filters change
-  useEffect(() => {
-    setVisibleCount(VIDEOS_PER_PAGE);
-  }, [
-    activeCategory,
-    selectedTopic,
-    selectedProtein,
-    selectedLanguage,
-    selectedDuration,
-    selectedChef,
-    sortBy,
-    searchQuery,
-  ]);
-
-  // Initial & query/category-driven Page 1 Fetch
-  useEffect(() => {
-    let cancelled = false;
-    setPage(1);
-    setVisibleCount(VIDEOS_PER_PAGE);
-    setLiveExhausted(false);
-
-    // Show matching curated videos immediately; live results merge in after.
-    const curated = getCuratedVideos(effectiveSearchQuery, activeCategory);
-    if (curated.length > 0) {
-      setVideos(curated);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setLiveLoading(true);
-
-    fetchBiryaniVideos(effectiveSearchQuery, 1, activeCategory)
-      .then((res) => {
-        if (cancelled) return;
-        if (res.videos.length > 0 || curated.length === 0) setVideos(res.videos);
-        setSourceMode(res.source);
-        if (res.source === 'curated-archive') setLiveExhausted(true);
-
-        if (initialUrl.videoId && !activeVideo) {
-          const found = res.videos.find((v) => v.id === initialUrl.videoId);
-          if (found) setActiveVideo(found);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-          setLiveLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [effectiveSearchQuery, activeCategory]);
-
-  const handleLoadMore = async () => {
-    if (loadingMore) return;
-
-    // 1. Immediately reveal the next batch of 12 already-fetched videos
-    const nextVisible = visibleCount + VIDEOS_PER_PAGE;
-    setVisibleCount(nextVisible);
-
-    // 2. Fetch page + 1 only when the buffer of already-loaded videos runs low
-    if (filteredVideos.length - nextVisible > VIDEOS_PER_PAGE) return;
-    setLoadingMore(true);
-    setLiveExhausted(false);
-    const nextPage = page + 1;
-
-    try {
-      const res = await fetchBiryaniVideos(effectiveSearchQuery, nextPage, activeCategory);
-      const seen = new Set(videos.map((v) => v.id));
-      const fresh = res.videos.filter((v) => !seen.has(v.id));
-      if (fresh.length === 0) {
-        setLiveExhausted(true);
-        return;
-      }
-      setVideos((prev) => {
-        const prevIds = new Set(prev.map((v) => v.id));
-        return [...prev, ...fresh.filter((v) => !prevIds.has(v.id))];
-      });
-      setPage(nextPage);
-      if (res.source === 'live-aggregated') setSourceMode('live-aggregated');
-    } finally {
-      setLoadingMore(false);
-    }
-  };
 
   const toggleSave = useCallback((id) => {
     setSavedIds((prev) =>
@@ -516,10 +308,30 @@ export default function App() {
       sortBy,
     ]
   );
-  const filteredVideos = useMemo(
-    () => filterAndSortVideos(videos, filterState),
-    [videos, filterState]
-  );
+  // Feed: fetching, batching & infinite scroll (hooks/useVideoFeed)
+  const {
+    videos,
+    filteredVideos,
+    visibleVideos,
+    loading,
+    loadingMore,
+    liveLoading,
+    liveExhausted,
+    showingAll,
+    loadMore,
+    sentinelRef: loadMoreSentinelRef,
+  } = useVideoFeed({
+    fetchQuery: effectiveSearchQuery,
+    category: activeCategory,
+    filterState,
+    onFirstPage: (pageVideos) => {
+      // Open a shared ?v= link once its video has loaded
+      if (initialUrl.videoId && !activeVideo) {
+        const found = pageVideos.find((v) => v.id === initialUrl.videoId);
+        if (found) setActiveVideo(found);
+      }
+    },
+  });
 
   // Empty state: which single filter to drop to get results back
   const emptyStateSuggestions = useMemo(
@@ -541,36 +353,6 @@ export default function App() {
     if ('chef' in patch) setSelectedChef(patch.chef);
     if ('category' in patch) setActiveCategory(patch.category);
   };
-
-  const visibleVideos = useMemo(
-    () => filteredVideos.slice(0, visibleCount),
-    [filteredVideos, visibleCount]
-  );
-
-  // Infinite scroll: load the next batch when a sentinel below the feed comes
-  // within ~800px of the viewport. The Load more button stays as a fallback.
-  const loadMoreSentinelRef = useRef(null);
-  const handleLoadMoreRef = useRef(handleLoadMore);
-  useEffect(() => {
-    handleLoadMoreRef.current = handleLoadMore;
-  });
-  const autoLoadBlocked =
-    loading ||
-    loadingMore ||
-    (visibleVideos.length >= filteredVideos.length && (liveLoading || liveExhausted));
-  useEffect(() => {
-    const el = loadMoreSentinelRef.current;
-    if (!el || autoLoadBlocked || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) handleLoadMoreRef.current();
-      },
-      { rootMargin: '0px 0px 800px 0px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-    // Re-observe after each batch so a still-visible sentinel triggers again.
-  }, [autoLoadBlocked, visibleCount, videos.length]);
 
   // Deterministic Daily "Discovery of the Day" across top viral recipes & documentaries
   const dailySpotlightPool = useMemo(() => {
@@ -754,276 +536,46 @@ export default function App() {
           />
         )}
 
-        {/* Individually Dismissible Active Filter Chips */}
-        {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-xs">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-taupe-600 dark:text-taupe-300 mr-1">
-                {filteredVideos.length} {filteredVideos.length === 1 ? 'result' : 'results'}:
-              </span>
-              {activeCategory !== 'All' && (
-                <button
-                  type="button"
-                  onClick={() => setActiveCategory('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-saffron/15 text-saffron-ink dark:text-saffron font-semibold hover:bg-saffron/25 cursor-pointer"
-                >
-                  {activeCategory}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {selectedTopic && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedTopic('')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-leaf/15 text-leaf dark:text-leaf-light font-semibold hover:bg-leaf/25 cursor-pointer"
-                >
-                  {selectedTopic}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {selectedChef && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedChef('')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-charcoal dark:bg-cream text-cream dark:text-charcoal font-semibold cursor-pointer"
-                >
-                  Chef: {selectedChef}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {selectedProtein !== 'All' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedProtein('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
-                >
-                  {selectedProtein}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {selectedLanguage !== 'All' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedLanguage('All')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
-                >
-                  {selectedLanguage}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {selectedDuration !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDuration('all')}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
-                >
-                  {selectedDuration === 'quick'
-                    ? 'Quick (<10m)'
-                    : selectedDuration === 'standard'
-                      ? 'Standard (10–30m)'
-                      : 'Masterclass (30m+)'}
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {searchQuery.trim() && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setCommittedQuery('');
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber font-semibold hover:border-saffron cursor-pointer"
-                >
-                  &ldquo;{searchQuery.trim()}&rdquo;
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
+        <ActiveFilterChips
+          filterState={filterState}
+          resultCount={filteredVideos.length}
+          onClearFilter={applyFilterPatch}
+          onResetAll={resetFilters}
+        />
 
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-bold text-saffron hover:underline cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset all
-            </button>
-          </div>
-        )}
-
-        {/* Video Feed */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden animate-pulse"
-              >
-                <div className="aspect-video bg-sand/60 dark:bg-umber" />
-                <div className="p-4 space-y-3">
-                  <div className="h-3 w-1/3 rounded bg-sand dark:bg-umber" />
-                  <div className="h-4 w-5/6 rounded bg-sand dark:bg-umber" />
-                  <div className="h-3 w-1/2 rounded bg-sand dark:bg-umber" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <VideoGridSkeleton />
         ) : filteredVideos.length === 0 ? (
-          <div
-            role="status"
-            className="text-center py-14 px-6 rounded-3xl bg-white dark:bg-charcoal border border-sand dark:border-umber"
-          >
-            <div className="w-14 h-14 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-4">
-              <SearchX className="w-7 h-7" aria-hidden="true" />
-            </div>
-            <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream mb-2">
-              {searchQuery.trim()
-                ? `No videos for “${searchQuery.trim()}”`
-                : 'No videos match these filters'}
-            </h2>
-            <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-md mx-auto">
-              {emptyStateSuggestions.length > 0
-                ? 'Try removing one filter:'
-                : searchQuery.trim()
-                  ? 'Nothing matched in our hand-picked videos or live YouTube results. Check the spelling or try a shorter search.'
-                  : 'Nothing in the feed matches this combination yet.'}
-            </p>
-
-            {emptyStateSuggestions.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2 mt-4">
-                {emptyStateSuggestions.map((s) => (
-                  <button
-                    key={s.key}
-                    type="button"
-                    onClick={() => applyFilterPatch(s.patch)}
-                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5 text-saffron-ink dark:text-saffron" aria-hidden="true" />
-                    Remove {s.label}
-                    <span className="text-xs font-medium text-taupe-600 dark:text-taupe-300">
-                      · {s.count} {s.count === 1 ? 'video' : 'videos'}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-6">
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="px-5 py-2.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
-              >
-                Clear all filters
-              </button>
-              {searchQuery.trim() && (
-                <a
-                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                    /\bbiryani\b/i.test(searchQuery) ? searchQuery.trim() : `biryani ${searchQuery.trim()}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-semibold text-saffron-ink dark:text-saffron hover:underline"
-                >
-                  Search YouTube instead ↗
-                </a>
-              )}
-            </div>
-          </div>
+          <FeedEmptyState
+            searchQuery={searchQuery}
+            suggestions={emptyStateSuggestions}
+            onApplySuggestion={applyFilterPatch}
+            onResetAll={resetFilters}
+          />
         ) : (
-          <div
-            className={
-              viewMode === 'list'
-                ? 'space-y-4'
-                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
-            }
-          >
-            {visibleVideos.map((video, idx) => (
-              <Fragment key={video.id}>
-                <VideoCard
-                  video={video}
-                  viewMode={viewMode === 'list' ? 'list' : 'grid'}
-                  isSaved={savedIds.includes(video.id)}
-                  isWatched={watchedIds.includes(video.id)}
-                  isCooked={cookedIds.includes(video.id)}
-                  onToggleSave={handleToggleSave}
-                  onSelectChef={(chef) => setSelectedChef(chef)}
-                  onWatch={openVideoTheater}
-                />
-                {/* Mobile-only Style Duel prompt, placed after the first 6 videos */}
-                {idx === 5 && (
-                  <button
-                    type="button"
-                    onClick={() => setDuelOpen(true)}
-                    className="md:hidden col-span-full w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white dark:bg-charcoal border border-saffron/40 text-left cursor-pointer"
-                  >
-                    <span>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron">
-                        Can&rsquo;t decide? Cook this or that
-                      </span>
-                      <span className="block font-serif text-base font-semibold text-charcoal dark:text-cream">
-                        Kachchi or Pukki, Ambur or Dindigul
-                      </span>
-                    </span>
-                    <Scale className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
-                  </button>
-                )}
-              </Fragment>
-            ))}
-          </div>
-        )}
-
-        {/* Infinite-scroll sentinel + Load more fallback (12 videos per batch) */}
-        {!loading && filteredVideos.length > 0 && (
-          <div className="flex flex-col items-center pt-4 gap-2" aria-live="polite">
-            <div ref={loadMoreSentinelRef} aria-hidden="true" className="h-px w-full" />
-            {visibleVideos.length >= filteredVideos.length && liveLoading ? (
-              <p className="inline-flex items-center gap-2 text-sm text-taupe-600 dark:text-taupe-300">
-                <Loader2 className="w-4 h-4 animate-spin text-saffron" />
-                Finding more videos on YouTube…
-              </p>
-            ) : visibleVideos.length >= filteredVideos.length && liveExhausted && !loadingMore ? (
-              <div className="text-center space-y-1">
-                <p className="text-sm font-semibold text-charcoal dark:text-cream">
-                  That&rsquo;s everything for now
-                </p>
-                <p className="text-xs text-taupe-600 dark:text-taupe-300">
-                  Showing all {filteredVideos.length} videos.{' '}
-                  <button
-                    type="button"
-                    onClick={handleLoadMore}
-                    className="font-bold text-saffron-ink dark:text-saffron hover:underline cursor-pointer"
-                  >
-                    Try loading more
-                  </button>
-                </p>
-              </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover border border-saffron hover:border-saffron-hover disabled:opacity-65 disabled:cursor-wait text-white shadow-sm hover:shadow transition-colors cursor-pointer"
-                >
-                  {loadingMore ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Loading more videos…
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      Load more videos
-                    </>
-                  )}
-                </button>
-                <span className="text-xs text-taupe-500 dark:text-taupe-400">
-                  Showing {visibleVideos.length} of {filteredVideos.length} videos
-                </span>
-              </>
-            )}
-          </div>
+          <>
+            <VideoGrid
+              videos={visibleVideos}
+              viewMode={viewMode}
+              savedIds={savedIds}
+              watchedIds={watchedIds}
+              cookedIds={cookedIds}
+              onToggleSave={handleToggleSave}
+              onSelectChef={setSelectedChef}
+              onWatch={openVideoTheater}
+              onOpenDuel={() => setDuelOpen(true)}
+            />
+            <FeedFooter
+              sentinelRef={loadMoreSentinelRef}
+              visibleCount={visibleVideos.length}
+              totalCount={filteredVideos.length}
+              showingAll={showingAll}
+              liveLoading={liveLoading}
+              liveExhausted={liveExhausted}
+              loadingMore={loadingMore}
+              onLoadMore={loadMore}
+            />
+          </>
         )}
       </main>
 
