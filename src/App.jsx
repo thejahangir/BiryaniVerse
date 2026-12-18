@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUp, Loader2, RotateCcw, Scale, SearchX, Sparkles, X } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
 import BiryaniPassportDrawer from './components/BiryaniPassportDrawer';
@@ -12,6 +12,7 @@ import MobileCategoryBento from './components/MobileCategoryBento';
 import PantryMatcherModal from './components/PantryMatcherModal';
 import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
+import SaveToast from './components/SaveToast';
 import TheaterModal from './components/TheaterModal';
 import VideoCard from './components/VideoCard';
 import {
@@ -424,6 +425,22 @@ export default function App() {
     );
   }, []);
 
+  // Save/remove with a confirmation toast that offers Undo
+  const [saveToast, setSaveToast] = useState(null);
+  const handleToggleSave = useCallback(
+    (id) => {
+      const willSave = !savedIds.includes(id);
+      toggleSave(id);
+      setSaveToast({ key: Date.now(), id, saved: willSave });
+    },
+    [savedIds, toggleSave]
+  );
+  const undoSaveToggle = useCallback(() => {
+    if (saveToast) toggleSave(saveToast.id);
+    setSaveToast(null);
+  }, [saveToast, toggleSave]);
+  const dismissSaveToast = useCallback(() => setSaveToast(null), []);
+
   const toggleCooked = useCallback((id) => {
     setCookedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -708,22 +725,6 @@ export default function App() {
           onCategoryChange={setActiveCategory}
         />
 
-        <button
-          type="button"
-          onClick={() => setDuelOpen(true)}
-          className="md:hidden w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-[#24211E] border border-[#EADFCF] dark:border-[#352F29] text-left cursor-pointer"
-        >
-          <span>
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E58A22]">
-              Cook this or that
-            </span>
-            <span className="block text-sm font-semibold text-[#24211E] dark:text-[#FFF8ED]">
-              Kachchi or Pukki, Ambur or Dindigul
-            </span>
-          </span>
-          <Scale className="w-4 h-4 text-[#E58A22] shrink-0" />
-        </button>
-
         {/* Editorial Hero Spotlight Card (shown when browsing unfiltered main feed) */}
         {!hasActiveFilters && featuredVideo && (
           <HeroSpotlight
@@ -732,7 +733,7 @@ export default function App() {
             hotTopicChannelCount={hotTopicChannelCount}
             isSaved={savedIds.includes(featuredVideo.id)}
             isWatched={watchedIds.includes(featuredVideo.id)}
-            onToggleSave={toggleSave}
+            onToggleSave={handleToggleSave}
             onSelectChef={(chef) => setSelectedChef(chef)}
             onWatch={openVideoTheater}
           />
@@ -872,36 +873,45 @@ export default function App() {
               Reset All Filters
             </button>
           </div>
-        ) : viewMode === 'list' ? (
-          <div className="space-y-4">
-            {visibleVideos.map((video) => (
-              <VideoCard
-                key={video.id}
-                video={video}
-                viewMode="list"
-                isSaved={savedIds.includes(video.id)}
-                isWatched={watchedIds.includes(video.id)}
-                isCooked={cookedIds.includes(video.id)}
-                onToggleSave={toggleSave}
-                onSelectChef={(chef) => setSelectedChef(chef)}
-                onWatch={openVideoTheater}
-              />
-            ))}
-          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleVideos.map((video) => (
-              <VideoCard
-                key={video.id}
-                video={video}
-                viewMode="grid"
-                isSaved={savedIds.includes(video.id)}
-                isWatched={watchedIds.includes(video.id)}
-                isCooked={cookedIds.includes(video.id)}
-                onToggleSave={toggleSave}
-                onSelectChef={(chef) => setSelectedChef(chef)}
-                onWatch={openVideoTheater}
-              />
+          <div
+            className={
+              viewMode === 'list'
+                ? 'space-y-4'
+                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
+            }
+          >
+            {visibleVideos.map((video, idx) => (
+              <Fragment key={video.id}>
+                <VideoCard
+                  video={video}
+                  viewMode={viewMode === 'list' ? 'list' : 'grid'}
+                  isSaved={savedIds.includes(video.id)}
+                  isWatched={watchedIds.includes(video.id)}
+                  isCooked={cookedIds.includes(video.id)}
+                  onToggleSave={handleToggleSave}
+                  onSelectChef={(chef) => setSelectedChef(chef)}
+                  onWatch={openVideoTheater}
+                />
+                {/* Mobile-only Style Duel prompt, placed after the first 6 videos */}
+                {idx === 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setDuelOpen(true)}
+                    className="md:hidden col-span-full w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white dark:bg-[#24211E] border border-[#E58A22]/40 text-left cursor-pointer"
+                  >
+                    <span>
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#C97110] dark:text-[#E58A22]">
+                        Can&rsquo;t decide? Cook this or that
+                      </span>
+                      <span className="block font-serif text-base font-semibold text-[#24211E] dark:text-[#FFF8ED]">
+                        Kachchi or Pukki, Ambur or Dindigul
+                      </span>
+                    </span>
+                    <Scale className="w-5 h-5 text-[#E58A22] shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </Fragment>
             ))}
           </div>
         )}
@@ -980,7 +990,7 @@ export default function App() {
         savedVideos={savedVideos}
         watchedIds={watchedIds}
         onSelectVideo={openVideoTheater}
-        onRemoveSaved={toggleSave}
+        onRemoveSaved={handleToggleSave}
       />
 
       <FilterPanel
@@ -1011,7 +1021,7 @@ export default function App() {
         isSaved={activeVideo ? savedIds.includes(activeVideo.id) : false}
         isCooked={activeVideo ? cookedIds.includes(activeVideo.id) : false}
         journalEntry={activeVideo ? journalMap[activeVideo.id] : null}
-        onToggleSave={toggleSave}
+        onToggleSave={handleToggleSave}
         onToggleCooked={toggleCooked}
         onSaveJournal={saveJournalEntry}
         onSelectChef={(chef) => setSelectedChef(chef)}
@@ -1093,8 +1103,18 @@ export default function App() {
         isInstalled={pwaInstalled}
       />
 
-      {/* Floating Back to Top Button */}
-      {showBackToTop && (
+      <SaveToast
+        toast={saveToast}
+        onUndo={undoSaveToggle}
+        onDismiss={dismissSaveToast}
+        onOpenSaved={() => {
+          setSaveToast(null);
+          setSavedDrawerOpen(true);
+        }}
+      />
+
+      {/* Floating Back to Top Button (hidden while the save toast is up) */}
+      {showBackToTop && !saveToast && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

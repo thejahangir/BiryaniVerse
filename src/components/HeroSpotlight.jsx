@@ -28,7 +28,7 @@ export default function HeroSpotlight({
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* Clean Thumbnail Column */}
-        <div className="lg:col-span-6 min-w-0 relative min-h-[200px] sm:min-h-[300px] bg-black overflow-hidden">
+        <div className="lg:col-span-6 min-w-0 relative aspect-video lg:aspect-auto sm:min-h-[300px] bg-black overflow-hidden">
           <button
             type="button"
             onClick={() => onWatch(video)}
@@ -71,23 +71,23 @@ export default function HeroSpotlight({
               )}
 
               {hotTopicChannelCount >= 2 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#24211E] dark:bg-[#FFF8ED] text-[#FFF8ED] dark:text-[#24211E]">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#24211E] dark:bg-[#FFF8ED] text-[#FFF8ED] dark:text-[#24211E]">
                   <Users className="w-3.5 h-3.5 text-[#E58A22]" />
                   Hot Topic • Covered by {hotTopicChannelCount} Channels
                 </span>
               )}
             </div>
 
-            <h1 className="font-serif text-xl sm:text-3xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight mb-2.5 sm:mb-3">
+            <h1 className="font-serif text-xl sm:text-3xl font-bold text-[#24211E] dark:text-[#FFF8ED] leading-tight sm:mb-3">
               {video.title}
             </h1>
 
-            <p className="text-xs sm:text-base text-[#5C534A] dark:text-[#CFC5B9] leading-relaxed mb-3.5 sm:mb-4 line-clamp-2 sm:line-clamp-3">
+            <p className="hidden sm:block text-base text-[#5C534A] dark:text-[#CFC5B9] leading-relaxed mb-3.5 sm:mb-4 line-clamp-3">
               {video.description}
             </p>
 
-            {/* Origin, Protein, Language & Viral Metadata Tags */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Origin, Protein, Language & Viral Metadata Tags (hidden on phones) */}
+            <div className="hidden sm:flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#477447]/15 text-[#477447] dark:bg-[#477447]/25 dark:text-[#8CCF8C]">
                 <MapPin className="w-3 h-3" />
                 {video.region}
