@@ -248,7 +248,7 @@ export default function TheaterModal({
       />
 
       {/* Modal Window */}
-      <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-hidden">
+      <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-hidden">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -360,11 +360,11 @@ export default function TheaterModal({
           }}
         />
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-start w-full">
+        {/* Scrollable Content: one scroll on phones; on desktop each column scrolls on its own */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lg:overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:h-full items-start w-full">
             {/* Left / Main Video Column */}
-            <div className="lg:col-span-7 flex flex-col min-w-0">
+            <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto overscroll-contain flex flex-col lg:block min-w-0">
               {/* Theater Player */}
               <div className="relative w-full aspect-video bg-black overflow-hidden">
                 <iframe
@@ -511,7 +511,7 @@ export default function TheaterModal({
             </div>
 
             {/* Right Column: Interactive Cook-Along Companion */}
-            <aside className="lg:col-span-5 min-w-0 border-t lg:border-t-0 lg:border-l border-sand dark:border-umber bg-white/70 dark:bg-charcoal/60 p-4 sm:p-5 space-y-5">
+            <aside className="lg:col-span-5 lg:h-full lg:overflow-y-auto overscroll-contain min-w-0 border-t lg:border-t-0 lg:border-l border-sand dark:border-umber bg-white/70 dark:bg-charcoal/60 p-4 sm:p-5 space-y-5">
               {/* Companion Sub-Tabs */}
               <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-cream dark:bg-espresso border border-sand dark:border-umber">
                 {[
