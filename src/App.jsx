@@ -14,7 +14,11 @@ import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
 import TheaterModal from './components/TheaterModal';
 import VideoCard from './components/VideoCard';
-import { fetchBiryaniVideos, VIDEOS_PER_PAGE } from './services/biryaniYoutubeService';
+import {
+  fetchBiryaniVideos,
+  getCuratedVideos,
+  VIDEOS_PER_PAGE,
+} from './services/biryaniYoutubeService';
 import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 
@@ -153,6 +157,10 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  // True while live YouTube results are still arriving behind curated ones
+  const [liveLoading, setLiveLoading] = useState(false);
+  // True once a "load more" fetch returns nothing new (end of results or offline)
+  const [liveExhausted, setLiveExhausted] = useState(false);
   const [sourceMode, setSourceMode] = useState('curated-archive');
 
   // Modals & Drawers
@@ -342,15 +350,26 @@ export default function App() {
   // Initial & query/category-driven Page 1 Fetch
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     setPage(1);
     setVisibleCount(VIDEOS_PER_PAGE);
+    setLiveExhausted(false);
+
+    // Show matching curated videos immediately; live results merge in after.
+    const curated = getCuratedVideos(effectiveSearchQuery, activeCategory);
+    if (curated.length > 0) {
+      setVideos(curated);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    setLiveLoading(true);
 
     fetchBiryaniVideos(effectiveSearchQuery, 1, activeCategory)
       .then((res) => {
         if (cancelled) return;
-        setVideos(res.videos);
+        if (res.videos.length > 0 || curated.length === 0) setVideos(res.videos);
         setSourceMode(res.source);
+        if (res.source === 'curated-archive') setLiveExhausted(true);
 
         if (initialUrl.videoId && !activeVideo) {
           const found = res.videos.find((v) => v.id === initialUrl.videoId);
@@ -358,7 +377,10 @@ export default function App() {
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setLiveLoading(false);
+        }
       });
 
     return () => {
@@ -374,14 +396,20 @@ export default function App() {
 
     // 2. Automatically fetch page + 1 in the background
     setLoadingMore(true);
+    setLiveExhausted(false);
     const nextPage = page + 1;
 
     try {
       const res = await fetchBiryaniVideos(effectiveSearchQuery, nextPage, activeCategory);
+      const seen = new Set(videos.map((v) => v.id));
+      const fresh = res.videos.filter((v) => !seen.has(v.id));
+      if (fresh.length === 0) {
+        setLiveExhausted(true);
+        return;
+      }
       setVideos((prev) => {
-        const seen = new Set(prev.map((v) => v.id));
-        const fresh = res.videos.filter((v) => !seen.has(v.id));
-        return [...prev, ...fresh];
+        const prevIds = new Set(prev.map((v) => v.id));
+        return [...prev, ...fresh.filter((v) => !prevIds.has(v.id))];
       });
       setPage(nextPage);
       if (res.source === 'live-aggregated') setSourceMode('live-aggregated');
@@ -880,29 +908,53 @@ export default function App() {
 
         {/* Centered Load More Videos Button (Endless 12-card Pagination) */}
         {!loading && filteredVideos.length > 0 && (
-          <div className="flex flex-col items-center pt-4 gap-2">
-            <button
-              type="button"
-              onClick={handleLoadMore}
-              disabled={loadingMore}
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-bold bg-[#E58A22] hover:bg-[#FFF8ED] hover:text-[#24211E] hover:border-[#E58A22] border border-[#E58A22] disabled:opacity-65 text-white shadow-sm hover:shadow transition-all cursor-pointer"
-            >
-              {loadingMore ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Loading More Videos...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  Load More Videos
-                </>
-              )}
-            </button>
-            <span className="text-[11px] text-[#85796D] dark:text-[#A3988C]">
-              Showing {visibleVideos.length} of {filteredVideos.length} matching videos • 12 per
-              batch (Page {page})
-            </span>
+          <div className="flex flex-col items-center pt-4 gap-2" aria-live="polite">
+            {visibleVideos.length >= filteredVideos.length && liveLoading ? (
+              <p className="inline-flex items-center gap-2 text-sm text-[#6E645A] dark:text-[#B5AA9D]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#E58A22]" />
+                Finding more videos on YouTube…
+              </p>
+            ) : visibleVideos.length >= filteredVideos.length && liveExhausted && !loadingMore ? (
+              <div className="text-center space-y-1">
+                <p className="text-sm font-semibold text-[#24211E] dark:text-[#FFF8ED]">
+                  That&rsquo;s everything for now
+                </p>
+                <p className="text-xs text-[#6E645A] dark:text-[#B5AA9D]">
+                  Showing all {filteredVideos.length} videos.{' '}
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    className="font-bold text-[#C97110] dark:text-[#E58A22] hover:underline cursor-pointer"
+                  >
+                    Try loading more
+                  </button>
+                </p>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-bold bg-[#E58A22] hover:bg-[#CF7816] border border-[#E58A22] hover:border-[#CF7816] disabled:opacity-65 disabled:cursor-wait text-white shadow-sm hover:shadow transition-colors cursor-pointer"
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Loading more videos…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      Load more videos
+                    </>
+                  )}
+                </button>
+                <span className="text-xs text-[#85796D] dark:text-[#A3988C]">
+                  Showing {visibleVideos.length} of {filteredVideos.length} videos
+                </span>
+              </>
+            )}
           </div>
         )}
       </main>

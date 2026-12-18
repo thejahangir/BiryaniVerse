@@ -151,6 +151,15 @@ function getMatchingCuratedVideos(customQuery = '', categoryContext = 'All') {
 }
 
 /**
+ * Curated archive videos matching the same query/category that
+ * fetchBiryaniVideos merges on page 1, so the UI can render them instantly
+ * while the live search is still in flight.
+ */
+export function getCuratedVideos(customQuery = '', categoryContext = 'All') {
+  return cleanAndDeduplicate(getMatchingCuratedVideos(customQuery, categoryContext));
+}
+
+/**
  * Fetches Biryani YouTube videos from our /api/yt-search function (Vercel in
  * production, Vite middleware in dev), caches live results in sessionStorage,
  * rotates category-specific queries on Regional Styles, Documentaries, etc.,

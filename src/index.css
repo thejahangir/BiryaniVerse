@@ -3,11 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Playfair for headings & titles (font-serif); DM Sans for body, labels and controls */
   --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: initial;
-  --font-mono: initial;
-  --default-font-family: var(--font-serif);
-  --default-mono-font-family: var(--font-serif);
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --default-font-family: var(--font-sans);
   --color-saffron: #E58A22;
   --color-charcoal: #24211E;
   --color-cream: #FFF8ED;
@@ -22,9 +21,8 @@
   button,
   input,
   select,
-  textarea,
-  kbd {
-    font-family: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  textarea {
+    font-family: var(--font-sans);
   }
 
   html {
@@ -34,6 +32,16 @@
   h1, h2, h3, h4, .font-editorial {
     font-family: var(--font-serif);
   }
+}
+
+/*
+ * Visible keyboard focus for every interactive control. Unlayered so it wins
+ * over utility classes; :focus-visible means mouse/touch clicks don't show it.
+ * Text inputs keep their own focus ring styles.
+ */
+:where(a, button, select, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #E58A22;
+  outline-offset: 2px;
 }
 
 /* Custom subtle scrollbars for editorial polish */
