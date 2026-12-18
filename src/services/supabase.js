@@ -53,7 +53,14 @@ function createSlimClient(baseUrl, key) {
   return { auth, from: (table) => db.from(table) };
 }
 
-export const supabase = url && anonKey ? createSlimClient(url, anonKey) : null;
+// Guard against the two values being swapped or the URL missing https://.
+const validUrl = typeof url === 'string' && /^https?:\/\/[^/]+/.test(url.trim());
+if (url && !validUrl) {
+  console.error('VITE_SUPABASE_URL must be the project web address, e.g. https://abc.supabase.co');
+}
+
+export const supabase =
+  validUrl && anonKey ? createSlimClient(url.trim(), anonKey.trim()) : null;
 
 export const isAuthConfigured = Boolean(supabase);
 
