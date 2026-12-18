@@ -20,9 +20,14 @@ function createSlimClient(baseUrl, key) {
     // Keep the default storage key
   }
 
+  // New publishable keys (sb_publishable_…) are not JWTs and must not be sent as a
+  // Bearer token; legacy anon keys (eyJ…) are, and older setups expect them there.
+  const isLegacyJwtKey = key.startsWith('eyJ');
+  const anonAuthHeader = isLegacyJwtKey ? { Authorization: `Bearer ${key}` } : {};
+
   const auth = new AuthClient({
     url: `${base}/auth/v1`,
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: { apikey: key, ...anonAuthHeader },
     storageKey: `sb-${projectRef}-auth-token`,
     autoRefreshToken: true,
     persistSession: true,
@@ -35,7 +40,9 @@ function createSlimClient(baseUrl, key) {
     const { data } = await auth.getSession();
     const headers = new Headers(init.headers);
     headers.set('apikey', key);
-    headers.set('Authorization', `Bearer ${data.session?.access_token || key}`);
+    const token = data.session?.access_token || (isLegacyJwtKey ? key : '');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    else headers.delete('Authorization');
     return fetch(input, { ...init, headers });
   };
   const db = new PostgrestClient(`${base}/rest/v1`, {
