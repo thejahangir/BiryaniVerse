@@ -28,7 +28,7 @@ import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 import { scrollBehavior } from './utils/motion';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
-import { suggestFilterRemovals } from './utils/filterVideos';
+import { COOK_TIME_OPTIONS, TASTE_OPTIONS, suggestFilterRemovals } from './utils/filterVideos';
 import { useVideoFeed } from './hooks/useVideoFeed';
 import { displayName, useAuth } from './hooks/useAuth';
 import { clearUserCache, useUserData } from './hooks/useUserData';
@@ -72,6 +72,8 @@ function getInitialUrlState() {
       search: params.get('q') || '',
       chef: params.get('chef') || '',
       mild: params.get('mild') === '1',
+      cookTime: COOK_TIME_OPTIONS.some((o) => o.value === params.get('time')) ? params.get('time') : '',
+      taste: TASTE_OPTIONS.some((o) => o.value === params.get('taste')) ? params.get('taste') : '',
       collection: getOccasion(params.get('col') || '') ? params.get('col') : '',
       videoId: params.get('v') || '',
     };
@@ -87,6 +89,8 @@ function getInitialUrlState() {
       search: '',
       chef: '',
       mild: false,
+      cookTime: '',
+      taste: '',
       collection: '',
       videoId: '',
     };
@@ -130,6 +134,8 @@ export default function App() {
   const [selectedDuration, setSelectedDuration] = useState(initialUrl.duration);
   const [selectedChef, setSelectedChef] = useState(initialUrl.chef);
   const [selectedMild, setSelectedMild] = useState(initialUrl.mild);
+  const [selectedCookTime, setSelectedCookTime] = useState(initialUrl.cookTime);
+  const [selectedTaste, setSelectedTaste] = useState(initialUrl.taste);
   const [selectedCollection, setSelectedCollection] = useState(initialUrl.collection);
   const [sortBy, setSortBy] = useState(initialUrl.sort);
   const [viewMode, setViewMode] = useState(initialUrl.view);
@@ -197,6 +203,8 @@ export default function App() {
       if (selectedDuration !== 'all') params.set('dur', selectedDuration);
       if (selectedChef) params.set('chef', selectedChef);
       if (selectedMild) params.set('mild', '1');
+      if (selectedCookTime) params.set('time', selectedCookTime);
+      if (selectedTaste) params.set('taste', selectedTaste);
       if (selectedCollection) params.set('col', selectedCollection);
       if (sortBy !== 'latest') params.set('sort', sortBy);
       if (viewMode !== 'grid') params.set('view', viewMode);
@@ -219,6 +227,8 @@ export default function App() {
     selectedDuration,
     selectedChef,
     selectedMild,
+    selectedCookTime,
+    selectedTaste,
     selectedCollection,
     sortBy,
     viewMode,
@@ -413,6 +423,8 @@ export default function App() {
     setSelectedDuration('all');
     setSelectedChef('');
     setSelectedMild(false);
+    setSelectedCookTime('');
+    setSelectedTaste('');
     setSelectedCollection('');
     setPantryActive(false);
     setSearchQuery('');
@@ -427,6 +439,8 @@ export default function App() {
     selectedDuration !== 'all' ||
     Boolean(selectedChef) ||
     selectedMild ||
+    Boolean(selectedCookTime) ||
+    Boolean(selectedTaste) ||
     Boolean(searchQuery.trim());
   const hasActiveFilters = hasOtherFilters || Boolean(selectedCollection);
 
@@ -440,6 +454,8 @@ export default function App() {
       duration: selectedDuration,
       chef: selectedChef,
       mild: selectedMild,
+      cookTime: selectedCookTime,
+      taste: selectedTaste,
       collection: selectedCollection,
       search: searchQuery,
       sort: sortBy,
@@ -452,6 +468,8 @@ export default function App() {
       selectedDuration,
       selectedChef,
       selectedMild,
+      selectedCookTime,
+      selectedTaste,
       selectedCollection,
       searchQuery,
       sortBy,
@@ -502,7 +520,18 @@ export default function App() {
     if ('chef' in patch) setSelectedChef(patch.chef);
     if ('category' in patch) setActiveCategory(patch.category);
     if ('mild' in patch) setSelectedMild(patch.mild);
+    if ('cookTime' in patch) setSelectedCookTime(patch.cookTime);
+    if ('taste' in patch) setSelectedTaste(patch.taste);
     if ('collection' in patch) setSelectedCollection(patch.collection);
+  };
+
+  // "I have … and I like it …": start fresh, apply the answer, go to the results
+  const resultsRef = useRef(null);
+  const showAskedBiryanis = ({ cookTime, taste }) => {
+    resetFilters();
+    setSelectedCookTime(cookTime);
+    setSelectedTaste(taste);
+    setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 60);
   };
 
   // Deterministic Daily "Discovery of the Day" across top viral recipes & documentaries
@@ -650,10 +679,12 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-7">
-        {/* What to watch (photo plates) and kitchen tools (cards) */}
+        {/* What to watch (photo plates) and "Not sure what to make?" */}
         <BrowseMenu
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
+          videos={videos}
+          onAskShow={showAskedBiryanis}
           pantryActive={pantryActive}
           onOpenPantryMatcher={() => setPantryOpen(true)}
           onOpenDuel={() => setDuelOpen(true)}
@@ -699,12 +730,14 @@ export default function App() {
           />
         )}
 
-        <ActiveFilterChips
-          filterState={filterState}
-          resultCount={filteredVideos.length}
-          onClearFilter={applyFilterPatch}
-          onResetAll={resetFilters}
-        />
+        <div ref={resultsRef} className="scroll-mt-28 md:scroll-mt-20 empty:hidden">
+          <ActiveFilterChips
+            filterState={filterState}
+            resultCount={filteredVideos.length}
+            onClearFilter={applyFilterPatch}
+            onResetAll={resetFilters}
+          />
+        </div>
 
         {loading ? (
           <VideoGridSkeleton />

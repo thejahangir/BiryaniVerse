@@ -1,5 +1,5 @@
 import { RotateCcw, X } from 'lucide-react';
-import { DURATION_LABELS } from '../../utils/filterVideos';
+import { DURATION_LABELS, cookTimeLabel, tasteLabel } from '../../utils/filterVideos';
 import { categoryLabel, topicLabel } from '../../utils/videoEnrichment';
 import { getOccasion } from '../../data/occasions';
 
@@ -31,6 +31,8 @@ function getActiveChips(f) {
       style: 'plain',
       patch: { duration: 'all' },
     },
+    f.cookTime && { key: 'cookTime', label: cookTimeLabel(f.cookTime), style: 'saffron', patch: { cookTime: '' } },
+    f.taste && { key: 'taste', label: tasteLabel(f.taste), style: 'saffron', patch: { taste: '' } },
     f.mild && { key: 'mild', label: 'Mild only', style: 'leaf', patch: { mild: false } },
     search && { key: 'search', label: `“${search}”`, style: 'plain', patch: { search: '' } },
   ].filter(Boolean);

@@ -2,7 +2,39 @@
 // state (which re-runs it with one filter removed to suggest a fix).
 
 import { getOccasion } from '../data/occasions';
-import { isMild } from './flavourProfile';
+import { getCookPlan } from '../data/cookPlan';
+import { describeHeat, getFlavourProfile, isMild } from './flavourProfile';
+
+// "I have … and I like it …" (components/AskForBiryani). Times are the whole
+// job, from first step to serving; our recipes take about 1½ to 5½ hours.
+export const COOK_TIME_OPTIONS = [
+  { value: '120', label: '2 hours' },
+  { value: '180', label: '3 hours' },
+  { value: '240', label: '4 hours' },
+  { value: 'any', label: 'no hurry' },
+];
+export const TASTE_OPTIONS = [
+  { value: 'mild', label: 'mild', heat: 'Mild' },
+  { value: 'medium', label: 'medium spicy', heat: 'Medium spicy' },
+  { value: 'spicy', label: 'spicy', heat: 'Spicy' },
+  { value: 'any', label: 'any way' },
+];
+
+export function cookTimeLabel(value) {
+  return value === 'any' ? 'Any cooking time' : `Ready in ${COOK_TIME_OPTIONS.find((o) => o.value === value)?.label || value}`;
+}
+export function tasteLabel(value) {
+  return TASTE_OPTIONS.find((o) => o.value === value)?.heat || 'Any taste';
+}
+
+/** Recipe videos that fit the time (minutes) and spice level; 'any' or '' skips that check. */
+export function matchesCooking(video, cookTime, taste) {
+  if (!cookTime && !taste) return true;
+  if (video.category !== 'Recipes' && video.category !== 'Cooking Techniques') return false;
+  if (cookTime && cookTime !== 'any' && getCookPlan(video).totalMinutes > Number(cookTime)) return false;
+  if (taste && taste !== 'any' && describeHeat(getFlavourProfile(video).heat) !== tasteLabel(taste)) return false;
+  return true;
+}
 
 export const DURATION_LABELS = {
   quick: 'Under 10 min',
@@ -31,7 +63,7 @@ function matchesDuration(video, duration) {
 
 /**
  * @param {object[]} videos
- * @param {{category, topic, protein, language, duration, chef, search, sort, mild, collection}} f
+ * @param {{category, topic, protein, language, duration, chef, search, sort, mild, cookTime, taste, collection}} f
  */
 export function filterAndSortVideos(videos, f) {
   const q = (f.search || '').trim().toLowerCase();
@@ -49,6 +81,7 @@ export function filterAndSortVideos(videos, f) {
     if (!matchesDuration(video, f.duration)) return false;
     if (f.chef && video.channel.toLowerCase() !== f.chef.toLowerCase()) return false;
     if (f.mild && !isMild(video)) return false;
+    if (!matchesCooking(video, f.cookTime, f.taste)) return false;
     if (occasion && !occasion.match(video)) return false;
     if (q) {
       const haystack =
@@ -78,6 +111,8 @@ export function suggestFilterRemovals(videos, f) {
     f.language !== 'All' && { key: 'language', label: f.language, patch: { language: 'All' } },
     f.chef && { key: 'chef', label: `Chef: ${f.chef}`, patch: { chef: '' } },
     f.mild && { key: 'mild', label: 'Mild only', patch: { mild: false } },
+    f.cookTime && { key: 'cookTime', label: cookTimeLabel(f.cookTime), patch: { cookTime: '' } },
+    f.taste && { key: 'taste', label: tasteLabel(f.taste), patch: { taste: '' } },
     f.collection && { key: 'collection', label: getOccasion(f.collection)?.title || f.collection, patch: { collection: '' } },
     f.category !== 'All' && { key: 'category', label: f.category, patch: { category: 'All' } },
   ].filter(Boolean);
