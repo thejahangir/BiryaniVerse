@@ -1,3 +1,4 @@
+import SteadyClock from './SteadyClock';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialog } from '../hooks/useDialog';
 import {
@@ -620,7 +621,9 @@ export default function TheaterModal({
                         {runningStep.title}
                       </span>
                       <span role="timer" className="block text-sm font-bold tabular-nums text-charcoal dark:text-cream leading-none">
-                        {formatClock(timerRemaining[runningStep.id] ?? runningStep.timerSeconds)}
+                        <SteadyClock
+                          time={formatClock(timerRemaining[runningStep.id] ?? runningStep.timerSeconds)}
+                        />
                       </span>
                     </button>
                     <button

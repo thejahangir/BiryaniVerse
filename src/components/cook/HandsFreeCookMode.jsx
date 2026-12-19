@@ -1,3 +1,4 @@
+import SteadyClock from '../SteadyClock';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -356,7 +357,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
           {remaining !== null && step.timerSeconds && (
             <div className={`flex flex-wrap items-center gap-4 p-4 sm:p-5 rounded-2xl border ${remaining === 0 ? 'border-leaf bg-leaf/20' : running ? 'border-saffron bg-saffron/10' : 'border-umber bg-charcoal'}`}>
               <span className="font-bold tabular-nums text-5xl sm:text-7xl" role="timer">
-                {clock(remaining)}
+                <SteadyClock time={clock(remaining)} />
               </span>
               <div className="flex gap-2">
                 <button

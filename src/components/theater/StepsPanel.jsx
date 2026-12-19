@@ -1,3 +1,4 @@
+import SteadyClock from '../SteadyClock';
 import { Check, Eye, Layers, Pause, Play, RotateCcw } from 'lucide-react';
 import { formatDuration } from '../../data/cookPlan';
 import DonenessGuide from '../cook/DonenessGuide';
@@ -22,7 +23,7 @@ function StepTimer({ step, remaining, running, onToggle, onReset }) {
       }`}
     >
       <span role="timer" className="text-sm font-bold tabular-nums text-charcoal dark:text-cream mr-1">
-        {finished ? 'Done' : formatClock(remaining)}
+        {finished ? 'Done' : <SteadyClock time={formatClock(remaining)} />}
       </span>
       <button
         type="button"

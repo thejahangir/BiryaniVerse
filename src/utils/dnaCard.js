@@ -132,7 +132,7 @@ function drawRadar(ctx, profile, cx, cy, r) {
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = C.muted;
-  ctx.font = '600 26px "Inter", sans-serif';
+  ctx.font = '600 26px "Playfair Display", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   FLAVOUR_AXES.forEach((a, i) => {
@@ -144,9 +144,9 @@ function drawRadar(ctx, profile, cx, cy, r) {
 export async function renderDnaCard(dna, rank) {
   try {
     await Promise.all([
-      document.fonts?.load('700 80px "Inter"'),
-      document.fonts?.load('600 28px "Inter"'),
-      document.fonts?.load('700 28px "Inter"'),
+      document.fonts?.load('700 80px "Playfair Display"'),
+      document.fonts?.load('600 28px "Playfair Display"'),
+      document.fonts?.load('700 28px "Playfair Display"'),
     ]);
   } catch {
     // Fall back to system fonts
@@ -164,13 +164,13 @@ export async function renderDnaCard(dna, rank) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.saffron;
-  ctx.font = '700 28px "Inter", sans-serif';
+  ctx.font = '700 28px "Playfair Display", serif';
   ctx.fillText('B I R Y A N I V E R S E', 80, 120);
   ctx.fillStyle = C.cream;
-  ctx.font = '700 96px "Inter", sans-serif';
+  ctx.font = '700 96px "Playfair Display", serif';
   ctx.fillText('My Biryani Taste', 80, 225);
   ctx.fillStyle = C.muted;
-  ctx.font = '600 32px "Inter", sans-serif';
+  ctx.font = '600 32px "Playfair Display", serif';
   const regionCount = dna.mix.filter((m) => m.region !== 'Other').length;
   const statLine = dna.cooked
     ? `${rank} · ${dna.cooked} cooked · ${regionCount} ${regionCount === 1 ? 'region' : 'regions'}`
@@ -195,7 +195,7 @@ export async function renderDnaCard(dna, rank) {
   });
   ctx.restore();
 
-  ctx.font = '600 34px "Inter", sans-serif';
+  ctx.font = '600 34px "Playfair Display", serif';
   top.forEach((m, i) => {
     const y = 640 + i * 58;
     ctx.fillStyle = getRegionTheme(m.region).accentDark;
@@ -219,18 +219,18 @@ export async function renderDnaCard(dna, rank) {
   ctx.fill();
   ctx.textAlign = 'left';
   ctx.fillStyle = C.muted;
-  ctx.font = '600 26px "Inter", sans-serif';
+  ctx.font = '600 26px "Playfair Display", serif';
   ctx.fillText('I LIKE IT', 120, 1095);
   ctx.fillText('FAVOURITE', 600, 1095);
   ctx.fillStyle = C.cream;
-  ctx.font = '700 44px "Inter", sans-serif';
+  ctx.font = '700 44px "Playfair Display", serif';
   const lean = dna.leans.join(' & ');
   ctx.fillText(lean.charAt(0).toUpperCase() + lean.slice(1), 120, 1155);
   ctx.fillText(dna.favouriteProtein.split(' / ')[0] || 'Every kind', 600, 1155);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = C.saffron;
-  ctx.font = '700 30px "Inter", sans-serif';
+  ctx.font = '700 30px "Playfair Display", serif';
   ctx.fillText('Make yours at biryaniverse.shop', W / 2, 1270);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));

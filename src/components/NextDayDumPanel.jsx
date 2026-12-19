@@ -1,3 +1,4 @@
+import SteadyClock from './SteadyClock';
 import { useEffect, useState } from 'react';
 import { Check, Egg, Pause, Play, RotateCcw, Sunrise, Timer } from 'lucide-react';
 
@@ -233,7 +234,7 @@ export default function NextDayDumPanel({ recipeName }) {
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold tabular-nums text-charcoal dark:text-cream">
-                {formatTimerClock(remaining)}
+                <SteadyClock time={formatTimerClock(remaining)} />
               </span>
               <button
                 type="button"
