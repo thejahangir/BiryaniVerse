@@ -21,7 +21,7 @@ export default function FeedEmptyState({ searchQuery, suggestions, onApplySugges
       <div className="w-14 h-14 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-4">
         <SearchX className="w-7 h-7" aria-hidden="true" />
       </div>
-      <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream mb-2">
+      <h2 className="text-xl font-bold text-charcoal dark:text-cream mb-2">
         {query ? `No videos for “${query}”` : 'No videos match these filters'}
       </h2>
       <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-md mx-auto">

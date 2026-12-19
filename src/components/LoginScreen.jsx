@@ -217,7 +217,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
             <span className="inline-flex bg-cream rounded-xl px-3 py-1.5">
               <img src={bvLogo} alt="BiryaniVerse" className="h-8 w-auto" />
             </span>
-            <h2 className="font-serif text-2xl font-bold leading-snug mt-6">
+            <h2 className="text-2xl font-bold leading-snug mt-6">
               Your biryani kitchen, saved in one place
             </h2>
           </div>
@@ -264,7 +264,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
               </p>
             )}
 
-            <h1 id="login-title" className="font-serif text-[26px] font-bold text-charcoal dark:text-cream">
+            <h1 id="login-title" className="text-[26px] font-bold text-charcoal dark:text-cream">
               {TITLES[mode]}
             </h1>
 

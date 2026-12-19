@@ -18,7 +18,7 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
   return (
     <section aria-labelledby="occasions-heading" className="space-y-2.5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="occasions-heading" className="font-serif text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
+        <h2 id="occasions-heading" className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
           Cook for the occasion
         </h2>
         <span className="text-xs text-taupe-600 dark:text-taupe-300">Changes with the season</span>
@@ -62,7 +62,7 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
                   {statusLabel(o.status)}
                 </span>
               </div>
-              <h3 className={`mt-2.5 font-serif text-base font-bold ${active ? 'text-white' : 'text-charcoal dark:text-cream'}`}>
+              <h3 className={`mt-2.5 text-base font-bold ${active ? 'text-white' : 'text-charcoal dark:text-cream'}`}>
                 {o.title}
               </h3>
               <p className={`text-xs leading-snug mt-0.5 ${active ? 'text-white/90' : 'text-taupe-600 dark:text-taupe-300'}`}>

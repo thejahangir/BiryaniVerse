@@ -62,7 +62,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
   return (
     <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
+        <h3 className="text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
           <Dna className="w-4 h-4 text-saffron" aria-hidden="true" />
           My biryani taste
         </h3>

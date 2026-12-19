@@ -16,7 +16,7 @@ function SideCard({ side, video, onWatch, onSearch }) {
   return (
     <article className="flex flex-col rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden min-w-0">
       <div className="px-4 pt-4 pb-3 border-b border-sand/80 dark:border-umber">
-        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream leading-snug">
+        <h3 className="text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {side.name}
         </h3>
         <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-1 leading-relaxed">
@@ -120,7 +120,7 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
             <span className="text-[10px] font-bold uppercase tracking-wider text-saffron">
               Help me choose
             </span>
-            <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-snug">
+            <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-snug">
               {duel.question}
             </h2>
           </div>

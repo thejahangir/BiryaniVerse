@@ -180,7 +180,7 @@ export default function VideoCard({
               onClick={() => onWatch(video)}
               className="text-left block w-full cursor-pointer"
             >
-              <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream group-hover:text-saffron transition-colors line-clamp-2 leading-snug">
+              <h3 className="text-lg font-bold text-charcoal dark:text-cream group-hover:text-saffron transition-colors line-clamp-2 leading-snug">
                 {video.title}
               </h3>
             </button>
@@ -222,7 +222,7 @@ export default function VideoCard({
             onClick={() => onWatch(video)}
             className="text-left block w-full cursor-pointer"
           >
-            <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream leading-snug group-hover:text-saffron transition-colors line-clamp-2">
+            <h3 className="text-base font-bold text-charcoal dark:text-cream leading-snug group-hover:text-saffron transition-colors line-clamp-2">
               {video.title}
             </h3>
           </button>

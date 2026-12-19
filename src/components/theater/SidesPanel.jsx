@@ -12,7 +12,7 @@ export default function SidesPanel({ region, pairings, onSearchPairing }) {
             className="p-3.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream">{side.name}</h4>
+              <h4 className="text-sm font-bold text-charcoal dark:text-cream">{side.name}</h4>
               <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">{side.note}</p>
             </div>
             <button

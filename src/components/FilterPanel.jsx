@@ -106,7 +106,7 @@ export default function FilterPanel({
               <SlidersHorizontal className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
+              <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 Filters
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">

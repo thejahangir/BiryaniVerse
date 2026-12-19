@@ -50,7 +50,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal dark:text-cream">
+              <h2 className="text-xl sm:text-2xl font-bold text-charcoal dark:text-cream">
                 Biryani map of India
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
@@ -174,7 +174,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 block">
                       History
                     </span>
-                    <h3 className="font-serif text-2xl font-bold text-charcoal dark:text-cream mt-0.5">
+                    <h3 className="text-2xl font-bold text-charcoal dark:text-cream mt-0.5">
                       {selectedPin.route}
                     </h3>
                   </div>

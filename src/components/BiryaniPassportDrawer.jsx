@@ -107,7 +107,7 @@ export default function BiryaniPassportDrawer({
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
+              <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 My cooking
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
@@ -134,7 +134,7 @@ export default function BiryaniPassportDrawer({
                 <span className="text-[10px] uppercase tracking-widest font-bold text-saffron">
                   Your level
                 </span>
-                <h3 className="font-serif text-2xl font-bold">{rank}</h3>
+                <h3 className="text-2xl font-bold">{rank}</h3>
               </div>
               <button
                 type="button"
@@ -207,7 +207,7 @@ export default function BiryaniPassportDrawer({
 
           {/* Cook Journal & Personal Notes */}
           <div ref={notesRef} className="space-y-3 scroll-mt-4">
-            <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
+            <h3 className="text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
               <NotebookPen className="w-4 h-4 text-saffron" />
               My notes ({journalEntries.length})
             </h3>
@@ -250,7 +250,7 @@ export default function BiryaniPassportDrawer({
                     )}
                   </div>
 
-                  <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2">
+                  <h4 className="text-sm font-bold text-charcoal dark:text-cream line-clamp-2">
                     {entry.video.title}
                   </h4>
 

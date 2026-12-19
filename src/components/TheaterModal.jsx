@@ -428,7 +428,7 @@ export default function TheaterModal({
 
               {/* Title & details */}
               <div className="px-4 sm:px-5 py-3.5 space-y-1.5">
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal dark:text-cream leading-snug">
+                <h2 className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream leading-snug">
                   {video.title}
                 </h2>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-taupe-600 dark:text-taupe-300">
@@ -503,7 +503,7 @@ export default function TheaterModal({
                     <p className="text-[10px] font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
                       {video.region === 'Other' ? 'Biryani' : video.region} · {theme.motif}
                     </p>
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-charcoal dark:text-cream leading-tight truncate">
+                    <h3 className="text-base sm:text-lg font-bold text-charcoal dark:text-cream leading-tight truncate">
                       {cookAlong.recipeName}
                     </h3>
                     <p className="text-[11px] text-taupe-600 dark:text-taupe-300">

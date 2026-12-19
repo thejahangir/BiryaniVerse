@@ -130,7 +130,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
               <ChefHat className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">
+              <h2 className="text-xl font-bold text-charcoal dark:text-cream">
                 What can I cook?
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
@@ -260,7 +260,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
 
           {/* Live Recommendations */}
           <div className="space-y-2.5">
-            <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream">
+            <h3 className="text-lg font-bold text-charcoal dark:text-cream">
               Biryanis you can make
             </h3>
 
@@ -270,7 +270,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                 className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <h4 className="font-serif text-base font-bold text-charcoal dark:text-cream">
+                  <h4 className="text-base font-bold text-charcoal dark:text-cream">
                     {rec.title}
                   </h4>
                   <p className="text-xs text-taupe-700 dark:text-taupe-200 mt-0.5">

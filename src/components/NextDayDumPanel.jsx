@@ -107,7 +107,7 @@ export default function NextDayDumPanel({ recipeName }) {
           <Sunrise className="w-3 h-3" />
           Leftover biryani
         </span>
-        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream leading-snug">
+        <h3 className="text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {recipeName ? `Leftover ${recipeName}` : 'Leftover biryani'}
         </h3>
         <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">

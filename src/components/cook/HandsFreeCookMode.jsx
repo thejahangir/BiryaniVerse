@@ -349,7 +349,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
               {formatDuration(step.minutes)}
               {step.parallel ? ' · do this at the same time' : step.passive ? ' · just wait' : ''}
             </p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold leading-tight mt-1">{step.title}</h2>
+            <h2 className="text-3xl sm:text-5xl font-bold leading-tight mt-1">{step.title}</h2>
             <p className="text-lg sm:text-2xl leading-relaxed text-taupe-200 mt-3">{step.detail}</p>
           </div>
 

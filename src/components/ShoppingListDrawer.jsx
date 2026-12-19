@@ -62,7 +62,7 @@ export default function ShoppingListDrawer({
           <div className="flex items-center gap-2.5">
             <ShoppingBasket className="w-5 h-5 text-saffron" />
             <div>
-              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">Shopping list</h2>
+              <h2 className="text-xl font-bold text-charcoal dark:text-cream">Shopping list</h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
                 {entries.length === 0
                   ? 'Nothing added yet'
@@ -86,7 +86,7 @@ export default function ShoppingListDrawer({
               <div className="w-12 h-12 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-3">
                 <ShoppingBasket className="w-6 h-6" />
               </div>
-              <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
+              <h3 className="text-lg font-semibold text-charcoal dark:text-cream mb-1">
                 Your list is empty
               </h3>
               <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-xs mx-auto">

@@ -92,7 +92,7 @@ export default function NotificationBell({
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream leading-tight">
+                    <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-tight">
                       Popular videos
                     </h2>
                     <p className="text-xs text-taupe-600 dark:text-taupe-300">
@@ -148,7 +148,7 @@ export default function NotificationBell({
                 {notifications.length === 0 ? (
                   <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-sand dark:border-umber bg-white/70 dark:bg-charcoal/70">
                     <Bell className="w-8 h-8 text-saffron mx-auto mb-3 opacity-80" />
-                    <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
+                    <h3 className="text-lg font-semibold text-charcoal dark:text-cream mb-1">
                       Nothing new right now
                     </h3>
                     <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
@@ -212,7 +212,7 @@ export default function NotificationBell({
                               </span>
                             </div>
 
-                            <p className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2 leading-snug">
+                            <p className="text-sm font-bold text-charcoal dark:text-cream line-clamp-2 leading-snug">
                               {item.title}
                             </p>
                           </div>

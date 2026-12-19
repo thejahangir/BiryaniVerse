@@ -144,7 +144,7 @@ function drawRadar(ctx, profile, cx, cy, r) {
 export async function renderDnaCard(dna, rank) {
   try {
     await Promise.all([
-      document.fonts?.load('700 80px "Playfair Display"'),
+      document.fonts?.load('700 80px "DM Sans"'),
       document.fonts?.load('600 28px "DM Sans"'),
       document.fonts?.load('700 28px "DM Sans"'),
     ]);
@@ -167,7 +167,7 @@ export async function renderDnaCard(dna, rank) {
   ctx.font = '700 28px "DM Sans", sans-serif';
   ctx.fillText('B I R Y A N I V E R S E', 80, 120);
   ctx.fillStyle = C.cream;
-  ctx.font = '700 96px "Playfair Display", serif';
+  ctx.font = '700 96px "DM Sans", sans-serif';
   ctx.fillText('My Biryani Taste', 80, 225);
   ctx.fillStyle = C.muted;
   ctx.font = '600 32px "DM Sans", sans-serif';
@@ -223,7 +223,7 @@ export async function renderDnaCard(dna, rank) {
   ctx.fillText('I LIKE IT', 120, 1095);
   ctx.fillText('FAVOURITE', 600, 1095);
   ctx.fillStyle = C.cream;
-  ctx.font = '700 44px "Playfair Display", serif';
+  ctx.font = '700 44px "DM Sans", sans-serif';
   const lean = dna.leans.join(' & ');
   ctx.fillText(lean.charAt(0).toUpperCase() + lean.slice(1), 120, 1155);
   ctx.fillText(dna.favouriteProtein.split(' / ')[0] || 'Every kind', 600, 1155);

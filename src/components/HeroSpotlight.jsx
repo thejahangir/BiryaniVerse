@@ -80,7 +80,7 @@ export default function HeroSpotlight({
               )}
             </div>
 
-            <h1 className="font-serif text-xl sm:text-3xl font-bold text-charcoal dark:text-cream leading-tight sm:mb-3">
+            <h1 className="text-xl sm:text-3xl font-bold text-charcoal dark:text-cream leading-tight sm:mb-3">
               {video.title}
             </h1>
 

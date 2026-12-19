@@ -69,7 +69,7 @@ export default function CookPlanner({ plan }) {
     <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-serif text-base font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
+          <h3 className="text-base font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
             <AlarmClock className="w-4 h-4 text-saffron" aria-hidden="true" />
             When should I start?
           </h3>

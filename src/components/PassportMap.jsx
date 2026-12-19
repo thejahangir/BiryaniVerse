@@ -47,7 +47,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
   return (
     <div className="rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden">
       <div className="px-4 pt-4 flex items-baseline justify-between gap-2">
-        <h3 className="font-serif text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
+        <h3 className="text-lg font-bold text-charcoal dark:text-cream flex items-center gap-2">
           <MapPin className="w-4 h-4 text-saffron" aria-hidden="true" />
           Cities you have cooked from
         </h3>

@@ -36,7 +36,7 @@ export default function SavedVideosDrawer({
           <div className="flex items-center gap-2.5">
             <Bookmark className="w-5 h-5 text-saffron fill-saffron" />
             <div>
-              <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">
+              <h2 className="text-xl font-bold text-charcoal dark:text-cream">
                 Saved videos
               </h2>
               <p className="text-xs text-taupe-600 dark:text-taupe-300">
@@ -61,7 +61,7 @@ export default function SavedVideosDrawer({
               <div className="w-12 h-12 rounded-full bg-saffron/15 text-saffron flex items-center justify-center mx-auto mb-3">
                 <Bookmark className="w-6 h-6" />
               </div>
-              <h3 className="font-serif text-lg font-semibold text-charcoal dark:text-cream mb-1">
+              <h3 className="text-lg font-semibold text-charcoal dark:text-cream mb-1">
                 No saved videos yet
               </h3>
               <p className="text-sm text-taupe-600 dark:text-taupe-300 max-w-xs mx-auto">
@@ -121,7 +121,7 @@ export default function SavedVideosDrawer({
                         }}
                         className="text-left block w-full cursor-pointer"
                       >
-                        <h4 className="font-serif text-sm font-bold text-charcoal dark:text-cream line-clamp-2 hover:text-saffron transition-colors">
+                        <h4 className="text-sm font-bold text-charcoal dark:text-cream line-clamp-2 hover:text-saffron transition-colors">
                           {video.title}
                         </h4>
                       </button>

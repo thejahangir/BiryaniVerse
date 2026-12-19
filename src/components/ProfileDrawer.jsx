@@ -134,7 +134,7 @@ export default function ProfileDrawer({
         className="relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-sand dark:border-umber">
-          <h2 className="font-serif text-xl font-bold text-charcoal dark:text-cream">My profile</h2>
+          <h2 className="text-xl font-bold text-charcoal dark:text-cream">My profile</h2>
           <button
             type="button"
             onClick={onClose}
@@ -149,7 +149,7 @@ export default function ProfileDrawer({
           {/* Who am I */}
           <section className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
             <div className="flex items-center gap-3.5">
-              <span className="w-14 h-14 rounded-full bg-saffron text-white font-serif text-xl font-bold flex items-center justify-center shrink-0">
+              <span className="w-14 h-14 rounded-full bg-saffron text-white text-xl font-bold flex items-center justify-center shrink-0">
                 {initials(name)}
               </span>
               <div className="flex-1 min-w-0">
@@ -174,7 +174,7 @@ export default function ProfileDrawer({
                   </form>
                 ) : (
                   <div className="flex items-center gap-1.5">
-                    <p className="font-serif text-lg font-bold text-charcoal dark:text-cream truncate">{name}</p>
+                    <p className="text-lg font-bold text-charcoal dark:text-cream truncate">{name}</p>
                     <button
                       type="button"
                       onClick={() => {
