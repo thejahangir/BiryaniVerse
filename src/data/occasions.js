@@ -11,6 +11,7 @@ export const OCCASIONS = [
   {
     id: 'eid',
     title: 'Eid feast',
+    shortTitle: 'Eid',
     blurb: 'Special mutton biryanis for Eid guests.',
     servings: 10,
     windows: [
@@ -28,6 +29,7 @@ export const OCCASIONS = [
   {
     id: 'iftar',
     title: 'Ramzan iftar',
+    shortTitle: 'Iftar',
     blurb: 'Ready in 2 hours or less, in time for iftar.',
     servings: 6,
     windows: [
@@ -41,6 +43,7 @@ export const OCCASIONS = [
   {
     id: 'monsoon',
     title: 'Rainy day',
+    shortTitle: 'Rainy day',
     blurb: 'Comforting egg, prawn and Kolkata aloo biryanis.',
     servings: 4,
     months: [6, 7, 8, 9],
@@ -53,7 +56,8 @@ export const OCCASIONS = [
   {
     id: 'wedding',
     title: 'Weddings & big parties',
-    blurb: 'Big-pot biryanis, with amounts for 50 people.',
+    shortTitle: 'Wedding',
+    blurb: 'Big-pot biryanis for a crowd.',
     servings: 50,
     months: [11, 12, 1, 2],
     match: (v) =>

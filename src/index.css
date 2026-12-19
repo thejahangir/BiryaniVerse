@@ -154,6 +154,16 @@
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(12px) scale(0.97); } }
 
+/* The little pictures in "Cook for the occasion" */
+.scene-twinkle { animation: scene-twinkle 2.6s ease-in-out infinite; }
+.scene-swing { animation: scene-swing 3.6s ease-in-out infinite; transform-origin: 62px 10px; }
+.scene-rain { animation: scene-rain 1.1s linear infinite; }
+.scene-steam { animation: scene-steam 3s ease-in-out infinite; }
+@keyframes scene-twinkle { 50% { opacity: 0.35; } }
+@keyframes scene-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes scene-rain { from { opacity: 0; transform: translate(4px, -12px); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translate(-4px, 14px); } }
+@keyframes scene-steam { 0%, 100% { opacity: 0.25; transform: translateY(2px); } 50% { opacity: 0.85; transform: translateY(-2px); } }
+
 /* "Show more" sections unfold (browsers without support simply open them) */
 @supports (interpolate-size: allow-keywords) {
   details {

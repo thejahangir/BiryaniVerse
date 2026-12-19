@@ -1,87 +1,110 @@
-import { useMemo } from 'react';
-import { CalendarHeart, CloudRain, Moon, PartyPopper, Users } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { Users, X } from 'lucide-react';
 import { sortedOccasions, statusLabel } from '../../data/occasions';
-
-const ICONS = { eid: Moon, iftar: CalendarHeart, monsoon: CloudRain, wedding: PartyPopper };
+import { Reveal } from '../Presence';
+import OccasionScene from './OccasionScene';
 
 /**
- * Calendar-aware collections (Eid, iftar, monsoon, wedding season), with
- * whatever is in season first. Tapping one filters the feed to it.
+ * Calendar-aware collections (Eid, iftar, rainy days, weddings) as palace
+ * windows, whatever is in season first. Tapping one filters the feed to it.
  */
 export default function OccasionCollections({ videos, activeId, onSelect }) {
   const occasions = useMemo(
-    () =>
-      sortedOccasions().map((o) => ({ ...o, count: videos.filter(o.match).length })),
+    () => sortedOccasions().map((o) => ({ ...o, count: videos.filter(o.match).length })),
     [videos]
   );
+  const chosen = occasions.find((o) => o.id === activeId);
+
+  // Choosing or clearing hides or shows "Today's pick" above this section.
+  // Scroll by the same amount so the pictures stay under the finger.
+  const sectionRef = useRef(null);
+  const topBefore = useRef(null);
+  const choose = (id) => {
+    topBefore.current = sectionRef.current.getBoundingClientRect().top;
+    onSelect(id);
+  };
+  useLayoutEffect(() => {
+    if (topBefore.current === null) return;
+    const moved = sectionRef.current.getBoundingClientRect().top - topBefore.current;
+    topBefore.current = null;
+    if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
+  }, [activeId]);
 
   return (
-    <section aria-labelledby="occasions-heading" className="space-y-2.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id="occasions-heading" className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
-          Cook for the occasion
-        </h2>
-        <span className="text-sm text-taupe-600 dark:text-taupe-300">Changes with the season</span>
-      </div>
-      <div className="-mx-4 sm:mx-0 flex gap-3 overflow-x-auto px-4 sm:px-0 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section ref={sectionRef} aria-labelledby="occasions-heading">
+      <h2 id="occasions-heading" className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
+        Cook for the occasion
+      </h2>
+
+      <div className="mt-2.5 grid grid-cols-4 gap-2 sm:gap-3">
         {occasions.map((o) => {
-          const Icon = ICONS[o.id] || CalendarHeart;
           const active = activeId === o.id;
           const inSeason = o.status.state === 'now';
           return (
             <button
               key={o.id}
               type="button"
-              onClick={() => onSelect(active ? '' : o.id)}
+              onClick={() => choose(active ? '' : o.id)}
               aria-pressed={active}
-              className={`snap-start shrink-0 w-60 sm:w-auto sm:flex-1 text-left p-4 rounded-2xl border transition-colors cursor-pointer ${
+              className={`group min-w-0 flex flex-col lg:flex-row items-center lg:gap-4 lg:p-3 lg:rounded-2xl lg:border text-center lg:text-left text-charcoal dark:text-cream cursor-pointer transition-colors ${
                 active
-                  ? 'bg-saffron border-saffron text-white'
-                  : inSeason
-                    ? 'bg-white dark:bg-charcoal border-saffron/60 hover:border-saffron'
-                    : 'bg-white/70 dark:bg-charcoal/70 border-sand dark:border-umber hover:border-saffron'
+                  ? 'lg:bg-saffron/15 lg:border-saffron'
+                  : 'lg:bg-white lg:dark:bg-charcoal lg:border-sand lg:dark:border-umber lg:hover:border-saffron'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <span className="relative w-full max-w-24 lg:w-22 shrink-0">
+                <OccasionScene
+                  id={o.id}
+                  active={active}
+                  className={`w-full transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-active:scale-95 ${
+                    active ? 'drop-shadow-[0_4px_10px_rgb(229_138_34/.45)]' : ''
+                  }`}
+                />
+                {inSeason && (
+                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/3 px-2 rounded-full bg-leaf text-white text-xs font-bold leading-5 whitespace-nowrap ring-2 ring-cream dark:ring-espresso">
+                    Now
+                  </span>
+                )}
+              </span>
+
+              <span className="mt-2 lg:mt-0 min-w-0 max-w-full">
                 <span
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                    active ? 'bg-white/20 text-white' : 'bg-saffron/12 text-saffron'
+                  className={`block text-sm leading-tight lg:text-base lg:leading-snug ${
+                    active ? 'font-bold text-saffron-ink dark:text-saffron' : 'font-bold'
                   }`}
                 >
-                  <Icon className="w-5 h-5" aria-hidden="true" />
+                  <span className="lg:hidden">{o.shortTitle}</span>
+                  <span className="hidden lg:inline">{o.title}</span>
                 </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    active
-                      ? 'bg-white/20 text-white'
-                      : inSeason
-                        ? 'bg-leaf text-white'
-                        : 'bg-cream dark:bg-espresso text-taupe-600 dark:text-taupe-300'
-                  }`}
-                >
-                  {statusLabel(o.status)}
+                <span className="hidden lg:block text-sm leading-snug">{o.blurb}</span>
+                <span className="block mt-0.5 lg:mt-1 text-xs whitespace-nowrap lg:font-bold">
+                  {inSeason ? `${o.count} ${o.count === 1 ? 'video' : 'videos'}` : statusLabel(o.status)}
                 </span>
-              </div>
-              <h3 className={`mt-2.5 text-base font-bold ${active ? 'text-white' : 'text-charcoal dark:text-cream'}`}>
-                {o.title}
-              </h3>
-              <p className={`text-sm leading-snug mt-0.5 ${active ? 'text-white/90' : 'text-taupe-600 dark:text-taupe-300'}`}>
-                {o.blurb}
-              </p>
-              <p className={`mt-2 flex items-center gap-2 text-sm font-semibold ${active ? 'text-white' : 'text-taupe-700 dark:text-taupe-200'}`}>
-                <span>
-                  {o.count} {o.count === 1 ? 'video' : 'videos'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Users className="w-3 h-3" aria-hidden="true" />
-                  Serves {o.servings}
-                </span>
-              </p>
+              </span>
             </button>
           );
         })}
       </div>
+
+      {/* What the chosen occasion does, with a way back */}
+      <Reveal
+        show={Boolean(chosen)}
+        className="anim-pop origin-top mt-3 flex items-center gap-3 pl-4 pr-1.5 py-1.5 rounded-2xl bg-saffron/15 text-sm text-charcoal dark:text-cream"
+      >
+        <Users className="w-5 h-5 shrink-0 text-saffron-ink dark:text-saffron" aria-hidden="true" />
+        <p className="flex-1 leading-snug">
+          <span className="lg:hidden">{chosen?.blurb} </span>
+          <span className="font-bold">Recipe amounts are set for {chosen?.servings} people.</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => choose('')}
+          aria-label={`Stop showing only ${chosen?.title}`}
+          className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-saffron/20 cursor-pointer"
+        >
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </Reveal>
     </section>
   );
 }
