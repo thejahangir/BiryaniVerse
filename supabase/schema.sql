@@ -1,11 +1,16 @@
 -- BiryaniVerse: one row of saved data per user.
--- Run this once in Supabase → SQL Editor → New query → Run.
+-- Run all of this in Supabase → SQL Editor → New query → Run. Safe to run again.
 
 create table if not exists public.user_data (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   data       jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- Newer Supabase projects give the app no access to new tables until this is said.
+-- The rules below still limit everyone to their own row.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.user_data to authenticated;
 
 -- Row Level Security: each person can only see and change their own row.
 alter table public.user_data enable row level security;

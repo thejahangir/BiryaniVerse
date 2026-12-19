@@ -22,6 +22,24 @@ const LEGACY_KEYS = {
 const SAVE_DELAY_MS = 700;
 const RETRY_MS = 15_000;
 const cacheKey = (uid) => `biryaniverse_user_${uid}`;
+// Set while this device has changes the account does not have yet
+const unsavedKey = (uid) => `biryaniverse_unsaved_${uid}`;
+
+function markUnsaved(uid, yes) {
+  try {
+    if (yes) localStorage.setItem(unsavedKey(uid), '1');
+    else localStorage.removeItem(unsavedKey(uid));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/** Was it the connection, or did the account server say no? */
+function failedState(error) {
+  if (navigator.onLine === false || !error?.code) return 'offline';
+  console.error('Could not reach the saved data:', error.code, error.message);
+  return 'problem';
+}
 
 function normalize(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -81,8 +99,10 @@ function clearLegacy() {
   }
 }
 
+/** On log out. Changes that never reached the account stay here for the next log in. */
 export function clearUserCache(uid) {
   try {
+    if (localStorage.getItem(unsavedKey(uid))) return;
     localStorage.removeItem(cacheKey(uid));
   } catch {
     // Ignore storage errors
@@ -95,7 +115,7 @@ export function clearUserCache(uid) {
  * - Changes are saved to the account shortly after they happen (and retried when offline).
  * - Data saved on this device before login is moved into the account on first login.
  *
- * syncState: 'off' (logged out) | 'loading' | 'saving' | 'saved' | 'offline'
+ * syncState: 'off' (logged out) | 'loading' | 'saving' | 'saved' | 'offline' | 'problem'
  */
 export function useUserData(user) {
   const uid = user?.id || null;
@@ -106,6 +126,8 @@ export function useUserData(user) {
   const dirtyRef = useRef(false);
   const dataRef = useRef(data);
   dataRef.current = data;
+  const uidRef = useRef(uid);
+  uidRef.current = uid;
 
   // Load whenever the signed-in user changes.
   useEffect(() => {
@@ -131,11 +153,14 @@ export function useUserData(user) {
       if (cancelled) return;
       if (error) {
         // Keep the cached copy on screen and try again; nothing is uploaded until a load succeeds.
-        setSyncState('offline');
+        setSyncState(failedState(error));
         retryTimer = setTimeout(load, RETRY_MS);
         return;
       }
       let next = normalize(row?.data);
+      // Changes from an earlier visit that never reached the account. With no account
+      // copy at all, whatever is on this device was never saved either.
+      if (readJson(unsavedKey(uid)) || (!row && !isEmpty(dataRef.current))) dirtyRef.current = true;
       const legacy = readLegacy();
       if (legacy) {
         next = mergeUserData(next, legacy);
@@ -172,10 +197,13 @@ export function useUserData(user) {
         .from(USER_DATA_TABLE)
         .upsert({ user_id: uid, data, updated_at: new Date().toISOString() });
       if (error) {
-        setSyncState('offline');
+        setSyncState(failedState(error));
         return;
       }
-      if (dataRef.current === data) dirtyRef.current = false;
+      if (dataRef.current === data) {
+        dirtyRef.current = false;
+        markUnsaved(uid, false);
+      }
       setSyncState('saved');
     }, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
@@ -183,7 +211,7 @@ export function useUserData(user) {
 
   // Try again when the connection comes back.
   useEffect(() => {
-    if (syncState !== 'offline') return undefined;
+    if (syncState !== 'offline' && syncState !== 'problem') return undefined;
     const retry = () => setRetryTick((t) => t + 1);
     window.addEventListener('online', retry);
     const timer = setTimeout(retry, RETRY_MS);
@@ -196,6 +224,7 @@ export function useUserData(user) {
   /** useState-style setter for one field, e.g. update('saved', prev => [...prev, id]). */
   const update = useCallback((field, valueOrUpdater) => {
     dirtyRef.current = true;
+    if (uidRef.current) markUnsaved(uidRef.current, true);
     setData((prev) => {
       const nextValue =
         typeof valueOrUpdater === 'function' ? valueOrUpdater(prev[field]) : valueOrUpdater;

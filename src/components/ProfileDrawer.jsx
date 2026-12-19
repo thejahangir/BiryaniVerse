@@ -26,6 +26,7 @@ const SYNC_TEXT = {
   saving: { icon: Loader2, text: 'Saving to your account…', spin: true },
   saved: { icon: Cloud, text: 'Everything is saved to your account' },
   offline: { icon: CloudOff, text: 'No internet. Changes will save when you are back online.' },
+  problem: { icon: CloudOff, text: 'Your account can’t save right now. Your things are safe on this phone, and we will keep trying.' },
 };
 
 function initials(name) {
