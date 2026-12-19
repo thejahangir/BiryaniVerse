@@ -70,6 +70,148 @@
   </head>
   <body class="bg-cream text-charcoal dark:bg-espresso dark:text-cream antialiased overflow-x-clip selection:bg-saffron/25 selection:text-charcoal">
     <div id="root"></div>
+    <!--
+      Opening animation: the dum pot rattles, the lid flies off and rice, saffron
+      and mint burst out. It lives here, not in React, so it shows at once while
+      the app loads behind it. Plays once per opening; a tap skips it.
+    -->
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; overflow: hidden; cursor: pointer; color: #fff8ed;
+        background: radial-gradient(circle at 50% 46%, #6b3208 0%, #35190a 38%, #181512 72%); transition: opacity 420ms ease-in, scale 420ms ease-in; }
+      #splash.out { opacity: 0; scale: 1.18; pointer-events: none; }
+      #splash * { box-sizing: border-box; }
+      #splash .stage { position: relative; translate: 0 -9%; width: min(78vw, 46vh, 340px); aspect-ratio: 1; }
+      #splash .rays { position: absolute; inset: -75%; opacity: 0; border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg, rgb(255 190 92 / .5) 0deg 7deg, transparent 7deg 20deg);
+        -webkit-mask: radial-gradient(circle, #000 8%, transparent 62%); mask: radial-gradient(circle, #000 8%, transparent 62%);
+        animation: sp-rays-in 700ms 950ms ease-out forwards, sp-spin 16s linear infinite; }
+      #splash .flash { position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff3d6 0%, #ffb84d 35%, transparent 68%);
+        animation: sp-flash 800ms 930ms ease-out; }
+      #splash .ring { position: absolute; inset: 12%; border-radius: 50%; border: 3px solid #ffc46b; opacity: 0; animation: sp-ring 900ms 950ms ease-out; }
+      #splash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      #splash .pot { transform-origin: 100px 165px; animation: sp-drop 520ms cubic-bezier(.34,1.5,.64,1) backwards, sp-shake 420ms 530ms linear, sp-kick 380ms 950ms ease-out; }
+      #splash .lid { transform-origin: 100px 92px; animation: sp-rattle 420ms 530ms linear, sp-lid 1100ms 950ms cubic-bezier(.2,.7,.4,1) forwards; }
+      #splash .fire { transform-origin: 100px 186px; animation: sp-fire 260ms ease-in-out infinite alternate; }
+      #splash .steam path { opacity: 0; stroke-dasharray: 70; stroke-dashoffset: 70; animation: sp-steam 1500ms 1150ms ease-out forwards; }
+      #splash .steam path:nth-child(2) { animation-delay: 1280ms; }
+      #splash .steam path:nth-child(3) { animation-delay: 1220ms; }
+      #splash .play { transform-origin: 100px 132px; animation: sp-play 460ms 1150ms cubic-bezier(.34,1.7,.64,1) backwards; }
+      #splash i { position: absolute; left: 50%; top: 44%; opacity: 0; width: var(--w); height: var(--h); background: var(--c); border-radius: var(--r);
+        animation: sp-fly var(--t) calc(950ms + var(--d)) cubic-bezier(.15,.75,.45,1) forwards; }
+      #splash .name { position: absolute; left: 50%; top: calc(50% + min(43vw, 25vh, 190px)); translate: -50% 0; width: 100vw; text-align: center; font-family: "Playfair Display", Georgia, serif; }
+      #splash .name b { display: block; font-size: clamp(38px, 11vw, 60px); line-height: 1.15; font-weight: 800; }
+      #splash .name b span { display: inline-block; animation: sp-letter 480ms calc(1250ms + var(--n) * 45ms) cubic-bezier(.34,1.6,.64,1) backwards; }
+      #splash .name b .gold { color: #ffab3d; text-shadow: 0 0 26px rgb(255 160 50 / .65); }
+      #splash .name small { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; animation: sp-up 480ms 1900ms ease-out backwards; }
+      @keyframes sp-drop { from { transform: translateY(-130%) rotate(-8deg); opacity: 0; } }
+      @keyframes sp-shake { 20%, 60% { transform: rotate(-1.6deg); } 40%, 80% { transform: rotate(1.6deg); } }
+      @keyframes sp-kick { 30% { transform: scale(1.1, .86); } 65% { transform: scale(.97, 1.05); } }
+      @keyframes sp-rattle { 15%, 55% { transform: translateY(-7px) rotate(-5deg); } 35%, 78% { transform: translateY(-5px) rotate(5deg); } }
+      @keyframes sp-lid { to { transform: translate(150px, -290px) rotate(250deg); opacity: 0; } }
+      @keyframes sp-fire { from { transform: scale(.94, .8); } to { transform: scale(1.05, 1.15); } }
+      @keyframes sp-flash { 0% { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1.15; } 100% { opacity: 0; scale: 1.9; } }
+      @keyframes sp-ring { 0% { opacity: 1; scale: .4; } 100% { opacity: 0; scale: 2.5; } }
+      @keyframes sp-rays-in { to { opacity: .55; } }
+      @keyframes sp-spin { to { rotate: 360deg; } }
+      @keyframes sp-steam { 35% { opacity: .85; } 100% { opacity: 0; stroke-dashoffset: -30; transform: translateY(-26px); } }
+      @keyframes sp-play { from { transform: scale(0) rotate(-120deg); } }
+      @keyframes sp-fly { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 55% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--a)); } }
+      @keyframes sp-letter { from { opacity: 0; transform: translateY(46px) scale(.4) rotate(14deg); } }
+      @keyframes sp-up { from { opacity: 0; transform: translateY(14px); } }
+    </style>
+    <div id="splash" aria-hidden="true">
+      <div class="stage">
+        <div class="rays"></div>
+        <div class="flash"></div>
+        <div class="ring"></div>
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="sp-copper" x1="0" x2="1">
+              <stop offset="0" stop-color="#8a3d0c" /><stop offset=".32" stop-color="#ffbe6b" /><stop offset=".6" stop-color="#e58a22" /><stop offset="1" stop-color="#7d360a" />
+            </linearGradient>
+          </defs>
+          <g class="steam" fill="none" stroke="#fff3df" stroke-width="5" stroke-linecap="round">
+            <path d="M72 82c-12-14 12-22 0-40" /><path d="M100 78c-13-16 13-26 0-46" /><path d="M128 82c-12-14 12-22 0-40" />
+          </g>
+          <g class="pot">
+            <g class="fire">
+              <path d="M52 188c2-13 9-11 11-22 9 7 9 13 14 8 5-5 6-10 9-16 7 9 10 13 14 13s8-5 12-13c4 7 5 12 9 16 5 5 6-1 14-8 2 11 10 9 13 22z" fill="#ff7a1a" />
+              <path d="M70 188c3-8 8-8 11-15 6 8 12 4 19-3 7 8 12 11 18 3 4 7 10 7 12 15z" fill="#ffd35c" />
+            </g>
+            <ellipse cx="100" cy="94" rx="66" ry="11" fill="#4a1f05" />
+            <path d="M42 93c8-13 22-9 30-14 9-6 19-4 28-7 10 3 21 1 29 8 9 4 22 1 29 13-18 11-98 11-116 0z" fill="#fff3d9" />
+            <path d="M58 86l11-5M83 80l12 3M111 79l11-4M132 88l11-3M71 92l12-3M104 90l12 3" stroke="#f2951f" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M94 88c3-7 10-7 13-3-4 5-9 6-13 3z" fill="#4f9a4f" />
+            <path d="M34 94h132c0 4-1 8-3 12-3 44-20 68-45 68H82c-25 0-42-24-45-68-2-4-3-8-3-12z" fill="url(#sp-copper)" />
+            <path d="M34 94h132v9c0 3-2 5-5 5H39c-3 0-5-2-5-5z" fill="#ffcf8a" opacity=".55" />
+            <path d="M34 112c-17-3-19 21 3 21M166 112c17-3 19 21-3 21" fill="none" stroke="#e58a22" stroke-width="7" stroke-linecap="round" />
+            <path class="play" d="M89 118c0-4 4-6 7-4l22 13c4 2 4 7 0 9l-22 13c-3 2-7 0-7-4z" fill="#fff8ed" />
+            <g class="lid">
+              <path d="M38 94c4-28 30-40 62-40s58 12 62 40z" fill="url(#sp-copper)" />
+              <path d="M30 94c0-4 3-6 6-6h128c3 0 6 2 6 6s-3 6-6 6H36c-3 0-6-2-6-6z" fill="#ffc67a" />
+              <circle cx="100" cy="48" r="9" fill="#ffc67a" />
+            </g>
+          </g>
+        </svg>
+        <div class="name"><b></b><small>Every biryani, in one place</small></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var el = document.getElementById('splash');
+        var root = document.getElementById('root');
+        var done = false;
+        function remove() { el.remove(); }
+        var ua = navigator.userAgent;
+        var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+        var skip = /[?&]v=|access_token=|[?&]code=/.test(location.search + location.hash) || // came for one video or to log in
+          /bot|crawl|spider|lighthouse|preview/i.test(ua) ||
+          (!installed && /iphone|ipod|android.*mobile/i.test(ua)) || // the install page comes first
+          matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try {
+          skip = skip || sessionStorage.getItem('biryaniverse_splash') === '1';
+          sessionStorage.setItem('biryaniverse_splash', '1');
+        } catch (e) {}
+        if (skip) return remove();
+
+        'BiryaniVerse'.split('').forEach(function (c, i) {
+          var s = document.createElement('span');
+          s.textContent = c;
+          s.style.setProperty('--n', i);
+          if (i > 6) s.className = 'gold';
+          el.querySelector('b').appendChild(s);
+        });
+        // Rice, saffron rice, saffron threads and mint leaves
+        var kinds = [['7px', '24px', '#fff8ed', '50%'], ['7px', '24px', '#ffb238', '50%'], ['3px', '28px', '#e2410c', '4px'], ['15px', '22px', '#5fae5f', '80% 0']];
+        for (var i = 0; i < 46; i++) {
+          var p = document.createElement('i');
+          var k = kinds[i % 7 < 3 ? 0 : i % 7 < 5 ? 1 : i % 7 === 5 ? 2 : 3];
+          var angle = (-90 + (Math.random() - 0.5) * 230) * Math.PI / 180;
+          var far = 34 + Math.random() * 42;
+          var v = { w: k[0], h: k[1], c: k[2], r: k[3], x: Math.cos(angle) * far + 'vmin', y: Math.sin(angle) * far * 1.25 + 'vmin',
+            a: Math.round((Math.random() - 0.5) * 1100) + 'deg', t: 900 + Math.random() * 900 + 'ms', d: Math.random() * 260 + 'ms' };
+          for (var n in v) p.style.setProperty('--' + n, v[n]);
+          el.querySelector('.stage').insertBefore(p, el.querySelector('.name'));
+        }
+
+        function leave() {
+          if (done) return;
+          done = true;
+          clearInterval(timer);
+          el.classList.add('out');
+          setTimeout(remove, 440);
+        }
+        var start = Date.now();
+        var wanted = 3000;
+        var timer = setInterval(function () {
+          var t = Date.now() - start;
+          if ((t > wanted && root.childElementCount) || t > 7000) leave();
+        }, 60);
+        function hurry() { wanted = 0; }
+        el.addEventListener('click', hurry);
+        addEventListener('keydown', hurry, { once: true });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -60,7 +60,7 @@ async function notify(title, body) {
   try {
     const reg = await navigator.serviceWorker?.getRegistration?.();
     if (reg?.showNotification) {
-      await reg.showNotification(title, { body, icon: '/icons/icon-192.png', tag: 'bv-cook' });
+      await reg.showNotification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: 'bv-cook' });
       return;
     }
   } catch {

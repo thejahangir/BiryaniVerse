@@ -88,7 +88,10 @@ self.addEventListener('push', (event) => {
       self.registration.showNotification(data.title || 'New biryani videos', {
         body: data.body || 'Tap to see what is new.',
         icon: '/icons/icon-192.png',
+        badge: '/icons/badge-96.png', // the small white sign in the status bar
         image: data.image,
+        vibrate: [120, 60, 120],
+        actions: data.videoId ? [{ action: 'watch', title: 'Watch now' }] : [],
         tag: 'bv-new-videos', // a newer message replaces an unread one
         renotify: true,
         data: { videoId: data.videoId || '' },

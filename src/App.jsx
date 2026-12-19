@@ -13,6 +13,7 @@ import MobileBottomNav from './components/MobileBottomNav';
 import PantryMatcherModal from './components/PantryMatcherModal';
 import Presence, { Reveal } from './components/Presence';
 import ProfileDrawer from './components/ProfileDrawer';
+import PushInvite from './components/PushInvite';
 import QuickFilterBar from './components/QuickFilterBar';
 import StyleDuelModal from './components/StyleDuelModal';
 import SavedVideosDrawer from './components/SavedVideosDrawer';
@@ -1033,6 +1034,8 @@ export default function App() {
         onPromptConsumed={() => setDeferredInstallPrompt(null)}
         isInstalled={pwaInstalled}
       />
+
+      <PushInvite center={notifications} />
 
       <SaveToast
         toast={saveToast}

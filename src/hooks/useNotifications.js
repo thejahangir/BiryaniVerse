@@ -86,12 +86,15 @@ export function useNotifications() {
   const run = async (job) => {
     setPushBusy(true);
     setPushError('');
+    let worked = true;
     try {
       await job();
     } catch {
+      worked = false;
       setPushError('That did not work. Check your internet and try again.');
     }
     setPushBusy(false);
+    return worked;
   };
   const togglePush = () =>
     run(async () => {

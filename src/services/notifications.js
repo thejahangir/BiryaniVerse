@@ -63,6 +63,15 @@ export async function switchPushOn(publicKey, prefs) {
     await sub.unsubscribe().catch(() => {});
     throw err;
   }
+  // Shows right away that it works, and what the messages look like
+  reg
+    .showNotification('You will hear from us', {
+      body: 'We will tell you about new biryani videos here.',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      tag: 'bv-new-videos',
+    })
+    .catch(() => {});
   return 'on';
 }
 

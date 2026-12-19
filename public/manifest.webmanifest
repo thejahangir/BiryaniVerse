@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FFF8ED",
+  "background_color": "#181512",
   "theme_color": "#E58A22",
   "categories": ["food", "lifestyle", "entertainment"],
   "icons": [
