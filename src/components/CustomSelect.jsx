@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePresence } from '../hooks/usePresence';
 import { Check, ChevronDown } from 'lucide-react';
 
 const EDGE = 12; // space kept to the sides of the screen
@@ -29,18 +30,17 @@ export default function CustomSelect({ label, value, options, onChange, classNam
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [place, setPlace] = useState(null);
+  const motion = usePresence(open, 140);
 
   const items = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
   const selectedIndex = Math.max(0, items.findIndex((o) => o.value === value));
 
   const show = () => {
     setActive(selectedIndex);
+    setPlace(null);
     setOpen(true);
   };
-  const close = useCallback(() => {
-    setOpen(false);
-    setPlace(null);
-  }, []);
+  const close = useCallback(() => setOpen(false), []);
   const pick = (index) => {
     if (items[index].value !== value) onChange(items[index].value);
     close();
@@ -160,7 +160,7 @@ export default function CustomSelect({ label, value, options, onChange, classNam
         )}
       </button>
 
-      {open &&
+      {motion !== 'closed' &&
         createPortal(
           <ul
             ref={listRef}
@@ -169,8 +169,9 @@ export default function CustomSelect({ label, value, options, onChange, classNam
             aria-label={label}
             // Clicks must not reach the drawer or window this list belongs to
             onClick={(e) => e.stopPropagation()}
-            style={place || { visibility: 'hidden', top: 0, left: 0 }}
-            className="fixed z-[100] overflow-y-auto overscroll-contain p-1.5 rounded-2xl bg-white dark:bg-charcoal border border-saffron/40 shadow-xl shadow-espresso/15"
+            data-motion={motion}
+            style={place ? { ...place, transformOrigin: place.top === undefined ? 'bottom' : 'top' } : { visibility: 'hidden', top: 0, left: 0 }}
+            className="anim-pop fixed z-[100] overflow-y-auto overscroll-contain p-1.5 rounded-2xl bg-white dark:bg-charcoal border border-saffron/40 shadow-xl shadow-espresso/15"
           >
             {items.map((o, i) => {
               const chosen = i === selectedIndex;
@@ -205,7 +206,7 @@ export function SelectArrow({ open, className = 'w-4 h-4' }) {
   return (
     <ChevronDown
       aria-hidden="true"
-      className={`shrink-0 text-saffron motion-safe:transition-transform ${open ? 'rotate-180' : ''} ${className}`}
+      className={`shrink-0 text-saffron transition-transform duration-200 ${open ? 'rotate-180' : ''} ${className}`}
     />
   );
 }

@@ -1,4 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useMotionState } from './Presence';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Clock, Flame, Play, Scale, Wheat, X } from 'lucide-react';
@@ -84,19 +86,18 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
 
   const dialogRef = useRef(null);
   const sheetRef = useRef(null);
+  const motion = useMotionState();
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef });
   useSwipeToClose({ isOpen, onClose, panelRef: sheetRef, direction: 'down', enabledQuery: '(max-width: 639px)' });
 
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
   }, [isOpen, onClose]);
@@ -108,13 +109,14 @@ export default function StyleDuelModal({ isOpen, onClose, videos, onWatch, onSea
   return createPortal(
     <div
       ref={dialogRef}
+      data-motion={motion}
       role="dialog"
       aria-modal="true"
       aria-label="Help me choose"
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="absolute inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
-      <div ref={sheetRef} className="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden">
+      <div className="anim-backdrop absolute inset-0 bg-espresso/80" onClick={onClose} />
+      <div ref={sheetRef} className="anim-sheet relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-sand dark:border-umber bg-white/90 dark:bg-charcoal/90">
           <div>
             <span className="text-sm font-bold uppercase tracking-wider text-saffron">

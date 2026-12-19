@@ -14,6 +14,9 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { rememberOpener } from '../hooks/useDialog';
+import { useMotionState } from './Presence';
 import bvLogo from '../assets/img/bv-logo.png';
 import { isAuthConfigured } from '../services/supabase';
 
@@ -75,14 +78,15 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
     setShowPassword(false);
   }, [isOpen, initialMode]);
 
+  const motion = useMotionState();
+  useScrollLock(isOpen);
+
   // Sits above other dialogs (even the video player), so it owns Escape and Tab
   // in the capture phase before their handlers see them.
   useEffect(() => {
     if (!isOpen) return undefined;
     const panel = panelRef.current;
-    const opener = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const returnFocus = rememberOpener(panel);
     const focusTimer = setTimeout(() => {
       const first = panel?.querySelector('input:not([disabled])') || panel?.querySelector(FOCUSABLE);
       first?.focus({ preventScroll: true });
@@ -117,15 +121,14 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
     return () => {
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown, true);
-      document.body.style.overflow = prevOverflow;
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+      returnFocus();
     };
   }, [isOpen]);
 
   // Refocus the first field whenever the form changes.
   useEffect(() => {
     if (!isOpen) return;
-    const t = setTimeout(() => panelRef.current?.querySelector('input:not([disabled])')?.focus(), 20);
+    const t = setTimeout(() => panelRef.current?.querySelector('input:not([disabled])')?.focus({ preventScroll: true }), 20);
     return () => clearTimeout(t);
   }, [mode, isOpen]);
 
@@ -196,15 +199,15 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
   }[mode];
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-stretch sm:items-center justify-center sm:p-4">
-      <div className="fixed inset-0 bg-espresso/75 backdrop-blur-sm" onClick={onClose} />
+    <div data-motion={motion} className="fixed inset-0 z-[90] flex items-stretch sm:items-center justify-center sm:p-4">
+      <div className="anim-backdrop fixed inset-0 bg-espresso/75" onClick={onClose} />
 
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
-        className="relative z-10 w-full sm:max-w-3xl sm:rounded-3xl overflow-hidden bg-cream dark:bg-espresso shadow-2xl flex flex-col sm:flex-row sm:max-h-[min(640px,calc(100dvh-2rem))]"
+        className="anim-sheet relative z-10 w-full sm:max-w-3xl sm:rounded-3xl overflow-hidden bg-cream dark:bg-espresso shadow-2xl flex flex-col sm:flex-row sm:max-h-[min(640px,calc(100dvh-2rem))]"
       >
         {/* Brand side (desktop) */}
         <div className="hidden sm:flex sm:w-[42%] flex-col justify-between p-8 bg-gradient-to-br from-saffron to-saffron-hover text-white relative overflow-hidden">

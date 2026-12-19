@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Clock, Search, Sparkles, X } from 'lucide-react';
+import { Reveal } from './Presence';
 import { POPULAR_SEARCH_SUGGESTIONS } from '../data/culinaryCompanion';
 import { fold, splitWords } from '../utils/biryaniWords';
 
@@ -140,23 +141,24 @@ export default function SearchBox({
         </div>
       </form>
 
-      {open && recent.length + popular.length > 0 && (
-        <div className="absolute left-0 w-[calc(100vw-28px)] md:w-full mt-2 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber shadow-xl p-4 space-y-4 z-50">
-          {[
-            { title: 'Recent searches', icon: Clock, items: recent, onClear: typed ? undefined : onClearRecent },
-            { title: 'Popular searches', icon: Sparkles, items: popular },
-          ].map((group) => (
-            <SuggestionGroup
-              key={group.title}
-              {...group}
-              onPick={(item) => {
-                onPick(item);
-                finish();
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <Reveal
+        show={open && recent.length + popular.length > 0}
+        className="anim-pop origin-top absolute left-0 w-[calc(100vw-28px)] md:w-full mt-2 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber shadow-xl p-4 space-y-4 z-50"
+      >
+        {[
+          { title: 'Recent searches', icon: Clock, items: recent, onClear: typed ? undefined : onClearRecent },
+          { title: 'Popular searches', icon: Sparkles, items: popular },
+        ].map((group) => (
+          <SuggestionGroup
+            key={group.title}
+            {...group}
+            onPick={(item) => {
+              onPick(item);
+              finish();
+            }}
+          />
+        ))}
+      </Reveal>
     </div>
   );
 }

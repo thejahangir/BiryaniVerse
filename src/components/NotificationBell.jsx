@@ -1,4 +1,5 @@
 import { youtubeThumb } from '../utils/thumbnails';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -25,20 +26,17 @@ export default function NotificationBell({
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
 
   const dialogRef = useRef(null);
+  useScrollLock(open);
   useDialog({ isOpen: open, onClose: () => setOpen(false), containerRef: dialogRef });
   useSwipeToClose({ isOpen: open, onClose: () => setOpen(false), panelRef: dialogRef, direction: 'right' });
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleKey = (e) => {
       if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
   }, [open]);
@@ -71,7 +69,7 @@ export default function NotificationBell({
           >
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
+              className="fixed inset-0 bg-espresso/55"
               onClick={() => setOpen(false)}
             />
 

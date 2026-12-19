@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import {
@@ -46,20 +47,17 @@ export default function FilterPanel({
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const dialogRef = useRef(null);
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
   useEffect(() => {
     if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
   }, [isOpen, onClose]);
@@ -86,7 +84,7 @@ export default function FilterPanel({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/55"
         onClick={onClose}
       />
 

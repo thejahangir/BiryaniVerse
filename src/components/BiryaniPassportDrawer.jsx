@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Award, Check, CheckCircle2, Flame, NotebookPen, Share2, X } from 'lucide-react';
@@ -45,19 +46,17 @@ export default function BiryaniPassportDrawer({
     const t = setTimeout(() => notesRef.current?.scrollIntoView({ block: 'start' }), 80);
     return () => clearTimeout(t);
   }, [isOpen, focusSection]);
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
   }, [isOpen, onClose]);
@@ -87,7 +86,7 @@ export default function BiryaniPassportDrawer({
       }`}
     >
       <div
-        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-espresso/55"
         onClick={onClose}
       />
 

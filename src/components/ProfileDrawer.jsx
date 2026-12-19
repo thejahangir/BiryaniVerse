@@ -17,6 +17,8 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useMotionState } from './Presence';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 
 const SYNC_TEXT = {
@@ -86,6 +88,8 @@ export default function ProfileDrawer({
   const [nameBusy, setNameBusy] = useState(false);
   const [nameError, setNameError] = useState('');
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const motion = useMotionState();
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef, closeOnEscape: true });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
@@ -94,11 +98,6 @@ export default function ProfileDrawer({
     setEditingName(false);
     setConfirmSignOut(false);
     setNameError('');
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
   }, [isOpen]);
 
   if (!isOpen || !user) return null;
@@ -123,15 +122,15 @@ export default function ProfileDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="fixed inset-0 bg-espresso/55 backdrop-blur-xs" onClick={onClose} />
+    <div data-motion={motion} className="fixed inset-0 z-50 flex justify-end">
+      <div className="anim-backdrop fixed inset-0 bg-espresso/55" onClick={onClose} />
 
       <aside
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="My profile"
-        className="relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
+        className="anim-drawer relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-sand dark:border-umber">
           <h2 className="text-xl font-bold text-charcoal dark:text-cream">My profile</h2>

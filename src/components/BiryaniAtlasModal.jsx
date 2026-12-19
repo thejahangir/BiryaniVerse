@@ -1,4 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useMotionState } from './Presence';
 import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Compass, MapPin, Store, Wheat, X } from 'lucide-react';
@@ -14,18 +16,17 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
   );
 
   const dialogRef = useRef(null);
+  const motion = useMotionState();
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
   }, [isOpen, onClose]);
@@ -35,17 +36,18 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
   return createPortal(
     <div
       ref={dialogRef}
+      data-motion={motion}
       role="dialog"
       aria-modal="true"
       aria-label="Biryani map of India"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
     >
       <div
-        className="fixed inset-0 bg-espresso/75 backdrop-blur-xs"
+        className="anim-backdrop fixed inset-0 bg-espresso/75"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-5xl rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="anim-modal relative z-10 w-full max-w-5xl rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">

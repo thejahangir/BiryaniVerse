@@ -16,6 +16,29 @@ function getFocusable(container) {
   );
 }
 
+// Which element opened each dialog on screen, nearest first
+const openers = new Map();
+
+/**
+ * Call when a dialog opens. The returned function gives focus back to whatever
+ * opened it, unless another dialog has taken focus in the meantime. If the
+ * opener sat in a dialog that has gone too, focus goes to that one's opener.
+ */
+export function rememberOpener(container) {
+  const active = document.activeElement;
+  const chain = [active];
+  openers.forEach((list, dialog) => dialog.contains(active) && chain.push(...list));
+  openers.set(container, chain);
+  return () => {
+    openers.delete(container);
+    const now = document.activeElement;
+    if (now && now !== document.body && !container.contains(now)) return;
+    chain
+      .find((el) => el instanceof HTMLElement && el !== document.body && el.isConnected && !el.closest('[inert]'))
+      ?.focus({ preventScroll: true });
+  };
+}
+
 /**
  * Keyboard behaviour for modals and drawers:
  * - moves focus into the dialog when it opens (or to `initialFocusRef`)
@@ -34,7 +57,7 @@ export function useDialog({ isOpen, onClose, containerRef, initialFocusRef, clos
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const opener = document.activeElement;
+    const returnFocus = rememberOpener(container);
 
     // Focus once React has committed (inert removed, panel rendered).
     const timer = setTimeout(() => {
@@ -79,10 +102,7 @@ export function useDialog({ isOpen, onClose, containerRef, initialFocusRef, clos
     return () => {
       clearTimeout(timer);
       document.removeEventListener('keydown', onKeyDown);
-      // Restore focus to the opener if it is still on the page.
-      if (opener instanceof HTMLElement && opener.isConnected) {
-        opener.focus({ preventScroll: true });
-      }
+      returnFocus();
     };
   }, [isOpen, containerRef, initialFocusRef, closeOnEscape]);
 }
@@ -98,6 +118,8 @@ export function useSwipeToClose({ isOpen, onClose, panelRef, direction = 'right'
   useEffect(() => {
     onCloseRef.current = onClose;
   });
+
+  const resetTimerRef = useRef(null);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -129,6 +151,9 @@ export function useSwipeToClose({ isOpen, onClose, panelRef, direction = 'right'
       panel.style.transition = '';
       panel.style.transform = '';
     };
+    let swipedAway = false;
+    clearTimeout(resetTimerRef.current);
+    reset();
 
     const onStart = (e) => {
       if (e.touches.length !== 1) return;
@@ -174,10 +199,17 @@ export function useSwipeToClose({ isOpen, onClose, panelRef, direction = 'right'
         return;
       }
       const shouldClose = delta > threshold;
-      reset();
       tracking = false;
       dragging = false;
-      if (shouldClose) onCloseRef.current?.();
+      if (shouldClose) {
+        // Leave the panel under the finger; it slides away from there
+        swipedAway = true;
+        panel.style.transition = '';
+        onCloseRef.current?.();
+      } else {
+        panel.style.transition = 'transform 200ms ease-out';
+        panel.style.transform = '';
+      }
     };
 
     panel.addEventListener('touchstart', onStart, { passive: true });
@@ -189,7 +221,8 @@ export function useSwipeToClose({ isOpen, onClose, panelRef, direction = 'right'
       panel.removeEventListener('touchmove', onMove);
       panel.removeEventListener('touchend', onEnd);
       panel.removeEventListener('touchcancel', onEnd);
-      reset();
+      if (swipedAway) resetTimerRef.current = setTimeout(reset, 320);
+      else reset();
     };
   }, [isOpen, panelRef, direction, threshold, enabledQuery]);
 }

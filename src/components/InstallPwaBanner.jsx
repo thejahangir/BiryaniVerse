@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, PlusSquare, Share, X } from 'lucide-react';
+import { Reveal } from './Presence';
 import bvIco from '../assets/img/bv-ico.png';
 
 const DISMISS_STORAGE_KEY = 'biryaniverse_pwa_dismissed_at';
@@ -63,8 +64,6 @@ export default function InstallPwaBanner({
     }
   }, [deferredPrompt, isInstalled]);
 
-  if (!visible || isInstalled || isStandaloneMode()) return null;
-
   const handleDismiss = () => {
     setVisible(false);
     try {
@@ -93,10 +92,11 @@ export default function InstallPwaBanner({
   };
 
   return (
-    <div
+    <Reveal
+      show={visible && !isInstalled && !isStandaloneMode()}
       role="region"
       aria-label="Add BiryaniVerse to your phone"
-      className="fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-charcoal border border-saffron/50 shadow-2xl p-4 space-y-3"
+      className="anim-toast fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-charcoal border border-saffron/50 shadow-2xl p-4 space-y-3"
     >
       <div className="flex items-start gap-3">
         <img
@@ -168,6 +168,6 @@ export default function InstallPwaBanner({
           {showInstructions ? 'Got it' : 'Add to Home Screen'}
         </button>
       </div>
-    </div>
+    </Reveal>
   );
 }

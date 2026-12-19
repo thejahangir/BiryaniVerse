@@ -1,5 +1,7 @@
 import SteadyClock from './SteadyClock';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import Presence, { Reveal, useMotionState } from './Presence';
 import { useDialog } from '../hooks/useDialog';
 import {
   Award,
@@ -118,6 +120,8 @@ export default function TheaterModal({
   const tabListRef = useRef(null);
   const scrollerRef = useRef(null);
   const [videoHeight, setVideoHeight] = useState(0);
+  const motion = useMotionState();
+  useScrollLock(Boolean(video));
   useDialog({ isOpen: Boolean(video), onClose: onClose, containerRef: dialogRef });
 
   // Fresh state for each video (not when the journal is saved)
@@ -185,14 +189,11 @@ export default function TheaterModal({
 
   useEffect(() => {
     if (!video) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
   }, [video, onClose]);
@@ -304,14 +305,15 @@ export default function TheaterModal({
   return (
     <div
       ref={dialogRef}
+      data-motion={motion}
       role="dialog"
       aria-modal="true"
       aria-label={video.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 overflow-hidden"
     >
-      <div className="fixed inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
+      <div className="anim-backdrop fixed inset-0 bg-espresso/80" onClick={onClose} />
 
-      <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-clip">
+      <div className="anim-sheet relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-clip">
         {/* Top bar */}
         <div className="flex items-center gap-2 px-3 sm:px-4 h-14 shrink-0 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <span
@@ -651,13 +653,17 @@ export default function TheaterModal({
         </div>
       </div>
 
-      {shareToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-cream text-sm font-bold shadow-lg border border-saffron/60 flex items-center gap-2">
-          <Check className="w-4 h-4 text-saffron" />
-          Recipe link copied
-        </div>
-      )}
-      <HandsFreeCookMode open={cookModeOpen} onClose={() => setCookModeOpen(false)} plan={cookPlan} />
+      <Reveal
+        show={shareToast}
+        role="status"
+        className="anim-toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-cream text-sm font-bold shadow-lg border border-saffron/60 flex items-center gap-2"
+      >
+        <Check className="w-4 h-4 text-saffron" />
+        Recipe link copied
+      </Reveal>
+      <Presence show={cookModeOpen}>
+        <HandsFreeCookMode open={cookModeOpen} onClose={() => setCookModeOpen(false)} plan={cookPlan} />
+      </Presence>
     </div>
   );
 }

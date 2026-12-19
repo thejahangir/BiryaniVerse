@@ -6,6 +6,8 @@
   /* One font for the whole app: Playfair Display */
   --font-app: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
   --default-font-family: var(--font-app);
+  /* One movement for everything that opens: quick start, soft landing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   /* Brand palette — use as bg-saffron, text-taupe-600, border-sand/60, etc. */
   --color-saffron: #E58A22;        /* brand accent, primary buttons */
   --color-saffron-hover: #CF7816;  /* primary button hover */
@@ -105,6 +107,67 @@
   .group:hover .group-hover\:scale-105,
   .group:hover .group-hover\:scale-100 {
     scale: none !important;
+  }
+}
+
+/*
+ * Opening and closing. Windows, drawers and lists get an anim-* class; the
+ * element with data-motion="closing" (see Presence.jsx) plays the way out.
+ * Panels move with `translate`, so a swipe (inline `transform`) carries on from
+ * the finger. No blur behind windows: it makes the movement stutter on phones.
+ * Way out must stay within the 220ms Presence waits (lists: 140ms).
+ */
+.anim-backdrop { animation: fade-in 240ms ease-out; }
+.anim-modal { animation: dialog-in 280ms var(--ease-out); }
+.anim-drawer { animation: drawer-in 340ms var(--ease-out); }
+.anim-sheet { animation: sheet-in 380ms var(--ease-out); }
+.anim-pop { animation: pop-in 180ms var(--ease-out); }
+.anim-toast { animation: toast-in 280ms var(--ease-out); }
+
+[data-motion="closing"] { pointer-events: none; }
+[data-motion="closing"] .anim-backdrop { animation: fade-out 210ms ease-out forwards; }
+[data-motion="closing"] .anim-modal { animation: dialog-out 180ms ease-in forwards; }
+[data-motion="closing"] .anim-drawer { animation: drawer-out 210ms ease-in forwards; }
+[data-motion="closing"] .anim-sheet,
+.anim-sheet[data-motion="closing"] { animation: sheet-out 210ms ease-in forwards; }
+.anim-pop[data-motion="closing"] { animation: pop-out 130ms ease-in forwards; }
+.anim-toast[data-motion="closing"] { animation: toast-out 180ms ease-in forwards; }
+
+/* From the bottom on phones; a centred window on wider screens */
+@media (width >= 40rem) {
+  .anim-sheet { animation: dialog-in 280ms var(--ease-out); }
+  [data-motion="closing"] .anim-sheet,
+  .anim-sheet[data-motion="closing"] { animation: dialog-out 180ms ease-in forwards; }
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; translate: 0 16px; scale: 0.96; } }
+@keyframes dialog-out { to { opacity: 0; translate: 0 8px; scale: 0.97; } }
+@keyframes drawer-in { from { translate: 100% 0; } }
+@keyframes drawer-out { to { translate: 100% 0; } }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-out { to { translate: 0 100%; } }
+/* These use `transform`, as the elements may already be placed with `translate` */
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96, 0.9); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.97, 0.94); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(12px) scale(0.97); } }
+
+/* "Show more" sections unfold (browsers without support simply open them) */
+@supports (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: height 260ms var(--ease-out), opacity 200ms ease-out, content-visibility 260ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
   }
 }
 

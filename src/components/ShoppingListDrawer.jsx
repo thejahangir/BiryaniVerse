@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Check, Copy, MessageCircle, PackageCheck, ShoppingBasket, Trash2, X } from 'lucide-react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useMotionState } from './Presence';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { mergeShoppingList, SHOPPING_GROUPS, shoppingListText } from '../utils/shoppingList';
 
@@ -15,6 +17,8 @@ export default function ShoppingListDrawer({
 }) {
   const dialogRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const motion = useMotionState();
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef, closeOnEscape: true });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
@@ -48,15 +52,15 @@ export default function ShoppingListDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="fixed inset-0 bg-espresso/55 backdrop-blur-xs" onClick={onClose} />
+    <div data-motion={motion} className="fixed inset-0 z-50 flex justify-end">
+      <div className="anim-backdrop fixed inset-0 bg-espresso/55" onClick={onClose} />
 
       <aside
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Shopping list"
-        className="relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
+        className="anim-drawer relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">

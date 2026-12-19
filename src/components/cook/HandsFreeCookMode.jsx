@@ -1,5 +1,7 @@
 import SteadyClock from '../SteadyClock';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { rememberOpener } from '../../hooks/useDialog';
+import { useMotionState } from '../Presence';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -62,6 +64,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
   const [heard, setHeard] = useState('');
   const [voiceError, setVoiceError] = useState('');
 
+  const motion = useMotionState();
   const containerRef = useRef(null);
   const recognitionRef = useRef(null);
   const listeningRef = useRef(false);
@@ -235,7 +238,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
   // Keys, in the capture phase so the player behind does not react too.
   useEffect(() => {
     if (!open) return undefined;
-    const opener = document.activeElement;
+    const returnFocus = rememberOpener(containerRef.current);
     const focusTimer = setTimeout(() => containerRef.current?.querySelector('[data-autofocus]')?.focus(), 30);
     const onKey = (e) => {
       const container = containerRef.current;
@@ -278,7 +281,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
     return () => {
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey, true);
-      if (opener && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+      returnFocus();
     };
   }, [open, handleClose]);
 
@@ -290,10 +293,11 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
   return createPortal(
     <div
       ref={containerRef}
+      data-motion={motion}
       role="dialog"
       aria-modal="true"
       aria-label={`Cook step by step: ${plan.recipeName}`}
-      className="fixed inset-0 z-[80] flex flex-col bg-espresso text-cream"
+      className="anim-sheet fixed inset-0 z-[80] flex flex-col bg-espresso text-cream"
     >
       {/* Top bar */}
       <div className="flex items-center gap-3 px-4 sm:px-8 pt-4 pb-3">

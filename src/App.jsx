@@ -11,6 +11,7 @@ import InstallPwaBanner from './components/InstallPwaBanner';
 import LoginScreen from './components/LoginScreen';
 import MobileBottomNav from './components/MobileBottomNav';
 import PantryMatcherModal from './components/PantryMatcherModal';
+import Presence, { Reveal } from './components/Presence';
 import ProfileDrawer from './components/ProfileDrawer';
 import QuickFilterBar from './components/QuickFilterBar';
 import StyleDuelModal from './components/StyleDuelModal';
@@ -825,14 +826,16 @@ export default function App() {
         }}
       />
 
-      <SavedVideosDrawer
-        isOpen={savedDrawerOpen}
-        onClose={() => setSavedDrawerOpen(false)}
-        savedVideos={savedVideos}
-        watchedIds={watchedIds}
-        onSelectVideo={openVideoTheater}
-        onRemoveSaved={handleToggleSave}
-      />
+      <Presence show={savedDrawerOpen}>
+        <SavedVideosDrawer
+          isOpen={savedDrawerOpen}
+          onClose={() => setSavedDrawerOpen(false)}
+          savedVideos={savedVideos}
+          watchedIds={watchedIds}
+          onSelectVideo={openVideoTheater}
+          onRemoveSaved={handleToggleSave}
+        />
+      </Presence>
 
       <FilterPanel
         isOpen={filterPanelOpen}
@@ -856,89 +859,99 @@ export default function App() {
         onResetFilters={resetFilters}
       />
 
-      <TheaterModal
-        video={activeVideo}
-        relatedVideos={relatedVideos}
-        isSaved={activeVideo ? savedIds.includes(activeVideo.id) : false}
-        isCooked={activeVideo ? cookedIds.includes(activeVideo.id) : false}
-        journalEntry={activeVideo ? journalMap[activeVideo.id] : null}
-        onToggleSave={handleToggleSave}
-        onToggleCooked={toggleCooked}
-        onSaveJournal={saveJournalEntry}
-        onSelectChef={(chef) => setSelectedChef(chef)}
-        onSearchPairing={(query) => {
-          resetFilters();
-          setSearchQuery(query);
-          setCommittedQuery(query);
-          recordSearchTerm(query);
-        }}
-        onSelectVideo={openVideoTheater}
-        onClose={() => setActiveVideo(null)}
-        defaultServings={getOccasion(selectedCollection)?.servings}
-        shoppingServings={
-          activeVideo ? shoppingList.find((e) => e.id === activeVideo.id)?.servings : undefined
-        }
-        onAddToShoppingList={addToShoppingList}
-        onOpenShoppingList={withLogin('Log in to see your shopping list', () => {
-          setActiveVideo(null);
-          setShoppingOpen(true);
-        })}
-      />
-
-      <ShoppingListDrawer
-        isOpen={shoppingOpen}
-        onClose={() => setShoppingOpen(false)}
-        entries={shoppingList}
-        haveKeys={shoppingHave}
-        onToggleHave={toggleShoppingHave}
-        onSetHave={setShoppingHaveMany}
-        onRemoveEntry={removeShoppingEntry}
-        onClearAll={clearShoppingList}
-      />
-
-      <BiryaniAtlasModal
-        isOpen={atlasOpen}
-        onClose={() => setAtlasOpen(false)}
-        onSelectRegion={(topic) => {
-          setActiveCategory('Regional Styles');
-          setSelectedTopic(topic);
-        }}
-      />
-
-      <StyleDuelModal
-        isOpen={duelOpen}
-        onClose={() => setDuelOpen(false)}
-        videos={videos}
-        onWatch={(video) => {
-          setDuelOpen(false);
-          openVideoTheater(video);
-        }}
-        onSearch={(query) => {
-          setDuelOpen(false);
-          resetFilters();
-          setSearchQuery(query);
-          setCommittedQuery(query);
-          recordSearchTerm(query);
-        }}
-      />
-
-      <PantryMatcherModal
-        isOpen={pantryOpen}
-        onClose={() => setPantryOpen(false)}
-        onApplyMatch={(match) => {
-          setActiveCategory('All');
-          setSelectedTopic(match.topic || '');
-          setSelectedDuration(match.duration || 'all');
-          if (!match.topic && match.query) {
-            setSearchQuery(match.query);
-            setCommittedQuery(match.query);
-          } else {
-            setSearchQuery('');
-            setCommittedQuery('');
+      <Presence show={Boolean(activeVideo)}>
+        <TheaterModal
+          video={activeVideo}
+          relatedVideos={relatedVideos}
+          isSaved={activeVideo ? savedIds.includes(activeVideo.id) : false}
+          isCooked={activeVideo ? cookedIds.includes(activeVideo.id) : false}
+          journalEntry={activeVideo ? journalMap[activeVideo.id] : null}
+          onToggleSave={handleToggleSave}
+          onToggleCooked={toggleCooked}
+          onSaveJournal={saveJournalEntry}
+          onSelectChef={(chef) => setSelectedChef(chef)}
+          onSearchPairing={(query) => {
+            resetFilters();
+            setSearchQuery(query);
+            setCommittedQuery(query);
+            recordSearchTerm(query);
+          }}
+          onSelectVideo={openVideoTheater}
+          onClose={() => setActiveVideo(null)}
+          defaultServings={getOccasion(selectedCollection)?.servings}
+          shoppingServings={
+            activeVideo ? shoppingList.find((e) => e.id === activeVideo.id)?.servings : undefined
           }
-          setPantryActive(true);
-        }}
-      />
+          onAddToShoppingList={addToShoppingList}
+          onOpenShoppingList={withLogin('Log in to see your shopping list', () => {
+            setActiveVideo(null);
+            setShoppingOpen(true);
+          })}
+        />
+      </Presence>
+
+      <Presence show={shoppingOpen}>
+        <ShoppingListDrawer
+          isOpen={shoppingOpen}
+          onClose={() => setShoppingOpen(false)}
+          entries={shoppingList}
+          haveKeys={shoppingHave}
+          onToggleHave={toggleShoppingHave}
+          onSetHave={setShoppingHaveMany}
+          onRemoveEntry={removeShoppingEntry}
+          onClearAll={clearShoppingList}
+        />
+      </Presence>
+
+      <Presence show={atlasOpen}>
+        <BiryaniAtlasModal
+          isOpen={atlasOpen}
+          onClose={() => setAtlasOpen(false)}
+          onSelectRegion={(topic) => {
+            setActiveCategory('Regional Styles');
+            setSelectedTopic(topic);
+          }}
+        />
+      </Presence>
+
+      <Presence show={duelOpen}>
+        <StyleDuelModal
+          isOpen={duelOpen}
+          onClose={() => setDuelOpen(false)}
+          videos={videos}
+          onWatch={(video) => {
+            setDuelOpen(false);
+            openVideoTheater(video);
+          }}
+          onSearch={(query) => {
+            setDuelOpen(false);
+            resetFilters();
+            setSearchQuery(query);
+            setCommittedQuery(query);
+            recordSearchTerm(query);
+          }}
+        />
+      </Presence>
+
+      <Presence show={pantryOpen}>
+        <PantryMatcherModal
+          isOpen={pantryOpen}
+          onClose={() => setPantryOpen(false)}
+          onApplyMatch={(match) => {
+            setActiveCategory('All');
+            setSelectedTopic(match.topic || '');
+            setSelectedDuration(match.duration || 'all');
+            if (!match.topic && match.query) {
+              setSearchQuery(match.query);
+              setCommittedQuery(match.query);
+            } else {
+              setSearchQuery('');
+              setCommittedQuery('');
+            }
+            setPantryActive(true);
+          }}
+        />
+      </Presence>
 
       <BiryaniPassportDrawer
         isOpen={passportOpen}
@@ -965,51 +978,55 @@ export default function App() {
         onOpenProfile={openProfile}
       />
 
-      <ProfileDrawer
-        isOpen={profileOpen}
-        onClose={() => setProfileOpen(false)}
-        user={user}
-        name={userName}
-        syncState={userData.syncState}
-        level={getChefRank(cookedIds.length)}
-        counts={{
-          saved: savedIds.length,
-          cooked: cookedIds.length,
-          notes: Object.values(journalMap).filter((e) => e?.note || e?.rating).length,
-          shopping: shoppingList.length,
-        }}
-        onOpenSaved={() => setSavedDrawerOpen(true)}
-        onOpenCooking={() => {
-          setPassportFocus('');
-          setPassportOpen(true);
-        }}
-        onOpenNotes={() => {
-          setPassportFocus('notes');
-          setPassportOpen(true);
-        }}
-        onOpenShopping={() => setShoppingOpen(true)}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((d) => !d)}
-        recentSearchCount={recentSearches.length}
-        onClearSearches={() => setRecentSearches([])}
-        canInstallApp={Boolean(deferredInstallPrompt) && !pwaInstalled}
-        onInstallApp={async () => {
-          if (!deferredInstallPrompt) return;
-          await deferredInstallPrompt.prompt();
-          setDeferredInstallPrompt(null);
-        }}
-        onUpdateName={auth.updateName}
-        onSignOut={handleSignOut}
-      />
+      <Presence show={profileOpen && Boolean(user)}>
+        <ProfileDrawer
+          isOpen={profileOpen}
+          onClose={() => setProfileOpen(false)}
+          user={user}
+          name={userName}
+          syncState={userData.syncState}
+          level={getChefRank(cookedIds.length)}
+          counts={{
+            saved: savedIds.length,
+            cooked: cookedIds.length,
+            notes: Object.values(journalMap).filter((e) => e?.note || e?.rating).length,
+            shopping: shoppingList.length,
+          }}
+          onOpenSaved={() => setSavedDrawerOpen(true)}
+          onOpenCooking={() => {
+            setPassportFocus('');
+            setPassportOpen(true);
+          }}
+          onOpenNotes={() => {
+            setPassportFocus('notes');
+            setPassportOpen(true);
+          }}
+          onOpenShopping={() => setShoppingOpen(true)}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((d) => !d)}
+          recentSearchCount={recentSearches.length}
+          onClearSearches={() => setRecentSearches([])}
+          canInstallApp={Boolean(deferredInstallPrompt) && !pwaInstalled}
+          onInstallApp={async () => {
+            if (!deferredInstallPrompt) return;
+            await deferredInstallPrompt.prompt();
+            setDeferredInstallPrompt(null);
+          }}
+          onUpdateName={auth.updateName}
+          onSignOut={handleSignOut}
+        />
+      </Presence>
 
-      <LoginScreen
-        isOpen={login.open}
-        initialMode={login.mode}
-        reason={login.reason}
-        auth={auth}
-        onClose={cancelLogin}
-        onSuccess={finishLogin}
-      />
+      <Presence show={login.open}>
+        <LoginScreen
+          isOpen={login.open}
+          initialMode={login.mode}
+          reason={login.reason}
+          auth={auth}
+          onClose={cancelLogin}
+          onSuccess={finishLogin}
+        />
+      </Presence>
 
       <InstallPwaBanner
         deferredPrompt={deferredInstallPrompt}
@@ -1028,16 +1045,19 @@ export default function App() {
       />
 
       {/* Floating Back to Top Button (hidden while the save toast is up) */}
-      {showBackToTop && !saveToast && (
+      <Reveal
+        show={showBackToTop && !saveToast}
+        className="anim-toast fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30"
+      >
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
           aria-label="Back to top"
-          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 p-3 rounded-full bg-charcoal dark:bg-saffron text-cream shadow-lg hover:scale-105 transition-transform cursor-pointer border border-saffron/40"
+          className="p-3 rounded-full bg-charcoal dark:bg-saffron text-cream shadow-lg hover:scale-105 transition-transform cursor-pointer border border-saffron/40"
         >
           <ArrowUp className="w-5 h-5" />
         </button>
-      )}
+      </Reveal>
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { useRef } from 'react';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useMotionState } from './Presence';
 import { useDialog, useSwipeToClose } from '../hooks/useDialog';
 import { Bookmark, Play, Trash2, X } from 'lucide-react';
 import { youtubeThumb } from '../utils/thumbnails';
@@ -13,15 +15,17 @@ export default function SavedVideosDrawer({
   onRemoveSaved,
 }) {
   const dialogRef = useRef(null);
+  const motion = useMotionState();
+  useScrollLock(isOpen);
   useDialog({ isOpen, onClose, containerRef: dialogRef, closeOnEscape: true });
   useSwipeToClose({ isOpen, onClose, panelRef: dialogRef, direction: 'right' });
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div data-motion={motion} className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-espresso/55 backdrop-blur-xs"
+        className="anim-backdrop fixed inset-0 bg-espresso/55"
         onClick={onClose}
       />
 
@@ -30,7 +34,7 @@ export default function SavedVideosDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Saved Biryani Videos"
-        className="relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
+        className="anim-drawer relative z-10 w-full max-w-md bg-cream dark:bg-espresso border-l border-sand dark:border-umber h-full flex flex-col shadow-2xl"
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
