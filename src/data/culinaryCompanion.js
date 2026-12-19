@@ -193,8 +193,9 @@ const GROUP_MARINADE = 'Protein & marinade';
 const GROUP_RICE = 'Rice & dum';
 const GROUP_FINISH = 'Finish & garnish';
 
+// Title and description only: the labels 'Ambur / Dindigul' and 'Vegetarian / Jackfruit' each name two things
 function videoText(video) {
-  return `${video?.title || ''} ${video?.description || ''} ${video?.region || ''} ${video?.protein || ''}`.toLowerCase();
+  return `${video?.title || ''} ${video?.description || ''}`.toLowerCase();
 }
 
 function detectRecipeStyle(video) {
@@ -213,7 +214,9 @@ function detectRecipeStyle(video) {
   }
   if (/\b(matka|clay pot|earthen)\b/.test(text)) return 'matka';
   if (/\b(kathal|jackfruit)\b/.test(text)) return 'kathal';
-  if (/\b(subz|paneer handi|vegetable dum|veg dum)\b/.test(text)) return 'subz';
+  if (/\b(subz|paneer handi|vegetable dum|veg dum)\b/.test(text) || video?.protein === 'Vegetarian / Jackfruit') {
+    return 'subz';
+  }
   if (
     /\b(lucknow|lucknowi|awadhi|awadh|pukki|pakki|yakhni|potli)\b/.test(text) ||
     region === 'Lucknowi'
@@ -609,10 +612,22 @@ function timersFor(style, kind) {
   ];
 }
 
+/** The video says the meat is cooked before layering (pakke gosht), not put in raw (kachchi). */
+export function usesCookedMeat(video) {
+  const text = videoText(video);
+  return /\b(pakk[ei]|cooked meat)\b/.test(text) && !/\bka[ck]?chch?i\b/.test(text);
+}
+
 export function getCookAlongForVideo(video) {
   const style = detectRecipeStyle(video);
   const kind = proteinKind(video, style);
-  const copy = RECIPE_COPY[style] || RECIPE_COPY.hyderabadi;
+  const copy =
+    style === 'hyderabadi' && usesCookedMeat(video)
+      ? {
+          name: 'Hyderabadi Dum Biryani (cooked meat)',
+          note: 'The meat is cooked first, then layered with half-cooked rice and kept on low heat.',
+        }
+      : RECIPE_COPY[style] || RECIPE_COPY.hyderabadi;
   const isHomeRecipe = video?.category === 'Recipes' || video?.category === 'Cooking Techniques';
 
   return {
@@ -620,7 +635,7 @@ export function getCookAlongForVideo(video) {
     recipeName: copy.name,
     recipeNote: copy.note,
     generatedFor: isHomeRecipe
-      ? 'Amounts written for this recipe'
+      ? 'Usual home amounts for this style of biryani'
       : 'Home-kitchen amounts for the biryani in this video',
     ingredients: buildIngredients(style, kind),
     timers: timersFor(style, kind),

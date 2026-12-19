@@ -61,8 +61,20 @@ export const DURATION_FILTERS = [
   { id: 'masterclass', label: 'Long (30 min+)' },
 ];
 
+/** A title that teaches cooking, even if it names a restaurant ("Bawarchi style biryani recipe"). */
+export function isRecipeTitle(title = '') {
+  return (
+    /\b(recipe|recipes|how to (make|cook)|at home|homemade|(restaurant|hotel|street|bawarchi)[ -]style)\b/i.test(title) ||
+    /रेसिपी|बनाने|बनाएं|घर पर/.test(title)
+  );
+}
+
 export function detectCategory(title = '', description = '', channel = '') {
   const text = `${title} ${description} ${channel}`.toLowerCase();
+
+  if (isRecipeTitle(title)) {
+    return /\b(technique|masterclass|tips|mistakes)\b/i.test(title) ? 'Cooking Techniques' : 'Recipes';
+  }
 
   if (
     /\b(documentary|history|raja rasoi|eater|bbc|explained|origins|century|heritage film|story of)\b/.test(

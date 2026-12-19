@@ -3,7 +3,7 @@
 // doneness guides. Built from the same style/protein detection and timers
 // as the cook-along panel, so every view agrees on the method.
 
-import { getCookAlongForVideo, getRecipeProfile } from './culinaryCompanion';
+import { getCookAlongForVideo, getRecipeProfile, usesCookedMeat } from './culinaryCompanion';
 
 const PROTEIN_NAMES = {
   mutton: 'mutton',
@@ -23,11 +23,11 @@ const PROTEIN_NAMES = {
  * - onepot: short-grain rice cooked in the masala, then sealed
  * - malabar: masala and ghee rice cooked apart, then layered
  */
-export function getCookMethod(style, kind) {
+export function getCookMethod(style, kind, precooked = false) {
   if (style === 'donne' || style === 'ambur' || style === 'dindigul') return 'onepot';
   if (style === 'malabar') return 'malabar';
   const meat = kind === 'mutton' || kind === 'beef' || kind === 'chicken' || kind === 'egg-chicken';
-  if ((style === 'hyderabadi' || style === 'matka') && meat) return 'kachchi';
+  if ((style === 'hyderabadi' || style === 'matka') && meat && !precooked) return 'kachchi';
   return 'pakki';
 }
 
@@ -123,7 +123,7 @@ export function getPotLayers(method, style) {
 export function getCookPlan(video) {
   const { style, kind } = getRecipeProfile(video);
   const cookAlong = getCookAlongForVideo(video);
-  const method = getCookMethod(style, kind);
+  const method = getCookMethod(style, kind, usesCookedMeat(video));
   const protein = PROTEIN_NAMES[kind] || 'meat';
   const timerSec = (id, fallback) =>
     cookAlong.timers.find((t) => t.id === id)?.seconds ?? fallback;

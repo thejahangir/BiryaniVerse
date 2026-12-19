@@ -2,12 +2,13 @@ import { mockBiryaniVideos } from '../data/mockBiryaniVideos.js';
 import {
   enrichVideoRecord,
   getNormalizedTitleKey,
+  isRecipeTitle,
 } from '../utils/videoEnrichment.js';
 
 export const VIDEOS_PER_PAGE = 12;
 const LIVE_TIMEOUT_MS = 7500; // our /api/yt-search function (may cold-start + retry)
 const MAX_DURATION_SECONDS = 10800; // Exclude raw multi-hour livestreams
-const CACHE_PREFIX = 'biryaniverse_yt_v5:';
+const CACHE_PREFIX = 'biryaniverse_yt_v6:';
 
 const CATEGORY_QUERY_POOLS = {
   'Regional Styles': [
@@ -77,7 +78,8 @@ function applyCategoryContext(item, categoryContext) {
   if (categoryContext === 'Cooking Techniques') {
     return { ...enriched, category: 'Cooking Techniques' };
   }
-  if (categoryContext === 'Street Food & Reviews') {
+  // A recipe that turns up in an eatery search stays a recipe
+  if (categoryContext === 'Street Food & Reviews' && !isRecipeTitle(item.title)) {
     return { ...enriched, category: 'Street Food & Reviews' };
   }
   return enriched;

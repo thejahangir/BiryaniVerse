@@ -66,6 +66,7 @@ export default function BrowseMenu({
   activeCategory,
   onCategoryChange,
   videos,
+  canCountAsk = true,
   onAskShow,
   pantryActive = false,
   onOpenPantryMatcher,
@@ -87,6 +88,7 @@ export default function BrowseMenu({
 
       <AskForBiryani
         videos={videos}
+        canCount={canCountAsk}
         onShow={onAskShow}
         pantryActive={pantryActive}
         onOpenPantryMatcher={onOpenPantryMatcher}

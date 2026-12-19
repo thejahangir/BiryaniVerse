@@ -46,6 +46,7 @@ function ToolLink({ icon: Icon, active, onClick, children }) {
  */
 export default function AskForBiryani({
   videos,
+  canCount = true, // false while another tab's videos are loaded
   onShow,
   pantryActive = false,
   onOpenPantryMatcher,
@@ -55,8 +56,8 @@ export default function AskForBiryani({
   const [cookTime, setCookTime] = useState('180');
   const [taste, setTaste] = useState('spicy');
   const count = useMemo(
-    () => videos.filter((v) => matchesCooking(v, cookTime, taste)).length,
-    [videos, cookTime, taste]
+    () => (canCount ? videos.filter((v) => matchesCooking(v, cookTime, taste)).length : null),
+    [videos, canCount, cookTime, taste]
   );
 
   return (
@@ -94,7 +95,7 @@ export default function AskForBiryani({
               </>
             )}
           </span>
-          {count > 0 && (
+          {count !== 0 && (
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           )}
         </button>

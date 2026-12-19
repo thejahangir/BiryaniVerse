@@ -31,6 +31,7 @@ export function tasteLabel(value) {
 export function matchesCooking(video, cookTime, taste) {
   if (!cookTime && !taste) return true;
   if (video.category !== 'Recipes' && video.category !== 'Cooking Techniques') return false;
+  if (video.durationSeconds < 60) return false; // clips too short to cook from
   if (cookTime && cookTime !== 'any' && getCookPlan(video).totalMinutes > Number(cookTime)) return false;
   if (taste && taste !== 'any' && describeHeat(getFlavourProfile(video).heat) !== tasteLabel(taste)) return false;
   return true;

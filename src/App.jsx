@@ -538,7 +538,7 @@ export default function App() {
   const dailySpotlightPool = useMemo(() => {
     const enrichedCurated = mockBiryaniVideos.map(enrichVideoRecord);
     const topPool = enrichedCurated.filter(
-      (v) => v.isViral || v.isTrending || v.category === 'Documentaries'
+      (v) => v.isTrending && v.durationSeconds >= 120
     );
     return topPool.length > 0 ? topPool : enrichedCurated;
   }, []);
@@ -684,6 +684,7 @@ export default function App() {
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
           videos={videos}
+          canCountAsk={activeCategory === 'All'}
           onAskShow={showAskedBiryanis}
           pantryActive={pantryActive}
           onOpenPantryMatcher={() => setPantryOpen(true)}
