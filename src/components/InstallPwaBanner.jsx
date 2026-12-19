@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Download, PlusSquare, Share, X } from 'lucide-react';
 import { Reveal } from './Presence';
-import { isIos, isStandaloneMode } from '../utils/install';
+import { DISMISS_STORAGE_KEY, dismissInstallBanner, isIos, isStandaloneMode } from '../utils/install';
 import bvIco from '../assets/img/bv-ico.png';
 
-const DISMISS_STORAGE_KEY = 'biryaniverse_pwa_dismissed_at';
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isMobileViewportOrUa() {
@@ -52,11 +51,7 @@ export default function InstallPwaBanner({
 
   const handleDismiss = () => {
     setVisible(false);
-    try {
-      localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
-    } catch {
-      // Ignore
-    }
+    dismissInstallBanner();
   };
 
   const handleInstallClick = async () => {

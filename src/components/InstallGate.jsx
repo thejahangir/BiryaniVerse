@@ -15,9 +15,10 @@ import {
   Zap,
 } from 'lucide-react';
 import bvIco from '../assets/img/bv-ico.png';
-import { chromeLink, isInAppBrowser, isIos, isIosChrome, mustInstall } from '../utils/install';
+import { chromeLink, dismissInstallBanner, isInAppBrowser, isIos, isIosChrome, mustInstall } from '../utils/install';
 
 const INSTALLED_KEY = 'biryaniverse_app_installed';
+const SKIPPED_KEY = 'biryaniverse_install_skipped'; // until the tab is closed
 const WAIT_FOR_PROMPT_MS = 4000;
 
 const BENEFITS = [
@@ -112,7 +113,7 @@ function CopyLinkButton() {
 }
 
 /** The full-screen "install the app" page phones see instead of the website. */
-function InstallScreen() {
+function InstallScreen({ onSkip }) {
   const [prompt, setPrompt] = useState(null);
   const [waiting, setWaiting] = useState(!isIos && !isInAppBrowser);
   const [installing, setInstalling] = useState(false);
@@ -218,7 +219,16 @@ function InstallScreen() {
   }
 
   return (
-    <main className="min-h-dvh flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <main className="relative min-h-dvh flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* Small on purpose, but the area to tap is finger-sized */}
+      <button
+        type="button"
+        onClick={() => onSkip(prompt)}
+        className="absolute right-1 top-[env(safe-area-inset-top)] min-w-11 min-h-11 px-3 text-xs cursor-pointer"
+      >
+        Skip
+      </button>
+
       <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center gap-6">
         <div className="text-center">
           <img
@@ -249,8 +259,35 @@ function InstallScreen() {
   );
 }
 
-/** Shows the website, or the install page on a phone browser. */
+function wasSkipped() {
+  try {
+    return sessionStorage.getItem(SKIPPED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Shows the website, or the install page on a phone browser until it is skipped. */
 export default function InstallGate({ children }) {
-  const [blocked] = useState(mustInstall);
-  return blocked ? <InstallScreen /> : children;
+  const [blocked, setBlocked] = useState(() => mustInstall() && !wasSkipped());
+  const [unusedPrompt, setUnusedPrompt] = useState(null);
+
+  // Hand the browser's install offer to the site, for "Install" in the profile
+  useEffect(() => {
+    if (!blocked && unusedPrompt) window.dispatchEvent(unusedPrompt);
+  }, [blocked, unusedPrompt]);
+
+  if (!blocked) return children;
+
+  const skip = (prompt) => {
+    try {
+      sessionStorage.setItem(SKIPPED_KEY, '1');
+    } catch {
+      // Storage blocked: the page shows again after a reload
+    }
+    dismissInstallBanner(); // they have just said no
+    setUnusedPrompt(prompt);
+    setBlocked(false);
+  };
+  return <InstallScreen onSkip={skip} />;
 }

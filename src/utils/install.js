@@ -42,3 +42,14 @@ export function chromeLink() {
   const { host, pathname, search } = window.location;
   return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`;
 }
+
+export const DISMISS_STORAGE_KEY = 'biryaniverse_pwa_dismissed_at';
+
+/** Keeps the small install banner away for a week. */
+export function dismissInstallBanner() {
+  try {
+    localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
+  } catch {
+    // Storage blocked
+  }
+}
