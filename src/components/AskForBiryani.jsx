@@ -10,7 +10,7 @@ function WordSelect({ label, value, options, onChange }) {
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none [field-sizing:content] max-w-full h-10 pl-3 pr-8 rounded-xl bg-white dark:bg-charcoal border-2 border-saffron/50 hover:border-saffron text-saffron-ink dark:text-saffron font-bold cursor-pointer"
+        className="appearance-none [field-sizing:content] max-w-full h-10 pl-2 pr-5 sm:pl-3 sm:pr-8 rounded-xl bg-white dark:bg-charcoal border-2 border-saffron/50 hover:border-saffron text-saffron-ink dark:text-saffron font-bold cursor-pointer"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} className="bg-white text-charcoal dark:bg-charcoal dark:text-cream">
@@ -18,7 +18,7 @@ function WordSelect({ label, value, options, onChange }) {
           </option>
         ))}
       </select>
-      <ChevronDown className="absolute right-2.5 w-4 h-4 text-saffron pointer-events-none" aria-hidden="true" />
+      <ChevronDown className="absolute right-1 sm:right-2.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-saffron pointer-events-none" aria-hidden="true" />
     </span>
   );
 }
@@ -40,7 +40,7 @@ function ToolLink({ icon: Icon, active, onClick, children }) {
 
 /**
  * "Not sure what to make?" asked as one sentence. The answer filters the feed
- * by real cooking time and spice; the three kitchen tools are links below.
+ * by real cooking time and spice; the three kitchen tools are links below on wider screens.
  */
 export default function AskForBiryani({
   videos,
@@ -60,7 +60,7 @@ export default function AskForBiryani({
   return (
     <section
       aria-labelledby="ask-heading"
-      className="rounded-3xl border border-saffron/35 bg-gradient-to-br from-saffron/15 to-saffron/5 px-4 py-4 sm:px-5"
+      className="rounded-2xl sm:rounded-3xl border border-saffron/35 bg-gradient-to-br from-saffron/15 to-saffron/5 p-3 sm:px-5 sm:py-3.5"
     >
       <h2 id="ask-heading" className="text-sm font-semibold text-charcoal dark:text-cream">
         Not sure what to make?
@@ -71,12 +71,14 @@ export default function AskForBiryani({
           e.preventDefault();
           onShow({ cookTime, taste });
         }}
-        className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-3"
+        className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2"
       >
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-2 text-lg font-bold text-charcoal dark:text-cream">
+        <p className="flex flex-wrap items-center gap-x-1 gap-y-2 sm:gap-x-2 text-base sm:text-lg font-bold text-charcoal dark:text-cream">
           I have
           <WordSelect label="How much time do you have?" value={cookTime} options={COOK_TIME_OPTIONS} onChange={setCookTime} />
-          and I like it
+          <span>
+            <span className="sm:hidden">&amp;</span><span className="hidden sm:inline">and I</span> like it
+          </span>
           <WordSelect label="How spicy?" value={taste} options={TASTE_OPTIONS} onChange={setTaste} />
         </p>
         <button
@@ -93,7 +95,8 @@ export default function AskForBiryani({
         </button>
       </form>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-5">
+      {/* Phones have these three in the bottom bar (MobileBottomNav) */}
+      <div className="mt-1 hidden md:flex flex-wrap items-center gap-x-5">
         <ToolLink icon={ChefHat} active={pantryActive} onClick={onOpenPantryMatcher}>
           Use what I have at home
         </ToolLink>

@@ -15,7 +15,7 @@ export const COOK_TIME_OPTIONS = [
 ];
 export const TASTE_OPTIONS = [
   { value: 'mild', label: 'mild', heat: 'Mild' },
-  { value: 'medium', label: 'medium spicy', heat: 'Medium spicy' },
+  { value: 'medium', label: 'medium', heat: 'Medium spicy' },
   { value: 'spicy', label: 'spicy', heat: 'Spicy' },
   { value: 'any', label: 'any way' },
 ];
