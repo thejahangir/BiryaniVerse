@@ -6,9 +6,9 @@ import AskForBiryani from './AskForBiryani';
 // `zoom`/`focus` crop the frame so the subject fills the circle.
 const PLATES = [
   { id: 'All', label: 'All', frame: 'W4i8TBbo4nM/mq1' },
-  { id: 'Regional Styles', label: 'By region', frame: 'Dsyq7s0_uOU/mq1' },
-  { id: 'Cooking Techniques', label: 'Cooking tips', frame: 'SbWGXcZTYzg/mq1' },
-  { id: 'Street Food & Reviews', label: 'Famous shops', frame: '1PBMdOGIGcU/mq2' },
+  { id: 'Regional Styles', label: 'Regions', frame: 'Dsyq7s0_uOU/mq1' },
+  { id: 'Cooking Techniques', label: 'Tips', frame: 'SbWGXcZTYzg/mq1' },
+  { id: 'Street Food & Reviews', label: 'Shops', frame: '1PBMdOGIGcU/mq2' },
   { id: 'Documentaries', label: 'Stories', frame: 'prG1p2OH_OM/mq2', zoom: 1.35, focus: '50% 15%' },
 ];
 

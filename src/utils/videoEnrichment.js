@@ -10,10 +10,10 @@ export const CATEGORIES = [
 export const CATEGORY_LABELS = {
   All: 'All',
   Recipes: 'Recipes',
-  'Regional Styles': 'By region',
-  'Cooking Techniques': 'Cooking tips',
-  'Street Food & Reviews': 'Famous shops',
-  Documentaries: 'Stories & history',
+  'Regional Styles': 'Regions',
+  'Cooking Techniques': 'Tips',
+  'Street Food & Reviews': 'Shops',
+  Documentaries: 'Stories',
 };
 export const categoryLabel = (c) => CATEGORY_LABELS[c] || c;
 
