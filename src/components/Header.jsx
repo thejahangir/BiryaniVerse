@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChefHat,
   Clock,
-  Map,
-  Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -12,7 +9,7 @@ import {
 } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
 import { POPULAR_SEARCH_SUGGESTIONS } from '../data/culinaryCompanion';
-import { CATEGORIES, categoryLabel } from '../utils/videoEnrichment';
+import { categoryLabel } from '../utils/videoEnrichment';
 import NotificationBell from './NotificationBell';
 
 export default function Header({
@@ -27,10 +24,6 @@ export default function Header({
   userName = '',
   isLoggedIn = false,
   onOpenProfile,
-  onOpenAtlas,
-  onOpenPantryMatcher,
-  onOpenDuel,
-  pantryActive = false,
   notifications,
   readNotificationIds,
   onMarkAllNotificationsRead,
@@ -107,10 +100,10 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => onCategoryChange('All')}
-                title="Clear active section"
-                className="md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-bold bg-saffron/15 text-saffron-ink dark:text-saffron truncate max-w-[110px] cursor-pointer"
+                title="Show all videos"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold bg-saffron/15 text-saffron-ink dark:text-saffron truncate max-w-[140px] md:max-w-none cursor-pointer"
               >
-                <span className="truncate">{activeCategory}</span>
+                <span className="truncate">{categoryLabel(activeCategory)}</span>
                 <X className="w-2.5 h-2.5 shrink-0" />
               </button>
             )}
@@ -210,8 +203,28 @@ export default function Header({
             )}
           </div>
 
-          {/* Right Controls: Bell, Profile / Log in (theme lives in My profile) */}
+          {/* Right Controls: Filters, Bell, Profile / Log in (theme lives in My profile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenFilters}
+              aria-label="Open filters panel"
+              title="Filter and sort videos"
+              className={`relative hidden md:inline-flex items-center gap-1.5 px-3.5 h-10 rounded-full text-sm font-semibold border transition-colors shrink-0 cursor-pointer ${
+                activeFilterCount > 0
+                  ? 'border-saffron bg-saffron/15 text-saffron-ink dark:text-saffron'
+                  : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-saffron" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-xs font-bold bg-saffron text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
             <NotificationBell
               notifications={notifications}
               readIds={readNotificationIds}
@@ -292,87 +305,6 @@ export default function Header({
           </button>
         </div>
 
-        {/* Desktop Category Tabs + Atlas / Kitchen Matcher / Filters */}
-        <div className="hidden md:flex items-center justify-between gap-2 -mb-px">
-          <nav
-            aria-label="Biryani categories"
-            className="flex items-center gap-2 flex-1"
-          >
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => onCategoryChange(category)}
-                  className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'border-saffron text-saffron-ink dark:text-saffron'
-                      : 'border-transparent text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
-                  }`}
-                >
-                  {categoryLabel(category)}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-1.5 mb-1 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenAtlas}
-              title="Biryani map of India: tap a city to see its biryani"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf transition-colors cursor-pointer"
-            >
-              <Map className="w-3.5 h-3.5 text-leaf dark:text-leaf-light" />
-              <span className="hidden lg:inline">Biryani map</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenDuel}
-              title="Can't decide? Compare two biryanis and pick one"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-            >
-              <Scale className="w-3.5 h-3.5 text-saffron" />
-              <span className="hidden lg:inline">Help me choose</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenPantryMatcher}
-              title="Tell us what you have at home and we'll suggest a biryani"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
-                pantryActive
-                  ? 'border-leaf bg-leaf/15 text-leaf dark:text-leaf-light'
-                  : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-leaf'
-              }`}
-            >
-              <ChefHat className="w-3.5 h-3.5 text-saffron" />
-              <span className="hidden lg:inline">What can I cook?</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenFilters}
-              aria-label="Open filters panel"
-              title="Filter & Display Options"
-              className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors shrink-0 cursor-pointer ${
-                activeFilterCount > 0
-                  ? 'border-saffron bg-saffron/15 text-saffron-ink dark:text-saffron'
-                  : 'border-sand dark:border-umber-light bg-white dark:bg-charcoal text-charcoal dark:text-cream hover:border-saffron'
-              }`}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-saffron" />
-              <span>Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-xs font-bold bg-saffron text-white">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import BiryaniAtlasModal from './components/BiryaniAtlasModal';
+import BrowseMenu from './components/BrowseMenu';
 import BiryaniPassportDrawer, { getChefRank } from './components/BiryaniPassportDrawer';
 import FilterPanel from './components/FilterPanel';
 import Footer from './components/Footer';
@@ -9,7 +10,6 @@ import HeroSpotlight from './components/HeroSpotlight';
 import InstallPwaBanner from './components/InstallPwaBanner';
 import LoginScreen from './components/LoginScreen';
 import MobileBottomNav from './components/MobileBottomNav';
-import MobileCategoryBento from './components/MobileCategoryBento';
 import PantryMatcherModal from './components/PantryMatcherModal';
 import ProfileDrawer from './components/ProfileDrawer';
 import QuickFilterBar from './components/QuickFilterBar';
@@ -627,10 +627,6 @@ export default function App() {
         isLoggedIn={Boolean(user)}
         userName={userName}
         onOpenProfile={openProfile}
-        onOpenAtlas={() => setAtlasOpen(true)}
-        onOpenPantryMatcher={() => setPantryOpen(true)}
-        onOpenDuel={() => setDuelOpen(true)}
-        pantryActive={pantryActive}
         notifications={viralNotifications}
         readNotificationIds={readAlertIds}
         onMarkAllNotificationsRead={() =>
@@ -654,10 +650,14 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-7">
-        {/* Clean Mobile Bento Category Switcher (scrolls naturally, zero sticky header bloat) */}
-        <MobileCategoryBento
+        {/* What to watch (photo plates) and kitchen tools (cards) */}
+        <BrowseMenu
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
+          pantryActive={pantryActive}
+          onOpenPantryMatcher={() => setPantryOpen(true)}
+          onOpenDuel={() => setDuelOpen(true)}
+          onOpenAtlas={() => setAtlasOpen(true)}
         />
 
         <QuickFilterBar
