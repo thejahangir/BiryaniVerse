@@ -39,7 +39,7 @@ export default function SavedVideosDrawer({
               <h2 className="text-xl font-bold text-charcoal dark:text-cream">
                 Saved videos
               </h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 {savedVideos.length} saved
               </p>
             </div>
@@ -99,18 +99,18 @@ export default function SavedVideosDrawer({
                       className="w-full h-full object-cover"
                     />
                     {isWatched && (
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-leaf text-white">
+                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-xs font-bold bg-leaf text-white">
                         Watched
                       </span>
                     )}
-                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-espresso/85 text-white">
+                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-xs font-bold tabular-nums bg-espresso/85 text-white">
                       {video.durationFormatted}
                     </span>
                   </button>
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
+                      <span className="text-sm font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
                         {video.region} • {categoryLabel(video.category)}
                       </span>
                       <button
@@ -128,7 +128,7 @@ export default function SavedVideosDrawer({
                     </div>
 
                     <div className="flex items-center justify-between pt-1.5">
-                      <span className="text-[11px] text-taupe-600 dark:text-taupe-300 truncate">
+                      <span className="text-sm text-taupe-600 dark:text-taupe-300 truncate">
                         {video.channel}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">

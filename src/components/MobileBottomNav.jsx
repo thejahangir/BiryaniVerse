@@ -1,7 +1,7 @@
 import { ChefHat, Map, Scale, UserRound } from 'lucide-react';
 
 const ITEM =
-  'relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer';
+  'relative flex flex-col px-1 whitespace-nowrap items-center justify-center gap-0.5 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer';
 
 export default function MobileBottomNav({
   pantryActive,
@@ -17,14 +17,14 @@ export default function MobileBottomNav({
       aria-label="Mobile quick tools"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-sand dark:border-umber bg-cream/95 dark:bg-espresso/95 backdrop-blur-md px-2 py-1.5"
     >
-      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <div className="flex justify-around gap-1 max-w-md mx-auto">
         <button
           type="button"
           onClick={onOpenAtlas}
           className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
           <Map className="w-4 h-4 text-leaf dark:text-leaf-light" />
-          <span className="text-[10px] font-semibold leading-none">Map</span>
+          <span className="text-xs font-semibold leading-none">Map</span>
         </button>
 
         <button
@@ -37,7 +37,7 @@ export default function MobileBottomNav({
           }`}
         >
           <ChefHat className="w-4 h-4 text-saffron" />
-          <span className="text-[10px] font-semibold leading-none">What to cook</span>
+          <span className="text-xs font-semibold leading-none">What to cook</span>
         </button>
 
         <button
@@ -46,7 +46,7 @@ export default function MobileBottomNav({
           className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
           <Scale className="w-4 h-4 text-saffron" />
-          <span className="text-[10px] font-semibold leading-none">Help me choose</span>
+          <span className="text-xs font-semibold leading-none">Help me choose</span>
         </button>
 
         <button
@@ -55,13 +55,13 @@ export default function MobileBottomNav({
           className={`${ITEM} text-taupe-800 dark:text-taupe-200 hover:text-saffron`}
         >
           {isLoggedIn ? (
-            <span className="w-5 h-5 -my-0.5 rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="w-5 h-5 -my-0.5 rounded-full bg-saffron text-white text-xs font-bold flex items-center justify-center">
               {(userName.trim()[0] || '?').toUpperCase()}
             </span>
           ) : (
             <UserRound className="w-4 h-4 text-saffron" />
           )}
-          <span className="text-[10px] font-semibold leading-none">{isLoggedIn ? 'Profile' : 'Log in'}</span>
+          <span className="text-xs font-semibold leading-none">{isLoggedIn ? 'Profile' : 'Log in'}</span>
         </button>
       </div>
     </nav>

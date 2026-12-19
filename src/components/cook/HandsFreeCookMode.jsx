@@ -298,7 +298,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
       {/* Top bar */}
       <div className="flex items-center gap-3 px-4 sm:px-8 pt-4 pb-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-saffron">
+          <p className="text-sm font-bold uppercase tracking-widest text-saffron">
             Step {idx + 1} of {steps.length}
           </p>
           <p className="text-sm text-taupe-300 truncate">{plan.recipeName}</p>
@@ -407,7 +407,7 @@ export default function HandsFreeCookMode({ open, onClose, plan }) {
       {/* Controls */}
       <div className="px-4 sm:px-8 pb-5 pt-3 border-t border-umber space-y-2">
         {(listening || voiceError) && (
-          <p className="text-center text-xs text-taupe-300" aria-live="polite">
+          <p className="text-center text-sm text-taupe-300" aria-live="polite">
             {voiceError ||
               (heard
                 ? `Heard: “${heard}”`

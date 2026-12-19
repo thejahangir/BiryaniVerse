@@ -28,7 +28,7 @@ export default function FeedFooter({
           <p className="text-sm font-semibold text-charcoal dark:text-cream">
             That&rsquo;s everything for now
           </p>
-          <p className="text-xs text-taupe-600 dark:text-taupe-300">
+          <p className="text-sm text-taupe-600 dark:text-taupe-300">
             Showing all {totalCount} videos.{' '}
             <button
               type="button"
@@ -59,7 +59,7 @@ export default function FeedFooter({
               </>
             )}
           </button>
-          <span className="text-xs text-taupe-500 dark:text-taupe-400">
+          <span className="text-sm text-taupe-500 dark:text-taupe-400">
             Showing {visibleCount} of {totalCount} videos
           </span>
         </>

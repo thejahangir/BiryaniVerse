@@ -46,8 +46,8 @@ function Row({ icon: Icon, tone = 'saffron', label, detail, count, onClick }) {
         <Icon className="w-5 h-5" aria-hidden="true" />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[15px] font-bold text-charcoal dark:text-cream">{label}</span>
-        {detail && <span className="block text-xs text-taupe-600 dark:text-taupe-300 truncate">{detail}</span>}
+        <span className="block text-sm font-bold text-charcoal dark:text-cream">{label}</span>
+        {detail && <span className="block text-sm text-taupe-600 dark:text-taupe-300 leading-snug">{detail}</span>}
       </span>
       {count !== undefined && (
         <span className="min-w-[28px] h-7 px-2 rounded-full bg-cream dark:bg-espresso border border-sand dark:border-umber text-sm font-bold text-charcoal dark:text-cream flex items-center justify-center tabular-nums">
@@ -161,7 +161,7 @@ export default function ProfileDrawer({
                       aria-label="Your name"
                       autoComplete="name"
                       autoFocus
-                      className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-cream dark:bg-espresso border border-sand dark:border-umber-light text-[15px] text-charcoal dark:text-cream focus:outline-none focus:ring-2 focus:ring-saffron/50"
+                      className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-cream dark:bg-espresso border border-sand dark:border-umber-light text-sm text-charcoal dark:text-cream focus:outline-none focus:ring-2 focus:ring-saffron/50"
                     />
                     <button
                       type="submit"
@@ -191,7 +191,7 @@ export default function ProfileDrawer({
                 )}
                 <p className="text-sm text-taupe-600 dark:text-taupe-300 truncate">{user.email}</p>
                 {level && (
-                  <p className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-leaf dark:text-leaf-light">
+                  <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-leaf dark:text-leaf-light">
                     <Award className="w-3.5 h-3.5" aria-hidden="true" /> {level}
                   </p>
                 )}
@@ -199,7 +199,7 @@ export default function ProfileDrawer({
             </div>
             {nameError && <p className="mt-2 text-sm font-semibold text-red-700 dark:text-red-300">{nameError}</p>}
             {sync && (
-              <p className="mt-3 pt-3 border-t border-sand dark:border-umber flex items-center gap-2 text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="mt-3 pt-3 border-t border-sand dark:border-umber flex items-center gap-2 text-sm text-taupe-600 dark:text-taupe-300">
                 <sync.icon className={`w-3.5 h-3.5 shrink-0 ${sync.spin ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span role="status">{sync.text}</span>
               </p>
@@ -208,7 +208,7 @@ export default function ProfileDrawer({
 
           {/* My things */}
           <section>
-            <h3 className="px-1 mb-2 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
+            <h3 className="px-1 mb-2 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
               My things
             </h3>
             <div className="rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden divide-y divide-sand dark:divide-umber">
@@ -247,7 +247,7 @@ export default function ProfileDrawer({
 
           {/* Settings */}
           <section>
-            <h3 className="px-1 mb-2 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
+            <h3 className="px-1 mb-2 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
               Settings
             </h3>
             <div className="rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber overflow-hidden divide-y divide-sand dark:divide-umber">
@@ -263,7 +263,7 @@ export default function ProfileDrawer({
                 ) : (
                   <Moon className="w-5 h-5 text-taupe-700 dark:text-taupe-300" aria-hidden="true" />
                 )}
-                <span className="flex-1 text-[15px] font-semibold text-charcoal dark:text-cream">Dark screen</span>
+                <span className="flex-1 text-sm font-semibold text-charcoal dark:text-cream">Dark screen</span>
                 <span
                   aria-hidden="true"
                   className={`w-11 h-6 rounded-full p-0.5 transition-colors ${darkMode ? 'bg-saffron' : 'bg-sand dark:bg-umber'}`}
@@ -280,10 +280,10 @@ export default function ProfileDrawer({
                 className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left hover:bg-sand/40 dark:hover:bg-umber/40 disabled:opacity-50 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
               >
                 <History className="w-5 h-5 text-taupe-700 dark:text-taupe-300" aria-hidden="true" />
-                <span className="flex-1 text-[15px] font-semibold text-charcoal dark:text-cream">
+                <span className="flex-1 text-sm font-semibold text-charcoal dark:text-cream">
                   Clear search history
                 </span>
-                <span className="text-xs text-taupe-600 dark:text-taupe-300">
+                <span className="text-sm text-taupe-600 dark:text-taupe-300">
                   {recentSearchCount ? `${recentSearchCount} saved` : 'Empty'}
                 </span>
               </button>
@@ -294,7 +294,7 @@ export default function ProfileDrawer({
                   className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left hover:bg-sand/40 dark:hover:bg-umber/40 cursor-pointer"
                 >
                   <Download className="w-5 h-5 text-saffron" aria-hidden="true" />
-                  <span className="flex-1 text-[15px] font-semibold text-charcoal dark:text-cream">
+                  <span className="flex-1 text-sm font-semibold text-charcoal dark:text-cream">
                     Add app to home screen
                   </span>
                 </button>

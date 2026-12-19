@@ -133,7 +133,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
               <h2 className="text-xl font-bold text-charcoal dark:text-cream">
                 What can I cook?
               </h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 Tell us what you have at home and we will suggest a biryani
               </p>
             </div>
@@ -153,7 +153,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
           {/* Pantry Selectors */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Wheat className="w-3.5 h-3.5 text-saffron" />
                 Which rice do you have?
               </span>
@@ -167,7 +167,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                     key={opt.id}
                     type="button"
                     onClick={() => setRice(opt.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer transition-colors ${
                       rice === opt.id
                         ? 'bg-saffron text-white'
                         : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200'
@@ -180,7 +180,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             </div>
 
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Flame className="w-3.5 h-3.5 text-saffron" />
                 Which pot do you have?
               </span>
@@ -193,7 +193,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                     key={opt.id}
                     type="button"
                     onClick={() => setCookware(opt.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer transition-colors ${
                       cookware === opt.id
                         ? 'bg-saffron text-white'
                         : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200'
@@ -206,7 +206,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             </div>
 
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Clock className="w-3.5 h-3.5 text-leaf" />
                 How much time do you have?
               </span>
@@ -219,7 +219,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                     key={opt.id}
                     type="button"
                     onClick={() => setTimeBudget(opt.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer transition-colors ${
                       timeBudget === opt.id
                         ? 'bg-leaf text-white'
                         : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200'
@@ -232,7 +232,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
             </div>
 
             <div className="p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
                 <Sparkles className="w-3.5 h-3.5 text-saffron" />
                 Do you have saffron and kewra?
               </span>
@@ -245,7 +245,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                     key={opt.id}
                     type="button"
                     onClick={() => setAromatics(opt.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer transition-colors ${
                       aromatics === opt.id
                         ? 'bg-leaf text-white'
                         : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200'
@@ -273,7 +273,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                   <h4 className="text-base font-bold text-charcoal dark:text-cream">
                     {rec.title}
                   </h4>
-                  <p className="text-xs text-taupe-700 dark:text-taupe-200 mt-0.5">
+                  <p className="text-sm text-taupe-700 dark:text-taupe-200 mt-0.5">
                     {rec.reason}
                   </p>
                 </div>
@@ -284,7 +284,7 @@ export default function PantryMatcherModal({ isOpen, onClose, onApplyMatch }) {
                     onApplyMatch(rec);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white shrink-0 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shrink-0 transition-colors cursor-pointer"
                 >
                   Show videos
                   <ArrowRight className="w-3.5 h-3.5" />

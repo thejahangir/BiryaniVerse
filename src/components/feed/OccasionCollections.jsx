@@ -21,7 +21,7 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
         <h2 id="occasions-heading" className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream">
           Cook for the occasion
         </h2>
-        <span className="text-xs text-taupe-600 dark:text-taupe-300">Changes with the season</span>
+        <span className="text-sm text-taupe-600 dark:text-taupe-300">Changes with the season</span>
       </div>
       <div className="-mx-4 sm:mx-0 flex gap-3 overflow-x-auto px-4 sm:px-0 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {occasions.map((o) => {
@@ -51,7 +51,7 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     active
                       ? 'bg-white/20 text-white'
                       : inSeason
@@ -65,10 +65,10 @@ export default function OccasionCollections({ videos, activeId, onSelect }) {
               <h3 className={`mt-2.5 text-base font-bold ${active ? 'text-white' : 'text-charcoal dark:text-cream'}`}>
                 {o.title}
               </h3>
-              <p className={`text-xs leading-snug mt-0.5 ${active ? 'text-white/90' : 'text-taupe-600 dark:text-taupe-300'}`}>
+              <p className={`text-sm leading-snug mt-0.5 ${active ? 'text-white/90' : 'text-taupe-600 dark:text-taupe-300'}`}>
                 {o.blurb}
               </p>
-              <p className={`mt-2 flex items-center gap-2 text-[11px] font-semibold ${active ? 'text-white' : 'text-taupe-700 dark:text-taupe-200'}`}>
+              <p className={`mt-2 flex items-center gap-2 text-sm font-semibold ${active ? 'text-white' : 'text-taupe-700 dark:text-taupe-200'}`}>
                 <span>
                   {o.count} {o.count === 1 ? 'video' : 'videos'}
                 </span>

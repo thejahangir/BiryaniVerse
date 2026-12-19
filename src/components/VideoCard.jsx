@@ -50,7 +50,7 @@ function PrimaryBadge({ video, isCooked }) {
   return (
     <span
       style={badge.style}
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badge.className}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${badge.className}`}
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
       {badge.label}
@@ -64,7 +64,7 @@ function FlavourChip({ video }) {
   return (
     <span
       title={summary}
-      className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-taupe-600 dark:text-taupe-300"
+      className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-taupe-600 dark:text-taupe-300"
     >
       <FlavourRadar profile={profile} size={22} compact />
       {describeHeat(profile.heat)}
@@ -115,11 +115,11 @@ function Thumbnail({ video, isWatched, onWatch, className = '', sizes }) {
         </span>
       </div>
       {isWatched && (
-        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-leaf text-white shadow-xs">
+        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded text-xs font-bold bg-leaf text-white shadow-xs">
           Watched
         </span>
       )}
-      <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold tabular-nums bg-espresso/85 text-white">
+      <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-xs font-bold tabular-nums bg-espresso/85 text-white">
         {video.durationFormatted}
       </span>
     </button>
@@ -129,7 +129,7 @@ function Thumbnail({ video, isWatched, onWatch, className = '', sizes }) {
 function CardFooter({ video, isSaved, onToggleSave, onSelectChef, showDate = false }) {
   return (
     <div className="pt-2.5 border-t border-sand/70 dark:border-umber flex items-center justify-between gap-2">
-      <div className="min-w-0 flex items-baseline gap-1.5 text-xs">
+      <div className="min-w-0 flex items-baseline gap-1.5 text-sm">
         <button
           type="button"
           onClick={() => onSelectChef?.(video.channel)}

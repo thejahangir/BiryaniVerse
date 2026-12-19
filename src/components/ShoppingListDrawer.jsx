@@ -63,7 +63,7 @@ export default function ShoppingListDrawer({
             <ShoppingBasket className="w-5 h-5 text-saffron" />
             <div>
               <h2 className="text-xl font-bold text-charcoal dark:text-cream">Shopping list</h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 {entries.length === 0
                   ? 'Nothing added yet'
                   : `${toBuy} to buy · ${entries.length} ${entries.length === 1 ? 'recipe' : 'recipes'}`}
@@ -108,7 +108,7 @@ export default function ShoppingListDrawer({
                   <li
                     key={entry.id}
                     title={entry.title}
-                    className="inline-flex items-center gap-1 max-w-full pl-3 pr-1 py-1 rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber text-xs"
+                    className="inline-flex items-center gap-1 max-w-full pl-3 pr-1 py-1 rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber text-sm"
                   >
                     <span className="font-semibold text-charcoal dark:text-cream truncate max-w-56">
                       {entry.title.split('|')[0].trim()}
@@ -129,7 +129,7 @@ export default function ShoppingListDrawer({
               <button
                 type="button"
                 onClick={() => onSetHave(staples, !staples.every((k) => haveKeys.includes(k)))}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-leaf/60 text-xs font-bold text-leaf dark:text-leaf-light hover:bg-leaf/10 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-leaf/60 text-sm font-bold text-leaf dark:text-leaf-light hover:bg-leaf/10 cursor-pointer"
               >
                 <PackageCheck className="w-4 h-4" />
                 {staples.every((k) => haveKeys.includes(k))
@@ -139,7 +139,7 @@ export default function ShoppingListDrawer({
 
               {grouped.map(([group, groupItems]) => (
                 <section key={group} aria-label={group}>
-                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 mb-1.5">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 mb-1.5">
                     {group}
                   </h3>
                   <ul className="space-y-1">
@@ -171,7 +171,7 @@ export default function ShoppingListDrawer({
                               </strong>{' '}
                               {item.name}
                               {item.from.length > 1 && (
-                                <span className="block text-[10px] text-taupe-500 dark:text-taupe-400 no-underline">
+                                <span className="block text-sm text-taupe-500 dark:text-taupe-400 no-underline">
                                   Combined from {item.from.length} recipes
                                 </span>
                               )}

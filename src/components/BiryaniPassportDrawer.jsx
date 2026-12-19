@@ -110,7 +110,7 @@ export default function BiryaniPassportDrawer({
               <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 My cooking
               </h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 Level: <strong className="text-saffron">{rank}</strong>
               </p>
             </div>
@@ -131,7 +131,7 @@ export default function BiryaniPassportDrawer({
           <div className="p-5 rounded-2xl bg-charcoal text-cream border border-saffron/40 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10px] uppercase tracking-widest font-bold text-saffron">
+                <span className="text-sm uppercase tracking-widest font-bold text-saffron">
                   Your level
                 </span>
                 <h3 className="text-2xl font-bold">{rank}</h3>
@@ -139,7 +139,7 @@ export default function BiryaniPassportDrawer({
               <button
                 type="button"
                 onClick={handleSharePassport}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
               >
                 {copiedPassport ? (
                   <>
@@ -155,7 +155,7 @@ export default function BiryaniPassportDrawer({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="p-3 rounded-xl bg-espresso border border-umber">
                 <span className="text-taupe-300 block">Biryanis cooked</span>
                 <strong className="text-lg font-bold text-saffron">
@@ -172,7 +172,7 @@ export default function BiryaniPassportDrawer({
 
             {/* Regional Stamps */}
             <div>
-              <span className="text-[10px] uppercase tracking-wider font-bold text-taupe-300 block mb-2">
+              <span className="text-sm uppercase tracking-wider font-bold text-taupe-300 block mb-2">
                 Styles you have cooked
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -182,7 +182,7 @@ export default function BiryaniPassportDrawer({
                     <span
                       key={region}
                       style={earned ? { background: getRegionTheme(region).accent, borderColor: getRegionTheme(region).accentDark } : undefined}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                         earned ? 'text-white' : 'bg-espresso text-taupe-300 border-umber'
                       }`}
                     >
@@ -214,7 +214,7 @@ export default function BiryaniPassportDrawer({
 
             {journalEntries.length === 0 ? (
               <div className="p-6 rounded-2xl border border-dashed border-sand dark:border-umber text-center bg-white/60 dark:bg-charcoal/60">
-                <p className="text-xs sm:text-sm text-taupe-600 dark:text-taupe-300">
+                <p className="text-sm text-taupe-600 dark:text-taupe-300">
                   After you cook a biryani, open its video and tap <strong>&ldquo;Cooked it&rdquo;</strong>.
                   It will show up here with your notes.
                 </p>
@@ -231,7 +231,7 @@ export default function BiryaniPassportDrawer({
                   className="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber hover:border-saffron transition-all cursor-pointer space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-leaf/15 text-leaf dark:text-leaf-light">
                       {entry.video.region}
                     </span>
                     {entry.rating > 0 && (
@@ -255,7 +255,7 @@ export default function BiryaniPassportDrawer({
                   </h4>
 
                   {entry.note && (
-                    <p className="text-xs text-taupe-700 dark:text-taupe-200 bg-cream dark:bg-espresso p-2.5 rounded-xl border border-sand/80 dark:border-umber">
+                    <p className="text-sm text-taupe-700 dark:text-taupe-200 bg-cream dark:bg-espresso p-2.5 rounded-xl border border-sand/80 dark:border-umber">
                       &ldquo;{entry.note}&rdquo;
                     </p>
                   )}

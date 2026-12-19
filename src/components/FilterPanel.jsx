@@ -109,7 +109,7 @@ export default function FilterPanel({
               <h2 className="text-xl font-bold text-charcoal dark:text-cream leading-tight">
                 Filters
               </h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 Choose region, meat or veg, language and video length
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function FilterPanel({
           <button
             type="button"
             onClick={handleCopyShareUrl}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-800 dark:text-taupe-200 hover:text-saffron cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-taupe-800 dark:text-taupe-200 hover:text-saffron cursor-pointer"
           >
             {copiedUrl ? (
               <>
@@ -149,7 +149,7 @@ export default function FilterPanel({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-saffron hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-sm font-bold text-saffron hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Clear all
@@ -161,7 +161,7 @@ export default function FilterPanel({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Category */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+            <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
               Type of video
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -172,7 +172,7 @@ export default function FilterPanel({
                     key={category}
                     type="button"
                     onClick={() => onCategoryChange(category)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
                       active
                         ? 'bg-saffron text-white shadow-xs'
                         : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-saffron'
@@ -187,14 +187,14 @@ export default function FilterPanel({
 
           {/* Regional Style / Topic */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
+            <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2.5">
               Region or style
             </label>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => onTopicChange('')}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
                   selectedTopic === ''
                     ? 'bg-leaf text-white shadow-xs'
                     : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
@@ -209,7 +209,7 @@ export default function FilterPanel({
                     key={pill}
                     type="button"
                     onClick={() => onTopicChange(active ? '' : pill)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
                       active
                         ? 'bg-leaf text-white shadow-xs'
                         : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-leaf'
@@ -224,7 +224,7 @@ export default function FilterPanel({
 
           {/* Protein Type */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
+            <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Meat or veg
             </label>
             <CustomSelect
@@ -237,7 +237,7 @@ export default function FilterPanel({
 
           {/* Language */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
+            <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Language
             </label>
             <CustomSelect
@@ -250,7 +250,7 @@ export default function FilterPanel({
 
           {/* Duration */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
+            <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
               Video length
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -261,7 +261,7 @@ export default function FilterPanel({
                     key={d.id}
                     type="button"
                     onClick={() => onDurationChange(d.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold text-left border transition-all cursor-pointer ${
+                    className={`px-3 py-2 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer ${
                       active
                         ? 'bg-saffron/15 border-saffron text-saffron-ink dark:text-saffron'
                         : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-taupe-800 dark:text-taupe-200 hover:border-saffron/60'
@@ -277,7 +277,7 @@ export default function FilterPanel({
           {/* Sort & Layout Row */}
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-sand/70 dark:border-umber">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
+              <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
                 Sort by
               </label>
               <CustomSelect
@@ -294,7 +294,7 @@ export default function FilterPanel({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
+              <label className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-2">
                 Show as
               </label>
               <div
@@ -305,7 +305,7 @@ export default function FilterPanel({
                 <button
                   type="button"
                   onClick={() => onViewModeChange('grid')}
-                  className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                     viewMode === 'grid'
                       ? 'bg-saffron text-white'
                       : 'text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'
@@ -317,7 +317,7 @@ export default function FilterPanel({
                 <button
                   type="button"
                   onClick={() => onViewModeChange('list')}
-                  className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                     viewMode === 'list'
                       ? 'bg-saffron text-white'
                       : 'text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream'

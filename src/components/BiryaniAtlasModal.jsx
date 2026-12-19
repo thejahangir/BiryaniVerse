@@ -5,6 +5,9 @@ import { ArrowRight, Compass, MapPin, Store, Wheat, X } from 'lucide-react';
 import { ATLAS_REGIONS } from '../data/culinaryCompanion';
 import { ATLAS_OUTLINE, ATLAS_VIEWBOX } from '../data/atlasShape';
 
+// These pins sit close to a neighbour, so their names go on the left.
+const LABEL_ON_LEFT = new Set(['Bengaluru', 'Thalassery']);
+
 export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
   const [selectedPin, setSelectedPin] = useState(
     ATLAS_REGIONS.find((r) => r.id === 'hyderabad') || ATLAS_REGIONS[0]
@@ -44,16 +47,16 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
 
       <div className="relative z-10 w-full max-w-5xl rounded-3xl bg-cream dark:bg-espresso border border-sand dark:border-umber shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-leaf/15 text-leaf dark:text-leaf-light flex items-center justify-center">
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-leaf/15 text-leaf dark:text-leaf-light flex items-center justify-center">
               <Compass className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-charcoal dark:text-cream">
                 Biryani map of India
               </h2>
-              <p className="text-xs text-taupe-600 dark:text-taupe-300">
+              <p className="text-sm text-taupe-600 dark:text-taupe-300">
                 Tap a city to see its biryani, the rice it uses and where to eat it
               </p>
             </div>
@@ -63,7 +66,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
             type="button"
             onClick={onClose}
             aria-label="Close the map"
-            className="p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
+            className="shrink-0 p-2 rounded-full bg-charcoal text-cream dark:bg-umber hover:bg-saffron transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -139,9 +142,10 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                       strokeWidth="2.5"
                     />
                     <text
-                      x="11"
+                      x={LABEL_ON_LEFT.has(pin.city) ? -11 : 11}
                       y="4"
-                      className={`text-[10px] font-bold transition-colors ${
+                      textAnchor={LABEL_ON_LEFT.has(pin.city) ? 'end' : 'start'}
+                      className={`text-xs font-bold transition-colors ${
                         isSelected
                           ? 'fill-saffron-ink dark:fill-saffron'
                           : 'fill-charcoal dark:fill-cream'
@@ -171,7 +175,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 block">
+                    <span className="text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 block">
                       History
                     </span>
                     <h3 className="text-2xl font-bold text-charcoal dark:text-cream mt-0.5">
@@ -184,13 +188,13 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                   </p>
 
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber space-y-2">
-                    <div className="flex items-center gap-2 text-xs">
+                    <div className="flex items-center gap-2 text-sm">
                       <Wheat className="w-4 h-4 text-saffron shrink-0" />
                       <span className="text-charcoal dark:text-cream">
                         <strong>Rice used:</strong> {selectedPin.rice}
                       </span>
                     </div>
-                    <div className="flex items-start gap-2 text-xs">
+                    <div className="flex items-start gap-2 text-sm">
                       <Store className="w-4 h-4 text-leaf shrink-0 mt-0.5" />
                       <span className="text-taupe-700 dark:text-taupe-200">
                         <strong className="text-charcoal dark:text-cream">
@@ -210,7 +214,7 @@ export default function BiryaniAtlasModal({ isOpen, onClose, onSelectRegion }) {
                         key={pin.id}
                         type="button"
                         onClick={() => setSelectedPin(pin)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                           selectedPin.id === pin.id
                             ? 'bg-charcoal text-cream dark:bg-cream dark:text-charcoal'
                             : 'bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 dark:text-taupe-300 hover:border-saffron'

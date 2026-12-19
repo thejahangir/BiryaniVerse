@@ -32,7 +32,7 @@ function StyleDuelPrompt({ onOpen }) {
       className="md:hidden col-span-full w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white dark:bg-charcoal border border-saffron/40 text-left cursor-pointer"
     >
       <span>
-        <span className="block text-[11px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron">
+        <span className="block text-sm font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron">
           Can&rsquo;t decide what to cook?
         </span>
         <span className="block text-base font-semibold text-charcoal dark:text-cream">

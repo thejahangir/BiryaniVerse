@@ -90,12 +90,12 @@ export default function StepsPanel({ plan, timers, runningId, onToggleTimer, onR
                 >
                   {step.title}
                 </h4>
-                <p className="text-[11px] font-semibold text-taupe-500 dark:text-taupe-400">
+                <p className="text-sm font-semibold text-taupe-500 dark:text-taupe-400">
                   {formatDuration(step.minutes)}
                   {step.parallel ? ' · do this at the same time' : step.passive ? ' · just wait' : ''}
                 </p>
                 {!done && (
-                  <p className="text-xs text-taupe-700 dark:text-taupe-200 leading-relaxed mt-1">{step.detail}</p>
+                  <p className="text-sm text-taupe-700 dark:text-taupe-200 leading-relaxed mt-1">{step.detail}</p>
                 )}
               </div>
 
@@ -111,7 +111,7 @@ export default function StepsPanel({ plan, timers, runningId, onToggleTimer, onR
 
               {!done && step.layering && (
                 <details className="group rounded-xl border border-sand dark:border-umber bg-cream/60 dark:bg-espresso/60" open={step.id === 'layer'}>
-                  <summary className="list-none cursor-pointer flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-saffron-ink dark:text-saffron">
+                  <summary className="list-none cursor-pointer flex items-center gap-1.5 px-3 py-2 text-sm font-bold text-saffron-ink dark:text-saffron">
                     <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                     <span className="group-open:hidden">See how to layer the pot</span>
                     <span className="hidden group-open:inline">Hide the layers</span>
@@ -124,7 +124,7 @@ export default function StepsPanel({ plan, timers, runningId, onToggleTimer, onR
 
               {!done && step.doneness && (
                 <details className="group">
-                  <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold text-saffron-ink dark:text-saffron">
+                  <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 text-sm font-bold text-saffron-ink dark:text-saffron">
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     <span className="group-open:hidden">How do I know it's ready?</span>
                     <span className="hidden group-open:inline">Hide the guide</span>

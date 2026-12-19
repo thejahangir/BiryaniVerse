@@ -119,14 +119,14 @@ export default function InstallPwaBanner({
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5 leading-snug">
+          <p className="text-sm text-taupe-600 dark:text-taupe-300 mt-0.5 leading-snug">
             Open it like an app, straight from your home screen.
           </p>
         </div>
       </div>
 
       {showInstructions && (
-        <div className="p-3 rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber text-xs text-charcoal dark:text-cream space-y-1.5">
+        <div className="p-3 rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber text-sm text-charcoal dark:text-cream space-y-1.5">
           {isIos ? (
             <>
               <p className="flex items-center gap-1.5">
@@ -155,14 +155,14 @@ export default function InstallPwaBanner({
         <button
           type="button"
           onClick={handleDismiss}
-          className="px-3 py-1.5 rounded-full text-xs font-semibold text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
+          className="px-3 py-1.5 rounded-full text-sm font-semibold text-taupe-600 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
         >
           Not now
         </button>
         <button
           type="button"
           onClick={handleInstallClick}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-xs transition-colors cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           {showInstructions ? 'Got it' : 'Add to Home Screen'}

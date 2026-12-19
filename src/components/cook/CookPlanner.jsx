@@ -73,14 +73,14 @@ export default function CookPlanner({ plan }) {
             <AlarmClock className="w-4 h-4 text-saffron" aria-hidden="true" />
             When should I start?
           </h3>
-          <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
+          <p className="text-sm text-taupe-600 dark:text-taupe-300">
             Takes {formatDuration(plan.totalMinutes)} in total, from start to serving
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex rounded-xl border border-sand dark:border-umber overflow-hidden text-xs font-bold" role="group" aria-label="Serving day">
+        <div className="flex rounded-xl border border-sand dark:border-umber overflow-hidden text-sm font-bold" role="group" aria-label="Serving day">
           {['Today', 'Tomorrow', dayFmt.format(serveDate(2, '12:00'))].map((label, i) => (
             <button
               key={label}
@@ -95,7 +95,7 @@ export default function CookPlanner({ plan }) {
             </button>
           ))}
         </div>
-        <label className="flex flex-col text-[10px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
+        <label className="flex flex-col text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
           Food ready by
           <input
             type="time"
@@ -137,7 +137,7 @@ export default function CookPlanner({ plan }) {
 
       <ol className="relative space-y-0.5 pl-4 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-sand dark:before:bg-umber">
         {timed.map((step) => (
-          <li key={step.id} className="relative flex items-baseline gap-2 text-xs py-1">
+          <li key={step.id} className="relative flex items-baseline gap-2 text-sm py-1">
             <span
               aria-hidden="true"
               className={`absolute -left-4 top-2 w-2.5 h-2.5 rounded-full border-2 ${
@@ -157,7 +157,7 @@ export default function CookPlanner({ plan }) {
             </span>
           </li>
         ))}
-        <li className="relative flex items-baseline gap-2 text-xs py-1 font-bold">
+        <li className="relative flex items-baseline gap-2 text-sm py-1 font-bold">
           <span aria-hidden="true" className="absolute -left-4 top-2 w-2.5 h-2.5 rounded-full bg-leaf" />
           <span className="w-[4.5rem] shrink-0 tabular-nums text-leaf dark:text-leaf-light">{clock(serveAt)}</span>
           <span className="text-charcoal dark:text-cream">Serve</span>
@@ -169,7 +169,7 @@ export default function CookPlanner({ plan }) {
           type="button"
           onClick={() => downloadCookCalendar(plan.recipeName, timed)}
           disabled={tooLate}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover disabled:opacity-50 cursor-pointer disabled:cursor-default"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover disabled:opacity-50 cursor-pointer disabled:cursor-default"
         >
           <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
           Set phone reminders
@@ -180,7 +180,7 @@ export default function CookPlanner({ plan }) {
             onClick={handleTabReminders}
             disabled={tooLate && reminderState !== 'on'}
             aria-pressed={reminderState === 'on'}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border cursor-pointer disabled:opacity-50 disabled:cursor-default ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-bold border cursor-pointer disabled:opacity-50 disabled:cursor-default ${
               reminderState === 'on'
                 ? 'bg-leaf border-leaf text-white'
                 : 'bg-cream dark:bg-espresso border-sand dark:border-umber text-charcoal dark:text-cream hover:border-leaf'
@@ -191,7 +191,7 @@ export default function CookPlanner({ plan }) {
           </button>
         )}
       </div>
-      <p className="flex items-start gap-1 text-[10px] text-taupe-600 dark:text-taupe-300">
+      <p className="flex items-start gap-1 text-sm text-taupe-600 dark:text-taupe-300">
         <Clock className="w-3 h-3 mt-px shrink-0" aria-hidden="true" />
         {reminderState === 'denied'
           ? 'This site is not allowed to send alerts. Use "Set phone reminders" instead.'

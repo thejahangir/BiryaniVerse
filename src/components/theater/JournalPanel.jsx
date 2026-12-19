@@ -13,12 +13,12 @@ export default function JournalPanel({
 }) {
   return (
     <div className="space-y-4">
-      <p className="text-xs text-taupe-600 dark:text-taupe-300">
+      <p className="text-sm text-taupe-600 dark:text-taupe-300">
         Write down what you changed and how spicy it was, so you remember next time. Your notes are saved in My cooking.
       </p>
 
       <div>
-        <span className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
+        <span className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
           How spicy was it?
         </span>
         <div className="flex items-center gap-1.5" role="group" aria-label="Spice rating">
@@ -38,7 +38,7 @@ export default function JournalPanel({
       </div>
 
       <label className="block">
-        <span className="block text-[11px] font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
+        <span className="block text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300 mb-1.5">
           Kitchen notes
         </span>
         <textarea
@@ -55,7 +55,7 @@ export default function JournalPanel({
           type="button"
           onClick={onToggleCooked}
           aria-pressed={isCooked}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold border cursor-pointer ${
             isCooked ? 'bg-leaf text-white border-leaf' : 'border-sand dark:border-umber text-charcoal dark:text-cream hover:border-leaf'
           }`}
         >
@@ -65,7 +65,7 @@ export default function JournalPanel({
         <button
           type="button"
           onClick={onSave}
-          className="px-5 py-2 rounded-full text-xs font-bold bg-saffron hover:bg-saffron-hover text-white cursor-pointer"
+          className="px-5 py-2 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white cursor-pointer"
         >
           {saved ? 'Saved' : 'Save notes'}
         </button>

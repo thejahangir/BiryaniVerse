@@ -84,7 +84,7 @@ export default function HeroSpotlight({
               {video.title}
             </h1>
 
-            <p className="hidden sm:block text-base text-taupe-700 dark:text-taupe-200 leading-relaxed mb-3.5 sm:mb-4 line-clamp-3">
+            <p className="hidden sm:block text-sm text-taupe-700 dark:text-taupe-200 leading-relaxed mb-3.5 sm:mb-4 line-clamp-3">
               {video.description}
             </p>
 
@@ -115,7 +115,7 @@ export default function HeroSpotlight({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sand/80 dark:border-umber">
-            <div className="text-xs text-taupe-600 dark:text-taupe-300">
+            <div className="text-sm text-taupe-600 dark:text-taupe-300">
               <button
                 type="button"
                 onClick={() => onSelectChef?.(video.channel)}
@@ -134,7 +134,7 @@ export default function HeroSpotlight({
                 type="button"
                 onClick={() => onToggleSave(video.id)}
                 aria-label={isSaved ? 'Remove bookmark' : 'Save recipe'}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
                   isSaved
                     ? 'border-saffron bg-saffron/10 text-saffron-ink dark:text-saffron'
                     : 'border-sand dark:border-umber-light bg-white dark:bg-espresso text-charcoal dark:text-cream hover:border-saffron'
@@ -147,7 +147,7 @@ export default function HeroSpotlight({
               <button
                 type="button"
                 onClick={() => onWatch(video)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-sm hover:shadow transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold bg-saffron hover:bg-saffron-hover text-white shadow-sm hover:shadow transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
                 Watch video

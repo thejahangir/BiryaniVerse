@@ -104,14 +104,14 @@ export default function NextDayDumPanel({ recipeName }) {
   return (
     <div className="space-y-4">
       <div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
+        <span className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider text-leaf dark:text-leaf-light">
           <Sunrise className="w-3 h-3" />
           Leftover biryani
         </span>
         <h3 className="text-lg font-bold text-charcoal dark:text-cream leading-snug">
           {recipeName ? `Leftover ${recipeName}` : 'Leftover biryani'}
         </h3>
-        <p className="text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
+        <p className="text-sm text-taupe-600 dark:text-taupe-300 mt-0.5">
           Warm up yesterday's biryani so it tastes fresh again.
         </p>
       </div>
@@ -133,7 +133,7 @@ export default function NextDayDumPanel({ recipeName }) {
               <span className="block text-sm font-bold text-charcoal dark:text-cream">
                 {item.title}
               </span>
-              <span className="block text-xs text-taupe-600 dark:text-taupe-300 mt-0.5">
+              <span className="block text-sm text-taupe-600 dark:text-taupe-300 mt-0.5">
                 {item.summary}
               </span>
             </button>
@@ -153,7 +153,7 @@ export default function NextDayDumPanel({ recipeName }) {
                   key={option.id}
                   type="button"
                   onClick={() => setTopping(option.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold cursor-pointer ${
                     topping === option.id
                       ? 'bg-charcoal text-cream dark:bg-saffron'
                       : 'bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream'
@@ -167,7 +167,7 @@ export default function NextDayDumPanel({ recipeName }) {
           )}
 
           {path.id === 'topup' && (
-            <p className="text-xs text-taupe-700 dark:text-taupe-200">
+            <p className="text-sm text-taupe-700 dark:text-taupe-200">
               {topping === 'egg'
                 ? 'Scramble or fry the eggs in the ghee so they stay in soft pieces on top of the rice.'
                 : 'Brown the keema in the ghee with the chilli until it loses its raw smell, then lay it on the rice.'}
@@ -182,7 +182,7 @@ export default function NextDayDumPanel({ recipeName }) {
                   <button
                     type="button"
                     onClick={() => setChecked((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                    className={`w-full flex items-start gap-2 text-left p-1.5 rounded-xl text-xs cursor-pointer ${
+                    className={`w-full flex items-start gap-2 text-left p-1.5 rounded-xl text-sm cursor-pointer ${
                       done ? 'opacity-65' : 'hover:bg-cream dark:hover:bg-espresso'
                     }`}
                   >
@@ -220,11 +220,11 @@ export default function NextDayDumPanel({ recipeName }) {
             }`}
           >
             <div>
-              <span className="text-xs font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
+              <span className="text-sm font-bold text-charcoal dark:text-cream flex items-center gap-1.5">
                 <Timer className="w-3.5 h-3.5 text-saffron" />
                 {phase === 'rest' ? path.restLabel : 'Low tawa dum'}
               </span>
-              <span className="text-[11px] text-taupe-600 dark:text-taupe-300 block">
+              <span className="text-sm text-taupe-600 dark:text-taupe-300 block">
                 {remaining === 0
                   ? phase === 'rest'
                     ? 'Open the lid and serve.'
@@ -270,14 +270,14 @@ export default function NextDayDumPanel({ recipeName }) {
             <button
               type="button"
               onClick={startRest}
-              className="w-full px-3 py-2 rounded-full text-xs font-bold bg-leaf text-white cursor-pointer"
+              className="w-full px-3 py-2 rounded-full text-sm font-bold bg-leaf text-white cursor-pointer"
             >
               Start {formatTimerClock(path.restSeconds)} rest
             </button>
           )}
 
           {phase === 'rest' && (
-            <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
+            <p className="text-sm text-taupe-600 dark:text-taupe-300">
               Rest clock is {formatTimerClock(phaseSeconds)}. The dum flame stays off.
             </p>
           )}

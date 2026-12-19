@@ -55,7 +55,7 @@ export default function LayeringDiagram({ layers, filled: filledProp, onFilledCh
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
-          <span className="text-[11px] font-bold tabular-nums text-taupe-600 dark:text-taupe-300 w-10 text-center">
+          <span className="text-sm font-bold tabular-nums text-taupe-600 dark:text-taupe-300 w-10 text-center">
             {filled}/{layers.length}
           </span>
           <button
@@ -120,7 +120,7 @@ export default function LayeringDiagram({ layers, filled: filledProp, onFilledCh
           <rect x="100" y="32" width="20" height="9" rx="3" className="fill-taupe-500 dark:fill-taupe-300" />
         </svg>
 
-        <ol className="flex-1 min-w-0 flex flex-col-reverse gap-1 text-[11px]">
+        <ol className="flex-1 min-w-0 flex flex-col-reverse gap-1 text-sm">
           {layers.map((layer, i) => {
             const shown = i < filled;
             const isCurrent = i === filled - 1;

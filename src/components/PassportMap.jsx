@@ -51,7 +51,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
           <MapPin className="w-4 h-4 text-saffron" aria-hidden="true" />
           Cities you have cooked from
         </h3>
-        <span className="text-xs font-semibold text-taupe-600 dark:text-taupe-300">
+        <span className="text-sm font-semibold text-taupe-600 dark:text-taupe-300">
           {visited.size} of {ATLAS_REGIONS.length} cities
         </span>
       </div>
@@ -127,7 +127,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
         <div className="m-3 mt-0 p-3 rounded-xl bg-cream dark:bg-espresso border border-sand dark:border-umber flex items-center gap-3">
           <Compass className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
+            <p className="text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
               {route.length ? 'Try next' : 'Start here'}
             </p>
             <p className="text-sm font-bold text-charcoal dark:text-cream">
@@ -137,7 +137,7 @@ export default function PassportMap({ cookedVideos, onExplore }) {
           <button
             type="button"
             onClick={() => onExplore(next)}
-            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover cursor-pointer"
+            className="shrink-0 px-3 py-1.5 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover cursor-pointer"
           >
             Find a recipe
           </button>

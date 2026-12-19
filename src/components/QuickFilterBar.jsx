@@ -106,7 +106,7 @@ export default function QuickFilterBar({
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           More filters
           {moreFilterCount > 0 && (
-            <span className="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-saffron text-white text-[11px] font-bold">
+            <span className="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-saffron text-white text-xs font-bold">
               {moreFilterCount}
             </span>
           )}

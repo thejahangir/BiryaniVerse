@@ -28,7 +28,7 @@ export default function IngredientsPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-taupe-600 dark:text-taupe-300">
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-taupe-600 dark:text-taupe-300">
           <Users className="w-4 h-4 text-saffron" aria-hidden="true" />
           Serves
         </span>
@@ -39,7 +39,7 @@ export default function IngredientsPanel({
               type="button"
               onClick={() => onServingsChange(count)}
               aria-pressed={servings === count}
-              className={`min-w-9 h-8 px-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+              className={`min-w-9 h-8 px-2 rounded-full text-sm font-bold cursor-pointer transition-colors ${
                 servings === count
                   ? 'bg-saffron text-white'
                   : 'bg-white dark:bg-charcoal text-taupe-800 dark:text-taupe-200 border border-sand dark:border-umber hover:border-saffron'
@@ -51,7 +51,7 @@ export default function IngredientsPanel({
         </div>
       </div>
 
-      <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
+      <p className="text-sm text-taupe-600 dark:text-taupe-300">
         Amounts for a home kitchen. Tick each item once you have it ready
         {ticked > 0 ? ` · ${ticked} of ${total} ready` : ''}.
       </p>
@@ -64,7 +64,7 @@ export default function IngredientsPanel({
           return (
             <li key={`${ing.group}-${ing.name}`}>
               {showGroup && (
-                <p className="pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
+                <p className="pt-3 pb-1 text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
                   {ing.group}
                 </p>
               )}
@@ -100,7 +100,7 @@ export default function IngredientsPanel({
         <button
           type="button"
           onClick={onAddToShoppingList}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold cursor-pointer transition-colors ${
             onList ? 'bg-leaf text-white' : 'bg-saffron text-white hover:bg-saffron-hover'
           }`}
         >
@@ -112,11 +112,11 @@ export default function IngredientsPanel({
               : 'Add to shopping list'}
         </button>
         {shoppingServings ? (
-          <button type="button" onClick={onOpenShoppingList} className="text-xs font-bold text-saffron hover:underline cursor-pointer">
+          <button type="button" onClick={onOpenShoppingList} className="text-sm font-bold text-saffron hover:underline cursor-pointer">
             Open list
           </button>
         ) : (
-          <span className="text-[11px] text-taupe-600 dark:text-taupe-300">Add more recipes and send the list on WhatsApp</span>
+          <span className="text-sm text-taupe-600 dark:text-taupe-300">Add more recipes and send the list on WhatsApp</span>
         )}
       </div>
     </div>

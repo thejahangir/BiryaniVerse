@@ -25,11 +25,11 @@ export default function Footer({
                 className="h-8 w-auto object-contain"
               />
             </div>
-            <p className="text-xs sm:text-sm text-taupe-200 leading-relaxed max-w-md">
+            <p className="text-sm text-taupe-200 leading-relaxed max-w-md">
               Biryani videos from all over India in one place: home recipes, cooking tips,
               famous shops and the stories behind each biryani.
             </p>
-            <p className="text-xs text-taupe-300">
+            <p className="text-sm text-taupe-300">
               Press{' '}
               <kbd className="px-1.5 py-0.5 rounded bg-espresso border border-umber-light text-cream">
                 /
@@ -39,10 +39,10 @@ export default function Footer({
           </div>
 
           <div className="md:col-span-4 space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-saffron">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-saffron">
               Browse
             </h4>
-            <div className="grid grid-cols-2 gap-2 text-xs sm:text-sm text-taupe-200">
+            <div className="grid grid-cols-2 gap-2 text-sm text-taupe-200">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
@@ -59,8 +59,8 @@ export default function Footer({
             </div>
           </div>
 
-          <div className="md:col-span-3 space-y-2.5 text-xs sm:text-sm text-taupe-200">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-saffron">
+          <div className="md:col-span-3 space-y-2.5 text-sm text-taupe-200">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-saffron">
               Helpful tools
             </h4>
             <div className="flex flex-col gap-2 items-start">
@@ -109,7 +109,7 @@ export default function Footer({
               <button
                 type="button"
                 onClick={onInstallPwa}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer mt-1"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer mt-1"
               >
                 <Download className="w-3.5 h-3.5" />
                 Install App
@@ -118,7 +118,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-umber flex flex-wrap items-center justify-between gap-3 text-xs text-taupe-300">
+        <div className="mt-8 pt-6 border-t border-umber flex flex-wrap items-center justify-between gap-3 text-sm text-taupe-300">
           <span>BiryaniVerse • Biryani videos in one place</span>
           <span>Designed &amp; Developed by Jahangir A</span>
         </div>

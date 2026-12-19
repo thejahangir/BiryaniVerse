@@ -43,7 +43,7 @@ export default function FeedEmptyState({ searchQuery, suggestions, onApplySugges
             >
               <X className="w-3.5 h-3.5 text-saffron-ink dark:text-saffron" aria-hidden="true" />
               Remove {s.label}
-              <span className="text-xs font-medium text-taupe-600 dark:text-taupe-300">
+              <span className="text-sm font-medium text-taupe-600 dark:text-taupe-300">
                 · {s.count} {s.count === 1 ? 'video' : 'videos'}
               </span>
             </button>

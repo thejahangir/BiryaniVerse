@@ -41,7 +41,7 @@ export default function ActiveFilterChips({ filterState, resultCount, onClearFil
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-semibold text-taupe-600 dark:text-taupe-300 mr-1">
           {resultCount} {resultCount === 1 ? 'video' : 'videos'}:

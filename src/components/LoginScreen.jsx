@@ -38,12 +38,12 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href]';
 function Field({ icon: Icon, label, trailing, ...inputProps }) {
   return (
     <label className="block">
-      <span className="block text-xs font-bold text-taupe-700 dark:text-taupe-200 mb-1.5">{label}</span>
+      <span className="block text-sm font-bold text-taupe-700 dark:text-taupe-200 mb-1.5">{label}</span>
       <span className="relative flex items-center">
         <Icon className="absolute left-3.5 w-4 h-4 text-taupe-500 dark:text-taupe-300 pointer-events-none" aria-hidden="true" />
         <input
           {...inputProps}
-          className={`w-full h-12 pl-10 ${trailing ? 'pr-12' : 'pr-4'} rounded-xl bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-[15px] text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-colors`}
+          className={`w-full h-12 pl-10 ${trailing ? 'pr-12' : 'pr-4'} rounded-xl bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-sm text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-colors`}
         />
         {trailing}
       </span>
@@ -264,7 +264,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
               </p>
             )}
 
-            <h1 id="login-title" className="text-[26px] font-bold text-charcoal dark:text-cream">
+            <h1 id="login-title" className="text-2xl font-bold text-charcoal dark:text-cream">
               {TITLES[mode]}
             </h1>
 
@@ -272,7 +272,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
               <div className="mt-5 space-y-5">
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-leaf/10 border border-leaf/30">
                   <CheckCircle2 className="w-6 h-6 text-leaf dark:text-leaf-light shrink-0" aria-hidden="true" />
-                  <p className="text-[15px] text-charcoal dark:text-cream leading-relaxed">
+                  <p className="text-sm text-charcoal dark:text-cream leading-relaxed">
                     {mode === 'sent-confirm' ? (
                       <>
                         We sent a link to <strong>{email.trim()}</strong>. Open it to confirm your email,
@@ -292,13 +292,13 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="w-full h-12 rounded-xl text-[15px] font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
+                  className="w-full h-12 rounded-xl text-sm font-bold bg-saffron text-white hover:bg-saffron-hover transition-colors cursor-pointer"
                 >
                   Go to log in
                 </button>
               </div>
             ) : !isAuthConfigured ? (
-              <p className="mt-5 p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-[15px] text-charcoal dark:text-cream">
+              <p className="mt-5 p-4 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-sm text-charcoal dark:text-cream">
                 Login is not set up on this site yet. Please try again later.
               </p>
             ) : (
@@ -372,7 +372,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full h-12 rounded-xl text-[15px] font-bold bg-saffron text-white hover:bg-saffron-hover disabled:opacity-70 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl text-sm font-bold bg-saffron text-white hover:bg-saffron-hover disabled:opacity-70 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                     {busy ? 'Please wait…' : submitLabel}

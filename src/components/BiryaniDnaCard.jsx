@@ -66,7 +66,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
           <Dna className="w-4 h-4 text-saffron" aria-hidden="true" />
           My biryani taste
         </h3>
-        <span className="text-[11px] text-taupe-600 dark:text-taupe-300">From what you watch and cook</span>
+        <span className="text-sm text-taupe-600 dark:text-taupe-300">From what you watch and cook</span>
       </div>
 
       <div className="flex h-3 rounded-full overflow-hidden" role="img" aria-label={dna.mix.map((m) => `${m.region} ${Math.round(m.share * 100)}%`).join(', ')}>
@@ -74,7 +74,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
           <span key={m.region} style={{ width: `${m.share * 100}%`, background: getRegionTheme(m.region).accent }} />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
         {dna.mix.slice(0, 4).map((m) => (
           <li key={m.region} className="inline-flex items-center gap-1 text-charcoal dark:text-cream">
             <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ background: getRegionTheme(m.region).accent }} />
@@ -96,7 +96,7 @@ export default function BiryaniDnaCard({ cookedVideos, watchedVideos, rank }) {
               Download
             </button>
           </div>
-          {status && <p className="text-xs text-leaf dark:text-leaf-light" aria-live="polite">{status}</p>}
+          {status && <p className="text-sm text-leaf dark:text-leaf-light" aria-live="polite">{status}</p>}
         </>
       ) : (
         <button

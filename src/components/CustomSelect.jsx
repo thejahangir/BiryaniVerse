@@ -85,7 +85,7 @@ export default function CustomSelect({
                     onChange(opt.value);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-left transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-saffron/15 text-saffron-ink dark:text-saffron font-bold'
                       : 'text-charcoal dark:text-cream hover:bg-cream dark:hover:bg-espresso'

@@ -50,7 +50,7 @@ function TopButton({ onClick, label, active, activeClass, children, showLabel, .
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+      className={`inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full text-sm font-bold border transition-colors cursor-pointer ${
         active
           ? activeClass
           : 'bg-white dark:bg-charcoal border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
@@ -274,8 +274,8 @@ export default function TheaterModal({
   };
 
   const relatedList = relatedVideos.length > 0 && (
-    <section aria-label="Watch next" className="order-last lg:order-none px-4 sm:px-5 pb-5">
-      <h3 className="text-[11px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 mb-2">
+    <section aria-label="Watch next" className="order-last lg:order-none px-4 sm:px-5 pb-5 lg:pb-3">
+      <h3 className="text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 mb-1.5">
         Watch next
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -288,11 +288,11 @@ export default function TheaterModal({
           >
             <span className="relative w-24 sm:w-20 shrink-0 aspect-video rounded-lg overflow-hidden bg-black">
               <img src={youtubeThumb(rel, 'mqdefault')} alt="" loading="lazy" className="w-full h-full object-cover" />
-              <span className="absolute bottom-0.5 right-0.5 px-1 rounded text-[9px] font-bold tabular-nums bg-espresso/85 text-white">
+              <span className="absolute bottom-0.5 right-0.5 px-1 rounded text-xs font-bold tabular-nums bg-espresso/85 text-white">
                 {rel.durationFormatted}
               </span>
             </span>
-            <span className="min-w-0 text-xs font-semibold text-charcoal dark:text-cream line-clamp-3 sm:line-clamp-2 leading-snug group-hover:text-saffron">
+            <span className="min-w-0 text-sm font-semibold text-charcoal dark:text-cream line-clamp-3 sm:line-clamp-2 leading-snug group-hover:text-saffron">
               {rel.title}
             </span>
           </button>
@@ -311,17 +311,17 @@ export default function TheaterModal({
     >
       <div className="fixed inset-0 bg-espresso/80 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-hidden">
+      <div className="relative z-10 w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] lg:h-[94vh] flex flex-col rounded-none sm:rounded-3xl bg-cream dark:bg-espresso sm:border border-sand dark:border-umber shadow-2xl overflow-clip">
         {/* Top bar */}
         <div className="flex items-center gap-2 px-3 sm:px-4 h-14 shrink-0 bg-white/95 dark:bg-charcoal/95 border-b border-sand dark:border-umber">
           <span
             style={regionVars(video.region)}
             title={`${video.region} · ${theme.motif}`}
-            className="min-w-0 truncate px-2.5 py-1 rounded-full text-[11px] font-bold bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)"
+            className="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-(--region)/12 text-(--region) dark:bg-(--region-dark)/20 dark:text-(--region-dark)"
           >
             {video.region === 'Other' ? 'Biryani' : video.region}
           </span>
-          <span className="hidden sm:inline-block shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cream dark:bg-espresso text-taupe-700 dark:text-taupe-200">
+          <span className="hidden sm:inline-block shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-cream dark:bg-espresso text-taupe-700 dark:text-taupe-200">
             {categoryLabel(video.category)}
           </span>
 
@@ -401,7 +401,7 @@ export default function TheaterModal({
 
               {/* Stage chips: one swipeable row */}
               <div className="flex items-center gap-1.5 overflow-x-auto px-4 sm:px-5 py-2 bg-white dark:bg-charcoal border-b border-sand dark:border-umber [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 shrink-0 mr-1">
+                <span className="text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400 shrink-0 mr-1">
                   Skip to
                 </span>
                 {chapters.map((ch) => {
@@ -412,7 +412,7 @@ export default function TheaterModal({
                       type="button"
                       onClick={() => setStartSeconds(ch.seconds)}
                       aria-pressed={active}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? 'bg-saffron text-white border-saffron'
                           : 'bg-cream dark:bg-espresso border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron'
@@ -428,11 +428,11 @@ export default function TheaterModal({
               </div>
 
               {/* Title & details */}
-              <div className="px-4 sm:px-5 py-3.5 space-y-1.5">
+              <div className="px-4 sm:px-5 py-3.5 lg:py-2.5 space-y-1.5 lg:space-y-1">
                 <h2 className="text-lg sm:text-xl font-bold text-charcoal dark:text-cream leading-snug">
                   {video.title}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-taupe-600 dark:text-taupe-300">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-taupe-600 dark:text-taupe-300">
                   <button
                     type="button"
                     onClick={() => {
@@ -459,7 +459,7 @@ export default function TheaterModal({
                   ) : null}
                 </div>
                 {video.description && (
-                  <p className="text-xs text-taupe-700 dark:text-taupe-200 leading-relaxed">
+                  <p className="text-sm text-taupe-700 dark:text-taupe-200 leading-relaxed lg:leading-normal">
                     <span className={descOpen ? '' : 'line-clamp-2 lg:line-clamp-1'}>{video.description}</span>
                     <span className="flex items-center gap-3 mt-1">
                       <button
@@ -501,13 +501,13 @@ export default function TheaterModal({
                 <div className="relative flex items-center gap-3">
                   <FlavourRadar profile={flavour} size={58} compact />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
+                    <p className="text-sm font-bold uppercase tracking-wider text-(--region) dark:text-(--region-dark)">
                       {video.region === 'Other' ? 'Biryani' : video.region} · {theme.motif}
                     </p>
                     <h3 className="text-base sm:text-lg font-bold text-charcoal dark:text-cream leading-tight truncate">
                       {cookAlong.recipeName}
                     </h3>
-                    <p className="text-[11px] text-taupe-600 dark:text-taupe-300">
+                    <p className="text-sm text-taupe-600 dark:text-taupe-300">
                       {describeHeat(flavour.heat)} · {METHOD_SHORT[cookPlan.method]} ·{' '}
                       {formatDuration(cookPlan.totalMinutes)}
                     </p>
@@ -533,7 +533,7 @@ export default function TheaterModal({
                       aria-selected={active}
                       aria-controls="theater-tabpanel"
                       onClick={() => selectTab(t.id)}
-                      className={`shrink-0 inline-flex items-center gap-1 h-9 px-3 rounded-full text-[13px] font-bold transition-colors cursor-pointer ${
+                      className={`shrink-0 inline-flex items-center gap-1 h-9 px-3 rounded-full text-sm font-bold transition-colors cursor-pointer ${
                         active
                           ? 'bg-charcoal text-cream dark:bg-cream dark:text-charcoal'
                           : 'text-taupe-700 dark:text-taupe-200 hover:bg-white dark:hover:bg-charcoal'
@@ -541,7 +541,7 @@ export default function TheaterModal({
                     >
                       {t.label}
                       {t.id === 'steps' && doneSteps.length > 0 && (
-                        <span className="text-[10px] font-bold text-leaf dark:text-leaf-light">
+                        <span className="text-sm font-bold text-leaf dark:text-leaf-light">
                           {doneSteps.length}/{cookPlan.steps.length}
                         </span>
                       )}
@@ -617,7 +617,7 @@ export default function TheaterModal({
                       title="Show this step"
                       className="min-w-0 text-left pl-2.5 pr-1 cursor-pointer"
                     >
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron truncate">
+                      <span className="block text-sm font-bold uppercase tracking-wider text-saffron-ink dark:text-saffron truncate">
                         {runningStep.title}
                       </span>
                       <span role="timer" className="block text-sm font-bold tabular-nums text-charcoal dark:text-cream leading-none">
@@ -652,7 +652,7 @@ export default function TheaterModal({
       </div>
 
       {shareToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-cream text-xs font-bold shadow-lg border border-saffron/60 flex items-center gap-2">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-cream text-sm font-bold shadow-lg border border-saffron/60 flex items-center gap-2">
           <Check className="w-4 h-4 text-saffron" />
           Recipe link copied
         </div>
