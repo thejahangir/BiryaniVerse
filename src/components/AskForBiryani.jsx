@@ -2,15 +2,17 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChefHat, ChevronDown, Map, Scale } from 'lucide-react';
 import { COOK_TIME_OPTIONS, TASTE_OPTIONS, matchesCooking } from '../utils/filterVideos';
 
-/** A dropdown that reads as part of the sentence. Native, so phones show their own picker. */
-function WordSelect({ label, value, options, onChange }) {
+/** One part of the bar: small question on top, answer below. The whole part is a native dropdown. */
+function BarSelect({ label, value, options, onChange, className = '' }) {
   return (
-    <span className="relative inline-flex items-center">
+    <label className={`relative flex-1 min-w-0 ${className}`}>
+      <span className="absolute left-4 top-1.5 text-xs font-medium text-charcoal dark:text-sand pointer-events-none">
+        {label}
+      </span>
       <select
-        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none [field-sizing:content] max-w-full h-10 pl-2 pr-5 sm:pl-3 sm:pr-8 rounded-xl bg-white dark:bg-charcoal border-2 border-saffron/50 hover:border-saffron text-saffron-ink dark:text-saffron font-bold cursor-pointer"
+        className="appearance-none w-full h-13 pl-4 pr-5 pt-5 pb-1 rounded-lg bg-transparent text-base leading-tight font-bold text-saffron-ink dark:text-saffron cursor-pointer"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} className="bg-white text-charcoal dark:bg-charcoal dark:text-cream">
@@ -18,8 +20,8 @@ function WordSelect({ label, value, options, onChange }) {
           </option>
         ))}
       </select>
-      <ChevronDown className="absolute right-1 sm:right-2.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-saffron pointer-events-none" aria-hidden="true" />
-    </span>
+      <ChevronDown className="absolute right-2 bottom-2 w-3.5 h-3.5 sm:right-4 sm:w-4 sm:h-4 text-saffron pointer-events-none" aria-hidden="true" />
+    </label>
   );
 }
 
@@ -39,8 +41,8 @@ function ToolLink({ icon: Icon, active, onClick, children }) {
 }
 
 /**
- * "Not sure what to make?" asked as one sentence. The answer filters the feed
- * by real cooking time and spice; the three kitchen tools are links below on wider screens.
+ * "Not sure what to make?" as one slim bar. The answer filters the feed by
+ * real cooking time and spice; the three kitchen tools are links below on wider screens.
  */
 export default function AskForBiryani({
   videos,
@@ -58,11 +60,9 @@ export default function AskForBiryani({
   );
 
   return (
-    <section
-      aria-labelledby="ask-heading"
-      className="rounded-2xl sm:rounded-3xl border border-saffron/35 bg-gradient-to-br from-saffron/15 to-saffron/5 p-3 sm:px-5 sm:py-3.5"
-    >
-      <h2 id="ask-heading" className="text-sm font-semibold text-charcoal dark:text-cream">
+    <section aria-labelledby="ask-heading">
+      {/* The bar explains itself on a phone, so the heading is only read aloud there */}
+      <h2 id="ask-heading" className="sr-only md:not-sr-only md:mb-1.5 md:pl-4 text-sm font-semibold text-charcoal dark:text-cream">
         Not sure what to make?
       </h2>
 
@@ -71,23 +71,28 @@ export default function AskForBiryani({
           e.preventDefault();
           onShow({ cookTime, taste });
         }}
-        className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2"
+        className="flex items-center rounded-full border-2 border-saffron/50 bg-white dark:bg-charcoal pr-1 shadow-sm shadow-saffron/15"
       >
-        <p className="flex flex-wrap items-center gap-x-1 gap-y-2 sm:gap-x-2 text-base sm:text-lg font-bold text-charcoal dark:text-cream">
-          I have
-          <WordSelect label="How much time do you have?" value={cookTime} options={COOK_TIME_OPTIONS} onChange={setCookTime} />
-          <span>
-            <span className="sm:hidden">&amp;</span><span className="hidden sm:inline">and I</span> like it
-          </span>
-          <WordSelect label="How spicy?" value={taste} options={TASTE_OPTIONS} onChange={setTaste} />
-        </p>
+        <BarSelect label="I have" value={cookTime} options={COOK_TIME_OPTIONS} onChange={setCookTime} />
+        <span className="w-px h-8 bg-saffron/35" aria-hidden="true" />
+        <BarSelect label="I like it" value={taste} options={TASTE_OPTIONS} onChange={setTaste} />
         <button
           type="submit"
           disabled={count === 0}
-          className="group inline-flex items-center justify-center gap-1.5 h-10 px-5 w-full sm:w-auto rounded-full bg-saffron text-white text-sm font-bold hover:bg-saffron-hover disabled:opacity-60 disabled:hover:bg-saffron transition-colors cursor-pointer disabled:cursor-default"
+          className="group shrink-0 inline-flex items-center justify-center gap-1 h-11 min-w-24 px-3.5 sm:px-5 rounded-full bg-saffron text-white text-sm font-bold hover:bg-saffron-hover disabled:opacity-60 disabled:hover:bg-saffron transition-colors cursor-pointer disabled:cursor-default"
         >
           <span aria-live="polite">
-            {count === 0 ? 'None yet, try more time' : `Show me ${count} ${count === 1 ? 'video' : 'videos'}`}
+            {count === 0 ? (
+              <>
+                None yet<span className="sr-only sm:not-sr-only">, try more time</span>
+              </>
+            ) : (
+              <>
+                Show <span className="sr-only sm:not-sr-only">me </span>
+                {count}
+                <span className="sr-only sm:not-sr-only"> {count === 1 ? 'video' : 'videos'}</span>
+              </>
+            )}
           </span>
           {count > 0 && (
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -96,7 +101,7 @@ export default function AskForBiryani({
       </form>
 
       {/* Phones have these three in the bottom bar (MobileBottomNav) */}
-      <div className="mt-1 hidden md:flex flex-wrap items-center gap-x-5">
+      <div className="mt-1 hidden md:flex flex-wrap items-center gap-x-5 pl-4">
         <ToolLink icon={ChefHat} active={pantryActive} onClick={onOpenPantryMatcher}>
           Use what I have at home
         </ToolLink>
