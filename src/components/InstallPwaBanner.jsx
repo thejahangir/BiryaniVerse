@@ -1,23 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Download, PlusSquare, Share, X } from 'lucide-react';
 import { Reveal } from './Presence';
+import { isIos, isStandaloneMode } from '../utils/install';
 import bvIco from '../assets/img/bv-ico.png';
 
 const DISMISS_STORAGE_KEY = 'biryaniverse_pwa_dismissed_at';
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
-
-function isStandaloneMode() {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true
-  );
-}
-
-function isIosDevice() {
-  if (typeof navigator === 'undefined') return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
-}
 
 function isMobileViewportOrUa() {
   if (typeof window === 'undefined') return false;
@@ -34,8 +22,6 @@ export default function InstallPwaBanner({
 }) {
   const [visible, setVisible] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-
-  const isIos = isIosDevice();
 
   useEffect(() => {
     if (isInstalled || isStandaloneMode()) {
