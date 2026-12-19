@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -35,8 +36,12 @@ function youtubeSearchMiddlewarePlugin() {
   };
 }
 
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
 export default defineConfig({
   base: '/',
+  // Shown in My profile; raise "version" in package.json for a new release
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), tailwindcss(), youtubeSearchMiddlewarePlugin()],
   build: {
     rollupOptions: {

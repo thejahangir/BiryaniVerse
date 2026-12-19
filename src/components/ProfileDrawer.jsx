@@ -304,7 +304,7 @@ export default function ProfileDrawer({
         </div>
 
         {/* Log out */}
-        <div className="p-5 border-t border-sand dark:border-umber">
+        <div className="px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-sand dark:border-umber">
           {confirmSignOut ? (
             <div className="space-y-2.5">
               <p className="text-sm text-center text-charcoal dark:text-cream">
@@ -336,6 +336,12 @@ export default function ProfileDrawer({
               <LogOut className="w-4 h-4" aria-hidden="true" /> Log out
             </button>
           )}
+          <footer className="mt-4 text-center text-xs leading-relaxed text-charcoal dark:text-taupe-200">
+            <p>
+              Developed by <span className="font-bold">Jahangir</span> · Version {__APP_VERSION__}
+            </p>
+            <p>© {new Date().getFullYear()} BiryaniVerse. All rights reserved.</p>
+          </footer>
         </div>
       </aside>
     </div>
