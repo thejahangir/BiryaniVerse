@@ -23,7 +23,7 @@ const WAIT_FOR_PROMPT_MS = 4000;
 
 const BENEFITS = [
   { icon: Zap, text: 'Opens in one tap, full screen' },
-  { icon: Bookmark, text: 'Saved videos and shopping list always at hand' },
+  { icon: Bookmark, text: 'Saved videos always at hand' },
   { icon: Feather, text: 'Free and takes almost no space' },
 ];
 
@@ -194,7 +194,13 @@ function InstallScreen({ onSkip }) {
       </>
     );
   } else if (isIos) {
-    action = <Steps items={IPHONE_STEPS} />;
+    // Apple gives websites no way to offer an install button
+    action = (
+      <>
+        <p className="text-sm font-semibold">On iPhone, you install it yourself in 3 quick steps:</p>
+        <Steps items={IPHONE_STEPS} />
+      </>
+    );
   } else if (installing || (waiting && !prompt)) {
     action = (
       <button type="button" disabled className={`${PRIMARY} opacity-80`}>
@@ -219,7 +225,7 @@ function InstallScreen({ onSkip }) {
   }
 
   return (
-    <main className="relative min-h-dvh flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <main className="relative min-h-dvh flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       {/* Small on purpose, but the area to tap is finger-sized */}
       <button
         type="button"
@@ -229,7 +235,7 @@ function InstallScreen({ onSkip }) {
         Skip
       </button>
 
-      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center gap-6">
+      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center gap-5">
         <div className="text-center">
           <img
             src={bvIco}
