@@ -1,0 +1,26 @@
+// Chefs and kitchens people know by name. `id` is the YouTube channel; open the
+// channel and check it before adding one, as fan copies use the same names.
+export const FAMOUS_CHEFS = [
+  { id: 'UCEHCDn_BBnk3uTK1M64ptyw', name: 'Chef Ranveer Brar' },
+  { id: 'UCGG2Jjzzb5WotOEwzYmgEgg', name: 'Chef Kunal Kapur' },
+  { id: 'UCmoX4QULJ9MB00xW4coMiOw', name: 'Sanjeev Kapoor' },
+  { id: 'UC8L8R_8VvK5jkr1QCfhp1AQ', name: 'Chef Harpal Singh Sokhi' },
+  { id: 'UCA34Z3lq8FozSQzDHsSLcmQ', name: 'MasterChef Pankaj Bhadouria' },
+  { id: 'UCe2JAC5FUfbxLCfAvBWmNJA', name: 'Your Food Lab' },
+  { id: 'UCqdvE-3dQqKw4k2Sou-h03w', name: 'Chef Saransh Goila' },
+  { id: 'UCjC5zJ25kXB0mwKxi4erOrg', name: 'Chef Ajay Chopra' },
+  { id: 'UC_exm4hbJ2zV-4SrqrL9IRw', name: 'Chef Venkatesh Bhat' },
+  { id: 'UC3aHdsm-cfKcLyVe1O8Xu6A', name: 'Chef Damu' },
+  { id: 'UCAAXHT6P8enChyEwOXDevMA', name: 'Chef Deena' },
+  { id: 'UC_R8qIXaTKpkAJuuiZhHTmA', name: 'VahChef Sanjay Thumma' },
+  { id: 'UCszuS_Rnu6qrynAx8RapcmA', name: 'Shaan Geo' },
+  { id: 'UCIEv3lZ_tNXHzL3ox-_uUGQ', name: 'Gordon Ramsay' },
+  { id: 'UCChqsCRFePrP2X897iQkyAA', name: "Kabita's Kitchen" },
+  { id: 'UCgoxyzvouZM-tCgsYzrYtyg', name: 'Nisha Madhulika' },
+  { id: 'UCPPIsrNlEkaFQBk-4uNkOaw', name: 'Hebbars Kitchen' },
+  { id: 'UCk3JZr7eS3pg5AGEvBdEvFg', name: 'Village Cooking Channel' },
+  { id: 'UChYpOn9tfcJkfjq7e0KaAhw', name: 'Get Curried' },
+  { id: 'UCYLAf7WuBy6y64RewvwGjoQ', name: 'Bong Eats' },
+  { id: 'UCuqBZWK9Wrol_4Y22DzisFQ', name: 'Food Fusion' },
+  { id: 'UCMhx-uS3O-G_6_lTrYmDKLw', name: 'Ruby Ka Kitchen' },
+];

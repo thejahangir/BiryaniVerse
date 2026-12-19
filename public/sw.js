@@ -73,3 +73,42 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// ---- Notifications about new videos (sent by server/announce.js) ----
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data?.json() || {};
+  } catch {
+    // Show the general message below
+  }
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(data.title || 'New biryani videos', {
+        body: data.body || 'Tap to see what is new.',
+        icon: '/icons/icon-192.png',
+        image: data.image,
+        tag: 'bv-new-videos', // a newer message replaces an unread one
+        renotify: true,
+        data: { videoId: data.videoId || '' },
+      }),
+      self.navigator.setAppBadge?.(data.count || 1).catch(() => {}),
+    ])
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const videoId = event.notification.data?.videoId || '';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) {
+        if (videoId) open.postMessage({ type: 'open-video', videoId });
+        return open.focus();
+      }
+      return self.clients.openWindow(videoId ? `/?v=${encodeURIComponent(videoId)}` : '/');
+    })
+  );
+});

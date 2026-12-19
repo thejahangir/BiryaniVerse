@@ -69,6 +69,7 @@ function extractVideoRenderers(sections = []) {
         id: v.videoId,
         title: v.title?.runs?.map((r) => r.text).join('') || 'Biryani Recipe',
         channel: v.ownerText?.runs?.[0]?.text || 'Culinary Creator',
+        channelId: v.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId || '',
         channelAvatar:
           v.channelThumbnailSupportedRenderers?.channelThumbnailWithLinkRenderer?.thumbnail
             ?.thumbnails?.[0]?.url || '',
@@ -126,10 +127,12 @@ async function postInnertube(body) {
 
 /**
  * YouTube's own search filter, as its small binary code: videos only, plus
- * most watched first (order=views) and over 20 minutes (length=long).
+ * most watched first (order=views), over 20 minutes (length=long) and added in
+ * the last week or month (uploaded).
  */
-function searchParams({ order, length }) {
-  const filter = [0x10, 0x01, ...(length === 'long' ? [0x18, 0x02] : [])];
+function searchParams({ order, length, uploaded }) {
+  const since = { week: 0x03, month: 0x04 }[uploaded];
+  const filter = [...(since ? [0x08, since] : []), 0x10, 0x01, ...(length === 'long' ? [0x18, 0x02] : [])];
   const bytes = [...(order === 'views' ? [0x08, 0x03] : []), 0x12, filter.length, ...filter];
   return encodeURIComponent(Buffer.from(bytes).toString('base64'));
 }
@@ -193,7 +196,7 @@ function relativeText(ms) {
   return `${years} year${years > 1 ? 's' : ''} ago`;
 }
 
-async function fetchApiSearchPage(apiKey, query, pageToken, { order, length }) {
+async function fetchApiSearchPage(apiKey, query, pageToken, { order, length, uploaded }) {
   const params = new URLSearchParams({
     key: apiKey,
     part: 'snippet',
@@ -203,6 +206,10 @@ async function fetchApiSearchPage(apiKey, query, pageToken, { order, length }) {
   });
   if (order === 'views') params.set('order', 'viewCount');
   if (length === 'long') params.set('videoDuration', 'long');
+  if (uploaded) {
+    const days = uploaded === 'week' ? 7 : 30;
+    params.set('publishedAfter', new Date(Date.now() - days * 86_400_000).toISOString());
+  }
   if (pageToken) params.set('pageToken', pageToken);
   const res = await timedFetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
   if (!res.ok) throw new Error(`YouTube API HTTP ${res.status}`);
@@ -246,6 +253,7 @@ async function fetchViaDataApi(apiKey, query, key, target, options) {
         id: v.id,
         title: v.snippet?.title || 'Biryani Recipe',
         channel: v.snippet?.channelTitle || 'Culinary Creator',
+        channelId: v.snippet?.channelId || '',
         channelAvatar: '',
         description: v.snippet?.description || '',
         durationSeconds: parseIsoDuration(v.contentDetails?.duration),
@@ -258,8 +266,8 @@ async function fetchViaDataApi(apiKey, query, key, target, options) {
     .filter((v) => v.durationSeconds > 0);
 }
 
-const cacheKeyFor = (query, { order = '', length = '' }) =>
-  `${query.trim().toLowerCase() || 'biryani recipe'}|${order}|${length}`;
+const cacheKeyFor = (query, { order = '', length = '', uploaded = '' }) =>
+  `${query.trim().toLowerCase() || 'biryani recipe'}|${order}|${length}|${uploaded}`;
 
 export async function fetchYoutubeSearchPage(query, page = 1, options = {}) {
   const apiKey = typeof process !== 'undefined' ? process.env?.YOUTUBE_API_KEY : undefined;

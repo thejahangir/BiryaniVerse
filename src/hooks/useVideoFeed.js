@@ -26,9 +26,8 @@ const PAGES_BEFORE_GIVING_UP = 4;
  * @param {object}   opts.searchOptions live search extras: { order, length, language }; keep it memoized
  * @param {boolean}  opts.typing       the search text has changed but is not sent yet
  * @param {object}   opts.filterState  client-side filters (see utils/filterVideos)
- * @param {Function} [opts.onFirstPage] called with page-1 videos (e.g. deep links)
  */
-export function useVideoFeed({ fetchQuery, category, searchOptions, typing, filterState, onFirstPage }) {
+export function useVideoFeed({ fetchQuery, category, searchOptions, typing, filterState }) {
   const [videos, setVideos] = useState([]);
   const [visibleCount, setVisibleCount] = useState(VIDEOS_PER_PAGE);
   const [page, setPage] = useState(1);
@@ -42,11 +41,6 @@ export function useVideoFeed({ fetchQuery, category, searchOptions, typing, filt
 
   // Goes up with every new search, so late answers to an old one are ignored
   const searchRef = useRef(0);
-
-  const onFirstPageRef = useRef(onFirstPage);
-  useEffect(() => {
-    onFirstPageRef.current = onFirstPage;
-  });
 
   const filteredVideos = useMemo(
     () => filterAndSortVideos(videos, filterState),
@@ -86,7 +80,6 @@ export function useVideoFeed({ fetchQuery, category, searchOptions, typing, filt
         if (res.videos.length > 0 || curated.length === 0) setVideos(res.videos);
         setSourceMode(res.source);
         if (res.source === 'curated-archive') setLiveExhausted(true);
-        onFirstPageRef.current?.(res.videos);
       })
       .finally(() => {
         if (!cancelled) {

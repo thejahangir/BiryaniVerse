@@ -1,12 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import newVideos from './api/new-videos.js';
+import push from './api/push.js';
 import { handleYoutubeSearch } from './server/youtubeSearch.js';
 
-// Serves /api/yt-search during `vite dev` and `vite preview`.
+// Serves /api during `vite dev` and `vite preview`.
 // In production the same logic runs as a Vercel function (api/yt-search.js).
 function youtubeSearchMiddlewarePlugin() {
   const attachMiddleware = (middlewares) => {
+    middlewares.use('/api/new-videos', newVideos);
+    middlewares.use('/api/push', push);
     middlewares.use('/api/yt-search', async (req, res) => {
       try {
         const body = await handleYoutubeSearch(req.url);

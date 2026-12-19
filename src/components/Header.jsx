@@ -22,9 +22,6 @@ export default function Header({
   isLoggedIn = false,
   onOpenProfile,
   notifications,
-  readNotificationIds,
-  onMarkAllNotificationsRead,
-  onClearAllNotifications,
   onSelectVideo,
   activeFilterCount,
   onOpenFilters,
@@ -96,13 +93,7 @@ export default function Header({
               )}
             </button>
 
-            <NotificationBell
-              notifications={notifications}
-              readIds={readNotificationIds}
-              onMarkAllRead={onMarkAllNotificationsRead}
-              onClearAll={onClearAllNotifications}
-              onSelectVideo={onSelectVideo}
-            />
+            <NotificationBell center={notifications} onSelectVideo={onSelectVideo} />
 
             <button
               type="button"

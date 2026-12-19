@@ -30,6 +30,7 @@ import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 import { scrollBehavior } from './utils/motion';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
+import { useNotifications } from './hooks/useNotifications';
 import { COOK_TIME_OPTIONS, DEFAULT_SORT, SORT_OPTIONS, TASTE_OPTIONS, suggestFilterRemovals } from './utils/filterVideos';
 import { useVideoFeed } from './hooks/useVideoFeed';
 import { displayName, useAuth } from './hooks/useAuth';
@@ -55,8 +56,6 @@ function getDayIndexFromKey(dayKey) {
 const STORAGE_KEYS = {
   darkMode: 'biryaniverse_dark_mode',
   watched: 'biryaniverse_watched_videos',
-  readAlerts: 'biryaniverse_read_alerts',
-  clearedAlerts: 'biryaniverse_cleared_alerts',
   recentSearches: 'biryaniverse_recent_searches',
 };
 
@@ -128,8 +127,7 @@ export default function App() {
   // Device settings
   const [darkMode, setDarkMode] = useLocalStorageState(STORAGE_KEYS.darkMode, false);
   const [watchedIds, setWatchedIds] = useLocalStorageState(STORAGE_KEYS.watched, []);
-  const [readAlertIds, setReadAlertIds] = useLocalStorageState(STORAGE_KEYS.readAlerts, []);
-  const [clearedAlertIds, setClearedAlertIds] = useLocalStorageState(STORAGE_KEYS.clearedAlerts, []);
+  const notifications = useNotifications();
   const [recentSearches, setRecentSearches] = useLocalStorageState(STORAGE_KEYS.recentSearches, []);
 
   // Filters & URL-synced view state
@@ -511,13 +509,6 @@ export default function App() {
     searchOptions: liveOptions,
     typing: searchQuery.trim() !== committedQuery.trim(),
     filterState,
-    onFirstPage: (pageVideos) => {
-      // Open a shared ?v= link once its video has loaded
-      if (initialUrl.videoId && !activeVideo) {
-        const found = pageVideos.find((v) => v.id === initialUrl.videoId);
-        if (found) setActiveVideo(found);
-      }
-    },
   });
 
   // Empty state: which single filter to drop to get results back
@@ -587,23 +578,41 @@ export default function App() {
     return channels.size;
   }, [videos, featuredVideo]);
 
-  // Viral 500K+ / 1M+ & Masterclass Alerts for Notification Bell
-  const viralNotifications = useMemo(() => {
-    return videos
-      .filter(
-        (v) =>
-          (v.isTrending || v.durationSeconds > 1800) &&
-          !clearedAlertIds.includes(v.id)
-      )
-      .slice(0, 8);
-  }, [videos, clearedAlertIds]);
-
   const videoLookup = useMemo(() => {
     const map = new Map();
     mockBiryaniVideos.map(enrichVideoRecord).forEach((v) => map.set(v.id, v));
+    notifications.videos.forEach((v) => map.set(v.id, v));
     videos.forEach((v) => map.set(v.id, v));
     return map;
-  }, [videos]);
+  }, [videos, notifications.videos]);
+
+  // A video asked for by a tapped notification (or a ?v= link to a new video)
+  const [wantedVideoId, setWantedVideoId] = useState(initialUrl.videoId);
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.data?.type === 'open-video') setWantedVideoId(e.data.videoId);
+    };
+    navigator.serviceWorker?.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMessage);
+  }, []);
+  const { markRead: markNotificationRead, lookUp: lookUpNewVideo } = notifications;
+  useEffect(() => {
+    if (!wantedVideoId) return undefined;
+    // Not in the lists yet? Ask for the very latest one, then give up quietly
+    const ask = setTimeout(() => lookUpNewVideo(wantedVideoId), 2500);
+    const giveUp = setTimeout(() => setWantedVideoId(''), 20_000);
+    return () => {
+      clearTimeout(ask);
+      clearTimeout(giveUp);
+    };
+  }, [wantedVideoId, lookUpNewVideo]);
+  useEffect(() => {
+    const wanted = wantedVideoId && videoLookup.get(wantedVideoId);
+    if (!wanted) return;
+    setWantedVideoId('');
+    markNotificationRead([wanted.id]);
+    openVideoTheater(wanted);
+  }, [wantedVideoId, videoLookup, markNotificationRead, openVideoTheater]);
 
   const savedVideos = useMemo(
     () => savedIds.map((id) => videoLookup.get(id)).filter(Boolean),
@@ -680,16 +689,7 @@ export default function App() {
         isLoggedIn={Boolean(user)}
         userName={userName}
         onOpenProfile={openProfile}
-        notifications={viralNotifications}
-        readNotificationIds={readAlertIds}
-        onMarkAllNotificationsRead={() =>
-          setReadAlertIds(viralNotifications.map((n) => n.id))
-        }
-        onClearAllNotifications={() =>
-          setClearedAlertIds((prev) => [
-            ...new Set([...prev, ...viralNotifications.map((n) => n.id)]),
-          ])
-        }
+        notifications={notifications}
         onSelectVideo={openVideoTheater}
         activeFilterCount={
           (selectedTopic ? 1 : 0) +
