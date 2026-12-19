@@ -79,7 +79,7 @@ export default function IngredientsPanel({
               >
                 <span
                   className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
-                    isChecked ? 'bg-leaf border-leaf text-white' : 'border-taupe-300 dark:border-taupe-600'
+                    isChecked ? 'bg-leaf border-leaf text-white' : 'border-taupe-300 dark:border-taupe-400'
                   }`}
                 >
                   {isChecked && <Check className="w-3 h-3" />}

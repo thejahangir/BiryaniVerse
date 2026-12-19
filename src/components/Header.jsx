@@ -129,14 +129,14 @@ export default function Header({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search biryani, chef or city…"
                   aria-label="Search BiryaniVerse"
-                  className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-all"
+                  className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-all"
                 />
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="Clear search"
-                    className="absolute right-3 p-1 rounded-full text-taupe-500 hover:text-charcoal dark:hover:text-cream cursor-pointer"
+                    className="absolute right-3 p-1 rounded-full text-taupe-500 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -160,7 +160,7 @@ export default function Header({
                       <button
                         type="button"
                         onClick={onClearRecentSearches}
-                        className="text-[11px] font-semibold text-taupe-500 hover:text-saffron cursor-pointer"
+                        className="text-[11px] font-semibold text-taupe-500 dark:text-taupe-300 hover:text-saffron cursor-pointer"
                       >
                         Clear
                       </button>
@@ -251,20 +251,20 @@ export default function Header({
         <div className="flex items-center gap-2 pb-2.5 md:hidden">
           <form onSubmit={handleFormSubmit} className="flex-1 min-w-0">
             <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-taupe-500 absolute left-3.5 pointer-events-none" />
+              <Search className="w-4 h-4 text-taupe-500 dark:text-taupe-300 absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search biryani, chef or city…"
-                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50"
+                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 p-1 text-taupe-500"
+                  className="absolute right-2.5 p-1 text-taupe-500 dark:text-taupe-300"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

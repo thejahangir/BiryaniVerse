@@ -146,7 +146,7 @@ export default function SavedVideosDrawer({
                         <button
                           type="button"
                           onClick={() => onRemoveSaved(video.id)}
-                          className="p-1.5 rounded-lg text-taupe-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          className="p-1.5 rounded-lg text-taupe-500 dark:text-taupe-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                           title="Remove bookmark"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

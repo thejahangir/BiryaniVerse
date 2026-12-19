@@ -29,7 +29,7 @@ export default function Footer({
               Biryani videos from all over India in one place: home recipes, cooking tips,
               famous shops and the stories behind each biryani.
             </p>
-            <p className="text-xs text-taupe-450">
+            <p className="text-xs text-taupe-300">
               Press{' '}
               <kbd className="px-1.5 py-0.5 rounded bg-espresso border border-umber-light text-cream">
                 /
@@ -118,7 +118,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-umber flex flex-wrap items-center justify-between gap-3 text-xs text-taupe-450">
+        <div className="mt-8 pt-6 border-t border-umber flex flex-wrap items-center justify-between gap-3 text-xs text-taupe-300">
           <span>BiryaniVerse • Biryani videos in one place</span>
           <span>Designed &amp; Developed by Jahangir A</span>
         </div>

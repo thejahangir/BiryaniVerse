@@ -183,7 +183,7 @@ export default function BiryaniPassportDrawer({
                       key={region}
                       style={earned ? { background: getRegionTheme(region).accent, borderColor: getRegionTheme(region).accentDark } : undefined}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                        earned ? 'text-white' : 'bg-espresso text-taupe-500 border-umber'
+                        earned ? 'text-white' : 'bg-espresso text-taupe-300 border-umber'
                       }`}
                     >
                       {earned && <CheckCircle2 className="w-3 h-3" />}

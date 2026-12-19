@@ -40,10 +40,10 @@ function Field({ icon: Icon, label, trailing, ...inputProps }) {
     <label className="block">
       <span className="block text-xs font-bold text-taupe-700 dark:text-taupe-200 mb-1.5">{label}</span>
       <span className="relative flex items-center">
-        <Icon className="absolute left-3.5 w-4 h-4 text-taupe-500 pointer-events-none" aria-hidden="true" />
+        <Icon className="absolute left-3.5 w-4 h-4 text-taupe-500 dark:text-taupe-300 pointer-events-none" aria-hidden="true" />
         <input
           {...inputProps}
-          className={`w-full h-12 pl-10 ${trailing ? 'pr-12' : 'pr-4'} rounded-xl bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-[15px] text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-colors`}
+          className={`w-full h-12 pl-10 ${trailing ? 'pr-12' : 'pr-4'} rounded-xl bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-[15px] text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-colors`}
         />
         {trailing}
       </span>
@@ -181,7 +181,7 @@ export default function LoginScreen({ isOpen, initialMode = 'login', reason, aut
       type="button"
       onClick={() => setShowPassword((s) => !s)}
       aria-label={showPassword ? 'Hide password' : 'Show password'}
-      className="absolute right-1.5 p-2.5 rounded-lg text-taupe-500 hover:text-charcoal dark:hover:text-cream cursor-pointer"
+      className="absolute right-1.5 p-2.5 rounded-lg text-taupe-500 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
     >
       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
     </button>

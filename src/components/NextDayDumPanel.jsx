@@ -197,7 +197,7 @@ export default function NextDayDumPanel({ recipeName }) {
                     <span
                       className={
                         done
-                          ? 'line-through text-taupe-500'
+                          ? 'line-through text-taupe-500 dark:text-taupe-300'
                           : 'text-charcoal dark:text-cream leading-relaxed'
                       }
                     >
@@ -258,7 +258,7 @@ export default function NextDayDumPanel({ recipeName }) {
                   setRemaining(path.seconds);
                 }}
                 aria-label="Reset timer"
-                className="p-1.5 rounded-lg bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 cursor-pointer"
+                className="p-1.5 rounded-lg bg-white dark:bg-charcoal border border-sand dark:border-umber text-taupe-600 dark:text-taupe-300 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>

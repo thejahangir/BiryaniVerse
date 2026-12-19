@@ -114,7 +114,7 @@ export default function InstallPwaBanner({
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss install prompt"
-              className="p-1 -mt-1 -mr-1 rounded-full text-taupe-500 hover:text-charcoal dark:hover:text-cream cursor-pointer"
+              className="p-1 -mt-1 -mr-1 rounded-full text-taupe-500 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

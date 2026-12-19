@@ -10,7 +10,7 @@
   /* Brand palette — use as bg-saffron, text-taupe-600, border-sand/60, etc. */
   --color-saffron: #E58A22;        /* brand accent, primary buttons */
   --color-saffron-hover: #CF7816;  /* primary button hover */
-  --color-saffron-ink: #C97110;    /* saffron text on light backgrounds */
+  --color-saffron-ink: #A35707;    /* saffron text on light backgrounds */
 
   --color-cream: #FFF8ED;          /* light page background */
   --color-sand: #EADFCF;           /* light borders & dividers */
@@ -26,11 +26,11 @@
   --color-taupe-200: #CFC5B9;
   --color-taupe-300: #B5AA9D;
   --color-taupe-400: #A3988C;
-  --color-taupe-450: #968A7E;
-  --color-taupe-500: #85796D;
-  --color-taupe-600: #6E645A;
-  --color-taupe-700: #5C534A;
-  --color-taupe-800: #4E463E;
+  --color-taupe-450: #74685C;
+  --color-taupe-500: #5F544A;
+  --color-taupe-600: #4A4138;
+  --color-taupe-700: #3F372F;
+  --color-taupe-800: #352E27;
 }
 
 @layer base {

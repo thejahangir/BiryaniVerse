@@ -105,7 +105,7 @@ export default function LayeringDiagram({ layers, filled: filledProp, onFilledCh
           </g>
           <path d={POT_PATH} fill="none" className="stroke-taupe-500 dark:stroke-taupe-400" strokeWidth="3" />
           {/* Lid, with the dough seal once it is applied */}
-          <rect x="52" y="40" width="116" height="10" rx="5" className="fill-taupe-400 dark:fill-taupe-600" />
+          <rect x="52" y="40" width="116" height="10" rx="5" className="fill-taupe-400" />
           {hasSeal && (
             <rect
               x="50"
@@ -117,7 +117,7 @@ export default function LayeringDiagram({ layers, filled: filledProp, onFilledCh
               style={{ opacity: filled === layers.length ? 1 : 0, transition: 'opacity 350ms ease' }}
             />
           )}
-          <rect x="100" y="32" width="20" height="9" rx="3" className="fill-taupe-500" />
+          <rect x="100" y="32" width="20" height="9" rx="3" className="fill-taupe-500 dark:fill-taupe-300" />
         </svg>
 
         <ol className="flex-1 min-w-0 flex flex-col-reverse gap-1 text-[11px]">
@@ -130,7 +130,7 @@ export default function LayeringDiagram({ layers, filled: filledProp, onFilledCh
                   type="button"
                   onClick={() => setFilled(i + 1)}
                   className={`w-full flex items-center gap-1.5 text-left px-1.5 py-0.5 rounded-md cursor-pointer ${
-                    isCurrent ? 'bg-saffron/15 font-bold text-charcoal dark:text-cream' : shown ? 'text-charcoal dark:text-cream' : 'text-taupe-400 dark:text-taupe-500'
+                    isCurrent ? 'bg-saffron/15 font-bold text-charcoal dark:text-cream' : shown ? 'text-charcoal dark:text-cream' : 'text-taupe-450 dark:text-taupe-400'
                   }`}
                 >
                   <span

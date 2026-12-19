@@ -113,12 +113,12 @@ export default function ShoppingListDrawer({
                     <span className="font-semibold text-charcoal dark:text-cream truncate max-w-56">
                       {entry.title.split('|')[0].trim()}
                     </span>
-                    <span className="shrink-0 text-taupe-500">· serves {entry.servings}</span>
+                    <span className="shrink-0 text-taupe-500 dark:text-taupe-300">· serves {entry.servings}</span>
                     <button
                       type="button"
                       onClick={() => onRemoveEntry(entry.id)}
                       aria-label={`Remove ${entry.title} from the list`}
-                      className="p-1 rounded-full text-taupe-500 hover:text-saffron cursor-pointer"
+                      className="p-1 rounded-full text-taupe-500 dark:text-taupe-300 hover:text-saffron cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -160,7 +160,7 @@ export default function ShoppingListDrawer({
                           >
                             <span
                               className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
-                                have ? 'bg-leaf border-leaf text-white' : 'border-taupe-300 dark:border-taupe-600'
+                                have ? 'bg-leaf border-leaf text-white' : 'border-taupe-300 dark:border-taupe-400'
                               }`}
                             >
                               {have && <Check className="w-3 h-3" />}

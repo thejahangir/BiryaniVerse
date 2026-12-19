@@ -46,7 +46,7 @@ export default function JournalPanel({
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
           placeholder="e.g. Used less chilli, cooked 30 min on low flame, family loved it…"
-          className="w-full p-3 rounded-xl text-sm bg-white dark:bg-charcoal border border-sand dark:border-umber text-charcoal dark:text-cream placeholder:text-taupe-450 focus:outline-none focus:ring-2 focus:ring-saffron/40"
+          className="w-full p-3 rounded-xl text-sm bg-white dark:bg-charcoal border border-sand dark:border-umber text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/40"
         />
       </label>
 

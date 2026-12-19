@@ -353,7 +353,7 @@ export default function TheaterModal({
               showLabel={isSaved ? 'Saved' : 'Save'}
               aria-pressed={isSaved}
             >
-              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-saffron text-saffron' : 'text-taupe-500'}`} />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-saffron text-saffron' : 'text-taupe-500 dark:text-taupe-300'}`} />
             </TopButton>
             <TopButton onClick={handleShare} label="Share this recipe" showLabel={shareToast ? 'Copied' : 'Share'}>
               {shareToast ? <Check className="w-4 h-4 text-leaf" /> : <Share2 className="w-4 h-4 text-saffron" />}

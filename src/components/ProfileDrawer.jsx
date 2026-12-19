@@ -54,7 +54,7 @@ function Row({ icon: Icon, tone = 'saffron', label, detail, count, onClick }) {
           {count}
         </span>
       )}
-      <ChevronRight className="w-4 h-4 text-taupe-450 shrink-0" aria-hidden="true" />
+      <ChevronRight className="w-4 h-4 text-taupe-450 dark:text-taupe-300 shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -183,7 +183,7 @@ export default function ProfileDrawer({
                         setEditingName(true);
                       }}
                       aria-label="Change name"
-                      className="p-1.5 rounded-lg text-taupe-500 hover:text-saffron cursor-pointer"
+                      className="p-1.5 rounded-lg text-taupe-500 dark:text-taupe-300 hover:text-saffron cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -261,7 +261,7 @@ export default function ProfileDrawer({
                 {darkMode ? (
                   <Sun className="w-5 h-5 text-saffron" aria-hidden="true" />
                 ) : (
-                  <Moon className="w-5 h-5 text-taupe-700" aria-hidden="true" />
+                  <Moon className="w-5 h-5 text-taupe-700 dark:text-taupe-300" aria-hidden="true" />
                 )}
                 <span className="flex-1 text-[15px] font-semibold text-charcoal dark:text-cream">Dark screen</span>
                 <span
