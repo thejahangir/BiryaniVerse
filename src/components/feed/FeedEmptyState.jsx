@@ -28,7 +28,7 @@ export default function FeedEmptyState({ searchQuery, suggestions, onApplySugges
         {suggestions.length > 0
           ? 'Try removing one filter:'
           : query
-            ? 'Nothing matched in our hand-picked videos or live YouTube results. Check the spelling or try a shorter search.'
+            ? 'We looked on YouTube too. Check the spelling or try fewer words.'
             : 'Nothing in the feed matches this combination yet.'}
       </p>
 
@@ -43,9 +43,11 @@ export default function FeedEmptyState({ searchQuery, suggestions, onApplySugges
             >
               <X className="w-3.5 h-3.5 text-saffron-ink dark:text-saffron" aria-hidden="true" />
               Remove {s.label}
-              <span className="text-sm font-medium text-taupe-600 dark:text-taupe-300">
-                · {s.count} {s.count === 1 ? 'video' : 'videos'}
-              </span>
+              {s.count > 0 && (
+                <span className="text-sm font-medium text-taupe-600 dark:text-taupe-300">
+                  · {s.count} {s.count === 1 ? 'video' : 'videos'}
+                </span>
+              )}
             </button>
           ))}
         </div>

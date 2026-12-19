@@ -445,9 +445,9 @@ export default function TheaterModal({
                     {video.channel}
                   </button>
                   <span>· {video.viewsFormatted}</span>
-                  <span>· {video.publishedText}</span>
-                  <span>· {video.protein}</span>
-                  <span>· {video.language}</span>
+                  {[video.publishedText, video.protein, video.language].filter(Boolean).map((fact) => (
+                    <span key={fact}>· {fact}</span>
+                  ))}
                   {video.isViral ? (
                     <span className="inline-flex items-center gap-0.5 font-bold text-saffron-ink dark:text-saffron">
                       · <Flame className="w-3 h-3" aria-hidden="true" /> 10 lakh+ views

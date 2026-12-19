@@ -1,12 +1,14 @@
 export const POPULAR_SEARCH_SUGGESTIONS = [
-  'Kachchi Mutton',
-  'Seeraga Samba',
-  'Kathal Biryani',
-  'Mirchi ka Salan',
-  'Kolkata Aloo',
-  'Donne Biryani',
-  'Lucknowi Yakhni',
-  'Malabar Prawn',
+  'Chicken biryani',
+  'Mutton biryani',
+  'Egg biryani',
+  'Pressure cooker',
+  'Paneer biryani',
+  'Easy biryani',
+  'Prawn biryani',
+  'Kolkata biryani',
+  'Mirchi ka salan',
+  'Raita',
 ];
 
 export const ATLAS_REGIONS = [

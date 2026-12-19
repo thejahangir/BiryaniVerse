@@ -2,6 +2,9 @@
 // state (which re-runs it with one filter removed to suggest a fix).
 
 import { getOccasion } from '../data/occasions';
+import { isIndianScript } from './biryaniWords';
+import { matchesText, parseQuery, scoreVideo } from './searchVideos';
+import { categoryLabel, topicLabel } from './videoEnrichment';
 import { getCookPlan } from '../data/cookPlan';
 import { describeHeat, getFlavourProfile, isMild } from './flavourProfile';
 
@@ -43,16 +46,29 @@ export const DURATION_LABELS = {
   masterclass: '30 min+',
 };
 
+const isLive = (video) => video.source === 'youtube-live';
+
+/**
+ * A filter passes when the video is labelled that way. A live result with no
+ * label and a title in an Indian script passes too: YouTube was asked for it.
+ */
+function hasLabel(video, labels, wanted) {
+  if (labels?.length) return labels.includes(wanted);
+  return isLive(video) && isIndianScript(video.title);
+}
+
 function matchesTopic(video, topic) {
   if (!topic) return true;
   if (topic === 'Trending 500K+') return Boolean(video.isTrending);
-  if (topic === 'Veg / Kathal') return video.protein === 'Vegetarian / Jackfruit';
-  if (topic === 'Kachchi Dum') return /kachchi|dum/i.test(`${video.title} ${video.description}`);
-  const topicLower = topic.toLowerCase();
-  return (
-    video.region.toLowerCase() === topicLower ||
-    `${video.title} ${video.description}`.toLowerCase().includes(topicLower)
-  );
+  if (topic === 'Veg / Kathal') return hasLabel(video, video.proteins, 'Vegetarian / Jackfruit');
+  if (video.regions?.includes(topic)) return true;
+  return matchesText(video, topic === 'Kachchi Dum' ? 'kachchi' : topic);
+}
+
+/** Language is often unknown for live results; those were searched for in that language. */
+function matchesLanguage(video, language) {
+  if (!language || language === 'All') return true;
+  return video.language ? video.language === language : isLive(video);
 }
 
 function matchesDuration(video, duration) {
@@ -62,12 +78,33 @@ function matchesDuration(video, duration) {
   return true;
 }
 
+export const DEFAULT_SORT = 'best';
+export const SORT_OPTIONS = [
+  { value: 'best', label: 'Best match' },
+  { value: 'latest', label: 'Newest first' },
+  { value: 'views', label: 'Most watched' },
+  { value: 'shortest', label: 'Shortest first' },
+  { value: 'duration', label: 'Longest first' },
+];
+
+/** Small push for well-watched and recent videos; clips under a minute go last. */
+function quality(video) {
+  const years = video.publishedAt ? (Date.now() - video.publishedAt) / 31_536_000_000 : 5;
+  return (
+    Math.log10((video.views || 0) + 1) * 0.8 -
+    Math.min(years, 8) * 0.15 -
+    (video.durationSeconds < 60 ? 6 : 0)
+  );
+}
+
 /**
  * @param {object[]} videos
  * @param {{category, topic, protein, language, duration, chef, search, sort, mild, cookTime, taste, collection}} f
  */
 export function filterAndSortVideos(videos, f) {
-  const q = (f.search || '').trim().toLowerCase();
+  const query = (f.search || '').trim();
+  const terms = parseQuery(query);
+  const scores = new Map();
   const occasion = f.collection ? getOccasion(f.collection) : null;
 
   const matched = videos.filter((video) => {
@@ -77,25 +114,27 @@ export function filterAndSortVideos(videos, f) {
       return false;
     }
     if (!matchesTopic(video, f.topic)) return false;
-    if (f.protein && f.protein !== 'All' && video.protein !== f.protein) return false;
-    if (f.language && f.language !== 'All' && video.language !== f.language) return false;
+    if (f.protein && f.protein !== 'All' && !hasLabel(video, video.proteins, f.protein)) return false;
+    if (!matchesLanguage(video, f.language)) return false;
     if (!matchesDuration(video, f.duration)) return false;
     if (f.chef && video.channel.toLowerCase() !== f.chef.toLowerCase()) return false;
     if (f.mild && !isMild(video)) return false;
     if (!matchesCooking(video, f.cookTime, f.taste)) return false;
     if (occasion && !occasion.match(video)) return false;
-    if (q) {
-      const haystack =
-        `${video.title} ${video.channel} ${video.region} ${video.protein} ${video.category} ${video.language} ${video.description}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
-    }
+    const score = scoreVideo(video, terms, query);
+    if (score === null) return false;
+    scores.set(video, score + quality(video));
     return true;
   });
 
-  return [...matched].sort((a, b) => {
-    if (f.sort === 'views') return b.views - a.views;
-    if (f.sort === 'duration') return b.durationSeconds - a.durationSeconds;
-    return b.publishedAt - a.publishedAt;
+  const best = (a, b) => scores.get(b) - scores.get(a) || b.views - a.views;
+  return matched.sort((a, b) => {
+    if (f.sort === 'latest') return (b.publishedAt || 0) - (a.publishedAt || 0) || best(a, b);
+    if (f.sort === 'views') return b.views - a.views || best(a, b);
+    if (f.sort === 'shortest') return a.durationSeconds - b.durationSeconds || best(a, b);
+    if (f.sort === 'duration') return b.durationSeconds - a.durationSeconds || best(a, b);
+    // Best match: later pages stay below earlier ones, so the list never jumps while scrolling
+    return (a.feedPage || 1) - (b.feedPage || 1) || best(a, b);
   });
 }
 
@@ -106,7 +145,7 @@ export function filterAndSortVideos(videos, f) {
 export function suggestFilterRemovals(videos, f) {
   const candidates = [
     f.search?.trim() && { key: 'search', label: `“${f.search.trim()}”`, patch: { search: '' } },
-    f.topic && { key: 'topic', label: f.topic === 'Trending 500K+' ? 'Trending' : f.topic, patch: { topic: '' } },
+    f.topic && { key: 'topic', label: topicLabel(f.topic), patch: { topic: '' } },
     f.protein !== 'All' && { key: 'protein', label: f.protein, patch: { protein: 'All' } },
     f.duration !== 'all' && { key: 'duration', label: DURATION_LABELS[f.duration] || f.duration, patch: { duration: 'all' } },
     f.language !== 'All' && { key: 'language', label: f.language, patch: { language: 'All' } },
@@ -115,11 +154,14 @@ export function suggestFilterRemovals(videos, f) {
     f.cookTime && { key: 'cookTime', label: cookTimeLabel(f.cookTime), patch: { cookTime: '' } },
     f.taste && { key: 'taste', label: tasteLabel(f.taste), patch: { taste: '' } },
     f.collection && { key: 'collection', label: getOccasion(f.collection)?.title || f.collection, patch: { collection: '' } },
-    f.category !== 'All' && { key: 'category', label: f.category, patch: { category: 'All' } },
+    f.category !== 'All' && { key: 'category', label: categoryLabel(f.category), patch: { category: 'All' } },
   ].filter(Boolean);
 
-  return candidates
+  const counted = candidates
     .map((c) => ({ ...c, count: filterAndSortVideos(videos, { ...f, ...c.patch }).length }))
-    .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count);
+  const useful = counted.filter((c) => c.count > 0);
+  if (useful.length > 0) return useful;
+  // Only this search's videos are loaded, so 0 here may still find some on YouTube
+  return counted.length > 1 ? counted.map((c) => ({ ...c, count: null })) : [];
 }

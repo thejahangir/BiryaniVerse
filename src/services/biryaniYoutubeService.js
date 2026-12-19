@@ -1,14 +1,20 @@
+import { mentionsBiryani } from '../utils/biryaniWords.js';
 import { mockBiryaniVideos } from '../data/mockBiryaniVideos.js';
+import { isAskedDish, matchesText } from '../utils/searchVideos.js';
 import {
+  detectCategory,
   enrichVideoRecord,
-  getNormalizedTitleKey,
+  getUploadKey,
+  isAboutBiryani,
   isRecipeTitle,
+  isTipsTitle,
 } from '../utils/videoEnrichment.js';
 
 export const VIDEOS_PER_PAGE = 12;
 const LIVE_TIMEOUT_MS = 7500; // our /api/yt-search function (may cold-start + retry)
+export const LAST_PAGE = 10; // the server stops here too
 const MAX_DURATION_SECONDS = 10800; // Exclude raw multi-hour livestreams
-const CACHE_PREFIX = 'biryaniverse_yt_v6:';
+const CACHE_PREFIX = 'biryaniverse_yt_v7:';
 
 const CATEGORY_QUERY_POOLS = {
   'Regional Styles': [
@@ -30,10 +36,12 @@ const CATEGORY_QUERY_POOLS = {
     'how biryani evolved India culinary documentary',
   ],
   'Cooking Techniques': [
-    'biryani cooking techniques dum seal birista tips',
-    'kachchi vs pakki biryani masterclass technique',
+    'biryani tips and tricks',
     'how to boil basmati rice for biryani perfectly',
-    'biryani masala khada spices roasted guide',
+    'biryani mistakes to avoid',
+    'how to make biryani masala powder at home',
+    'birista fried onions for biryani',
+    'biryani layering dum technique step by step',
   ],
   'Street Food & Reviews': [
     'biryani street food tour India review',
@@ -50,7 +58,7 @@ function buildBaseQuery(customQuery = '', categoryContext = 'All', page = 1) {
   if (pool && pool.length > 0) {
     const poolQuery = pool[(page - 1) % pool.length];
     if (!trimmed) return poolQuery;
-    const hasBiryani = /\bbiryani\b/i.test(trimmed);
+    const hasBiryani = mentionsBiryani(trimmed);
     const suffix =
       categoryContext === 'Documentaries'
         ? 'documentary history'
@@ -63,50 +71,45 @@ function buildBaseQuery(customQuery = '', categoryContext = 'All', page = 1) {
   }
 
   if (!trimmed) return 'Biryani recipe';
-  if (/\bbiryani\b/i.test(trimmed)) return trimmed;
-  return `Biryani recipe ${trimmed}`;
+  return mentionsBiryani(trimmed) ? trimmed : `${trimmed} biryani`;
 }
 
+/** Put a live result under the tab it was searched for, only if it really belongs there. */
 function applyCategoryContext(item, categoryContext) {
-  const enriched = enrichVideoRecord(item);
-  if (categoryContext === 'Documentaries') {
-    return { ...enriched, category: 'Documentaries' };
-  }
-  if (categoryContext === 'Regional Styles') {
-    return { ...enriched, category: 'Regional Styles' };
-  }
-  if (categoryContext === 'Cooking Techniques') {
-    return { ...enriched, category: 'Cooking Techniques' };
-  }
-  // A recipe that turns up in an eatery search stays a recipe
-  if (categoryContext === 'Street Food & Reviews' && !isRecipeTitle(item.title)) {
-    return { ...enriched, category: 'Street Food & Reviews' };
-  }
-  return enriched;
+  const video = enrichVideoRecord(item);
+  const recipe = isRecipeTitle(item.title);
+  const fits =
+    (categoryContext === 'Cooking Techniques' && isTipsTitle(item.title)) ||
+    (categoryContext === 'Regional Styles' && video.regions.length > 0) ||
+    (categoryContext === 'Documentaries' && !recipe && detectCategory(item.title, item.description, item.channel) === 'Documentaries') ||
+    (categoryContext === 'Street Food & Reviews' && !recipe && video.category !== 'Documentaries');
+  return fits ? { ...video, category: categoryContext } : video;
 }
 
-function parseLocalItems(data, categoryContext) {
+function parseLocalItems(data, categoryContext, customQuery, page) {
   const items = Array.isArray(data?.items) ? data.items : [];
-  return items.map((item) =>
-    applyCategoryContext(
-      {
-        ...item,
-        source: 'youtube-live',
-      },
-      categoryContext
-    )
-  );
+  return items
+    // A search for a side dish ("mirchi ka salan") may bring videos that never say biryani
+    .filter((item) => isAboutBiryani(item) || isAskedDish(item, customQuery))
+    .map((item) => ({
+      ...applyCategoryContext({ ...item, source: 'youtube-live' }, categoryContext),
+      feedPage: page,
+    }));
 }
 
-async function fetchLiveVideos(baseQuery, page, categoryContext) {
-  if (typeof window === 'undefined') return [];
+async function fetchLiveVideos(baseQuery, page, categoryContext, customQuery, { order, length }) {
+  if (typeof window === 'undefined') return { found: 0, videos: [] };
   try {
-    const endpoint = `/api/yt-search?q=${encodeURIComponent(baseQuery)}&page=${page}`;
+    const params = new URLSearchParams({ q: baseQuery, page });
+    if (order) params.set('order', order);
+    if (length) params.set('length', length);
+    const endpoint = `/api/yt-search?${params}`;
     const res = await fetch(endpoint, { signal: AbortSignal.timeout(LIVE_TIMEOUT_MS) });
-    if (!res.ok) return [];
-    return parseLocalItems(await res.json(), categoryContext);
+    if (!res.ok) return { found: 0, videos: [] };
+    const data = await res.json();
+    return { found: data.items?.length || 0, videos: parseLocalItems(data, categoryContext, customQuery, page) };
   } catch {
-    return []; // timeout / network error: caller falls back to the curated archive
+    return { found: 0, videos: [] }; // timeout / network error: caller falls back to the curated archive
   }
 }
 
@@ -122,11 +125,11 @@ function cleanAndDeduplicate(videos) {
       continue;
     }
 
-    const titleKey = getNormalizedTitleKey(video.title);
-    if (titleKey && seenTitles.has(titleKey)) continue;
+    const uploadKey = getUploadKey(video);
+    if (seenTitles.has(uploadKey)) continue;
 
     seenIds.add(video.id);
-    if (titleKey) seenTitles.add(titleKey);
+    seenTitles.add(uploadKey);
     clean.push(video);
   }
 
@@ -135,9 +138,6 @@ function cleanAndDeduplicate(videos) {
 
 function getMatchingCuratedVideos(customQuery = '', categoryContext = 'All') {
   const enriched = mockBiryaniVideos.map(enrichVideoRecord);
-  const q = customQuery.trim().toLowerCase();
-  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-
   return enriched.filter((v) => {
     if (categoryContext === 'Regional Styles') {
       if (v.category !== 'Regional Styles' && v.region === 'Other') return false;
@@ -145,10 +145,7 @@ function getMatchingCuratedVideos(customQuery = '', categoryContext = 'All') {
       return false;
     }
 
-    if (!tokens.length) return true;
-    const haystack =
-      `${v.title} ${v.channel} ${v.region} ${v.protein} ${v.category} ${v.description}`.toLowerCase();
-    return tokens.every((token) => haystack.includes(token));
+    return matchesText(v, customQuery);
   });
 }
 
@@ -171,10 +168,12 @@ export function getCuratedVideos(customQuery = '', categoryContext = 'All') {
 export async function fetchBiryaniVideos(
   customQuery = '',
   page = 1,
-  categoryContext = 'All'
+  categoryContext = 'All',
+  options = {}
 ) {
-  const baseQuery = buildBaseQuery(customQuery, categoryContext, page);
-  const cacheKey = `${CACHE_PREFIX}${categoryContext}:${baseQuery.toLowerCase()}:${page}`;
+  const spoken = options.language ? ` in ${options.language}` : '';
+  const baseQuery = buildBaseQuery(customQuery, categoryContext, page) + spoken;
+  const cacheKey = `${CACHE_PREFIX}${categoryContext}:${baseQuery.toLowerCase()}:${options.order || ''}:${options.length || ''}:${page}`;
 
   try {
     const cached = sessionStorage.getItem(cacheKey);
@@ -191,7 +190,7 @@ export async function fetchBiryaniVideos(
     // Ignore storage read errors
   }
 
-  const liveVideos = await fetchLiveVideos(baseQuery, page, categoryContext);
+  const { found, videos: liveVideos } = await fetchLiveVideos(baseQuery, page, categoryContext, customQuery, options);
   const curatedMatches =
     page === 1 ? getMatchingCuratedVideos(customQuery, categoryContext) : [];
 
@@ -210,6 +209,7 @@ export async function fetchBiryaniVideos(
 
   return {
     videos: combined,
-    source: liveVideos.length > 0 ? 'live-aggregated' : 'curated-archive',
+    // YouTube may answer with videos we drop; that is not the end of the results
+    source: found > 0 ? 'live-aggregated' : 'curated-archive',
   };
 }

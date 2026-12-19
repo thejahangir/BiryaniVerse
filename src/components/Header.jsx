@@ -1,19 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
 import {
-  Clock,
-  Search,
   SlidersHorizontal,
-  Sparkles,
   UserRound,
   X,
 } from 'lucide-react';
 import bvLogo from '../assets/img/bv-logo.png';
-import { POPULAR_SEARCH_SUGGESTIONS } from '../data/culinaryCompanion';
 import { categoryLabel } from '../utils/videoEnrichment';
 import NotificationBell from './NotificationBell';
+import SearchBox from './SearchBox';
 
 export default function Header({
   activeCategory,
+  onHome,
   onCategoryChange,
   searchQuery,
   onSearchChange,
@@ -32,46 +29,14 @@ export default function Header({
   activeFilterCount,
   onOpenFilters,
 }) {
-  const searchInputRef = useRef(null);
-  const searchBoxRef = useRef(null);
-  const [searchFocused, setSearchFocused] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (
-        e.key === '/' &&
-        document.activeElement?.tagName !== 'INPUT' &&
-        document.activeElement?.tagName !== 'TEXTAREA'
-      ) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-      if (e.key === 'Escape') {
-        setSearchFocused(false);
-      }
-    };
-    const handleOutsideClick = (e) => {
-      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
-        setSearchFocused(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleOutsideClick);
-    };
-  }, []);
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    onSearchSubmit(searchQuery);
-    setSearchFocused(false);
+  const searchProps = {
+    value: searchQuery,
+    onChange: onSearchChange,
+    onSubmit: onSearchSubmit,
+    onPick: onSelectSuggestion,
+    recentSearches,
+    onClearRecent: onClearRecentSearches,
   };
-
-  const filteredSuggestions = POPULAR_SEARCH_SUGGESTIONS.filter((s) =>
-    !searchQuery.trim() ? true : s.toLowerCase().includes(searchQuery.trim().toLowerCase())
-  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand dark:border-umber bg-cream/92 dark:bg-espresso/92 backdrop-blur-md transition-colors">
@@ -82,10 +47,7 @@ export default function Header({
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => {
-                onCategoryChange('All');
-                onSearchChange('');
-              }}
+              onClick={onHome}
               aria-label="BiryaniVerse Home"
               className="flex items-center text-left group shrink-0 cursor-pointer dark:bg-cream dark:px-2.5 dark:py-1 dark:rounded-xl transition-all"
             >
@@ -110,98 +72,7 @@ export default function Header({
           </div>
 
           {/* Central Search Bar with Autocomplete & Recent Searches (Desktop) */}
-          <div ref={searchBoxRef} className="flex-1 max-w-lg hidden md:block relative">
-            <form onSubmit={handleFormSubmit}>
-              <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-taupe-500 dark:text-taupe-400 absolute left-3.5 pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onFocus={() => setSearchFocused(true)}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Search biryani, chef or city…"
-                  aria-label="Search BiryaniVerse"
-                  className="w-full pl-10 pr-16 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50 focus:border-saffron transition-all"
-                />
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => onSearchChange('')}
-                    aria-label="Clear search"
-                    className="absolute right-3 p-1 rounded-full text-taupe-500 dark:text-taupe-300 hover:text-charcoal dark:hover:text-cream cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <kbd className="absolute right-3.5 px-1.5 py-0.5 text-xs rounded border border-sand dark:border-umber-light bg-cream dark:bg-espresso text-taupe-500 dark:text-taupe-400">
-                    /
-                  </kbd>
-                )}
-              </div>
-            </form>
-
-            {searchFocused && (
-              <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber shadow-xl p-4 space-y-3 z-50">
-                {recentSearches.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider text-taupe-500 dark:text-taupe-400">
-                        <Clock className="w-3 h-3 text-saffron" />
-                        Recent Searches
-                      </span>
-                      <button
-                        type="button"
-                        onClick={onClearRecentSearches}
-                        className="text-sm font-semibold text-taupe-500 dark:text-taupe-300 hover:text-saffron cursor-pointer"
-                      >
-                        Clear
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {recentSearches.map((term) => (
-                        <button
-                          key={term}
-                          type="button"
-                          onClick={() => {
-                            onSelectSuggestion(term);
-                            setSearchFocused(false);
-                          }}
-                          className="px-2.5 py-1 rounded-full text-sm font-medium bg-cream dark:bg-espresso border border-sand dark:border-umber text-charcoal dark:text-cream hover:border-saffron transition-colors cursor-pointer"
-                        >
-                          {term}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {filteredSuggestions.length > 0 && (
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-wider text-leaf dark:text-leaf-light mb-1.5">
-                      <Sparkles className="w-3 h-3" />
-                      Popular searches
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {filteredSuggestions.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => {
-                            onSelectSuggestion(item);
-                            setSearchFocused(false);
-                          }}
-                          className="px-2.5 py-1 rounded-full text-sm font-semibold bg-leaf/10 text-leaf dark:bg-leaf/25 dark:text-leaf-light hover:bg-leaf hover:text-white transition-colors cursor-pointer"
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <SearchBox {...searchProps} slashShortcut className="flex-1 max-w-lg hidden md:block" />
 
           {/* Right Controls: Filters, Bell, Profile / Log in (theme lives in My profile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -262,28 +133,7 @@ export default function Header({
 
         {/* Mobile Search + Filter Pill Row (Clean Unified Strip) */}
         <div className="flex items-center gap-2 pb-2.5 md:hidden">
-          <form onSubmit={handleFormSubmit} className="flex-1 min-w-0">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-taupe-500 dark:text-taupe-300 absolute left-3.5 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search biryani, chef or city…"
-                className="w-full pl-9 pr-8 py-2 text-sm rounded-full bg-white dark:bg-charcoal border border-sand dark:border-umber-light text-charcoal dark:text-cream placeholder:text-taupe-450 dark:placeholder:text-taupe-400 focus:outline-none focus:ring-2 focus:ring-saffron/50"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 p-1 text-taupe-500 dark:text-taupe-300"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </form>
+          <SearchBox {...searchProps} className="flex-1 min-w-0" />
 
           <button
             type="button"

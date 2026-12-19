@@ -10,7 +10,7 @@ const STYLES = {
   plain: 'bg-cream dark:bg-espresso border border-sand dark:border-umber hover:border-saffron',
 };
 
-/** The active filters as one-tap removable chips, with a result count. */
+/** The active filters as one-tap removable chips. */
 function getActiveChips(f) {
   const search = f.search.trim();
   return [
@@ -38,16 +38,14 @@ function getActiveChips(f) {
   ].filter(Boolean);
 }
 
-export default function ActiveFilterChips({ filterState, resultCount, onClearFilter, onResetAll }) {
+export default function ActiveFilterChips({ filterState, onClearFilter, onResetAll }) {
   const chips = getActiveChips(filterState);
-  if (chips.length === 0) return null;
+  // A search on its own already shows, with its ✕, in the search box
+  if (chips.every((chip) => chip.key === 'search')) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal border border-sand dark:border-umber text-sm">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-semibold text-taupe-600 dark:text-taupe-300 mr-1">
-          {resultCount} {resultCount === 1 ? 'video' : 'videos'}:
-        </span>
         {chips.map((chip) => (
           <button
             key={chip.key}

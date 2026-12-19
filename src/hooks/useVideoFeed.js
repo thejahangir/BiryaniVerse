@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchBiryaniVideos,
   getCuratedVideos,
+  LAST_PAGE,
   VIDEOS_PER_PAGE,
 } from '../services/biryaniYoutubeService';
 import { filterAndSortVideos } from '../utils/filterVideos';
+
+const PAGES_BEFORE_GIVING_UP = 4;
 
 /**
  * The video feed: fetching, client-side filtering, batching and infinite
@@ -20,10 +23,12 @@ import { filterAndSortVideos } from '../utils/filterVideos';
  * @param {object}   opts
  * @param {string}   opts.fetchQuery   search text sent to the live search
  * @param {string}   opts.category     active category
+ * @param {object}   opts.searchOptions live search extras: { order, length, language }; keep it memoized
+ * @param {boolean}  opts.typing       the search text has changed but is not sent yet
  * @param {object}   opts.filterState  client-side filters (see utils/filterVideos)
  * @param {Function} [opts.onFirstPage] called with page-1 videos (e.g. deep links)
  */
-export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage }) {
+export function useVideoFeed({ fetchQuery, category, searchOptions, typing, filterState, onFirstPage }) {
   const [videos, setVideos] = useState([]);
   const [visibleCount, setVisibleCount] = useState(VIDEOS_PER_PAGE);
   const [page, setPage] = useState(1);
@@ -34,6 +39,9 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
   // True once a fetch returns nothing new (end of results, or live search down)
   const [liveExhausted, setLiveExhausted] = useState(false);
   const [sourceMode, setSourceMode] = useState('curated-archive');
+
+  // Goes up with every new search, so late answers to an old one are ignored
+  const searchRef = useRef(0);
 
   const onFirstPageRef = useRef(onFirstPage);
   useEffect(() => {
@@ -57,6 +65,8 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
   // Page 1: curated immediately, live results merged in when they arrive
   useEffect(() => {
     let cancelled = false;
+    searchRef.current += 1;
+    setLoadingMore(false);
     setPage(1);
     setVisibleCount(VIDEOS_PER_PAGE);
     setLiveExhausted(false);
@@ -70,7 +80,7 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
     }
     setLiveLoading(true);
 
-    fetchBiryaniVideos(fetchQuery, 1, category)
+    fetchBiryaniVideos(fetchQuery, 1, category, searchOptions)
       .then((res) => {
         if (cancelled) return;
         if (res.videos.length > 0 || curated.length === 0) setVideos(res.videos);
@@ -88,7 +98,7 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
     return () => {
       cancelled = true;
     };
-  }, [fetchQuery, category]);
+  }, [fetchQuery, category, searchOptions]);
 
   const loadMore = async () => {
     if (loadingMore) return;
@@ -102,12 +112,18 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
     setLoadingMore(true);
     setLiveExhausted(false);
     const nextPage = page + 1;
+    const search = searchRef.current;
 
     try {
-      const res = await fetchBiryaniVideos(fetchQuery, nextPage, category);
+      if (nextPage > LAST_PAGE) {
+        setLiveExhausted(true);
+        return;
+      }
+      const res = await fetchBiryaniVideos(fetchQuery, nextPage, category, searchOptions);
+      if (search !== searchRef.current) return;
       const seen = new Set(videos.map((v) => v.id));
       const fresh = res.videos.filter((v) => !seen.has(v.id));
-      if (fresh.length === 0) {
+      if (res.source === 'curated-archive') {
         setLiveExhausted(true);
         return;
       }
@@ -118,9 +134,14 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
       setPage(nextPage);
       if (res.source === 'live-aggregated') setSourceMode('live-aggregated');
     } finally {
-      setLoadingMore(false);
+      if (search === searchRef.current) setLoadingMore(false);
     }
   };
+
+  // Nothing fits yet: look through a few more pages before saying so
+  const canLookFurther = !liveExhausted && page < PAGES_BEFORE_GIVING_UP;
+  const searching =
+    filteredVideos.length === 0 && (loading || typing || liveLoading || loadingMore || canLookFurther);
 
   // Infinite scroll
   const sentinelRef = useRef(null);
@@ -128,6 +149,11 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
   useEffect(() => {
     loadMoreRef.current = loadMore;
   });
+  useEffect(() => {
+    if (filteredVideos.length > 0 || typing || loading || liveLoading || loadingMore || !canLookFurther) return;
+    loadMoreRef.current();
+  }, [filteredVideos.length, typing, loading, liveLoading, loadingMore, canLookFurther, page]);
+
   const showingAll = visibleVideos.length >= filteredVideos.length;
   const autoLoadBlocked = loading || loadingMore || (showingAll && (liveLoading || liveExhausted));
   useEffect(() => {
@@ -142,13 +168,14 @@ export function useVideoFeed({ fetchQuery, category, filterState, onFirstPage })
     observer.observe(el);
     return () => observer.disconnect();
     // Re-observe after each batch so a still-visible sentinel triggers again.
-  }, [autoLoadBlocked, visibleCount, videos.length]);
+  }, [autoLoadBlocked, visibleCount, videos.length, page]);
 
   return {
     videos,
     filteredVideos,
     visibleVideos,
     loading,
+    searching,
     loadingMore,
     liveLoading,
     liveExhausted,

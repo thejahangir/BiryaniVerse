@@ -19,6 +19,7 @@ import SaveToast from './components/SaveToast';
 import ShoppingListDrawer from './components/ShoppingListDrawer';
 import TheaterModal from './components/TheaterModal';
 import ActiveFilterChips from './components/feed/ActiveFilterChips';
+import ResultsBar from './components/feed/ResultsBar';
 import FeedEmptyState from './components/feed/FeedEmptyState';
 import FeedFooter from './components/feed/FeedFooter';
 import OccasionCollections from './components/feed/OccasionCollections';
@@ -28,7 +29,7 @@ import { mockBiryaniVideos } from './data/mockBiryaniVideos';
 import { enrichVideoRecord } from './utils/videoEnrichment';
 import { scrollBehavior } from './utils/motion';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
-import { COOK_TIME_OPTIONS, TASTE_OPTIONS, suggestFilterRemovals } from './utils/filterVideos';
+import { COOK_TIME_OPTIONS, DEFAULT_SORT, SORT_OPTIONS, TASTE_OPTIONS, suggestFilterRemovals } from './utils/filterVideos';
 import { useVideoFeed } from './hooks/useVideoFeed';
 import { displayName, useAuth } from './hooks/useAuth';
 import { clearUserCache, useUserData } from './hooks/useUserData';
@@ -67,7 +68,7 @@ function getInitialUrlState() {
       protein: params.get('protein') || 'All',
       language: params.get('lang') || 'All',
       duration: params.get('dur') || 'all',
-      sort: params.get('sort') || 'latest',
+      sort: SORT_OPTIONS.some((o) => o.value === params.get('sort')) ? params.get('sort') : DEFAULT_SORT,
       view: params.get('view') === 'list' ? 'list' : 'grid',
       search: params.get('q') || '',
       chef: params.get('chef') || '',
@@ -84,7 +85,7 @@ function getInitialUrlState() {
       protein: 'All',
       language: 'All',
       duration: 'all',
-      sort: 'latest',
+      sort: DEFAULT_SORT,
       view: 'grid',
       search: '',
       chef: '',
@@ -96,6 +97,10 @@ function getInitialUrlState() {
     };
   }
 }
+
+// Filter names as words people search for
+const TOPIC_SEARCH = { 'Trending 500K+': '', 'Veg / Kathal': 'veg', 'Kachchi Dum': 'kachchi' };
+const PROTEIN_SEARCH = { All: '', 'Vegetarian / Jackfruit': 'veg', 'Beef / Buff': 'beef' };
 
 export default function App() {
   const initialUrl = useMemo(() => getInitialUrlState(), []);
@@ -206,7 +211,7 @@ export default function App() {
       if (selectedCookTime) params.set('time', selectedCookTime);
       if (selectedTaste) params.set('taste', selectedTaste);
       if (selectedCollection) params.set('col', selectedCollection);
-      if (sortBy !== 'latest') params.set('sort', sortBy);
+      if (sortBy !== DEFAULT_SORT) params.set('sort', sortBy);
       if (viewMode !== 'grid') params.set('view', viewMode);
       if (searchQuery.trim()) params.set('q', searchQuery.trim());
       if (activeVideo?.id) params.set('v', activeVideo.id);
@@ -255,12 +260,22 @@ export default function App() {
     return [
       committedQuery.trim(),
       selectedChef,
-      selectedTopic && selectedTopic !== 'Trending 500K+' ? selectedTopic : '',
-      selectedProtein !== 'All' ? selectedProtein : '',
+      TOPIC_SEARCH[selectedTopic] ?? selectedTopic,
+      PROTEIN_SEARCH[selectedProtein] ?? selectedProtein.toLowerCase(),
     ]
       .filter(Boolean)
       .join(' ');
   }, [committedQuery, selectedChef, selectedTopic, selectedProtein]);
+
+  // Ask YouTube itself for the order, length and language, not only filter what came back
+  const liveOptions = useMemo(
+    () => ({
+      order: sortBy === 'views' || selectedTopic === 'Trending 500K+' ? 'views' : '',
+      length: selectedDuration === 'masterclass' || sortBy === 'duration' ? 'long' : '',
+      language: selectedLanguage === 'All' ? '' : selectedLanguage.split(' / ')[0],
+    }),
+    [sortBy, selectedTopic, selectedDuration, selectedLanguage]
+  );
 
   // Login gate: personal actions need an account. The action waits until the
   // account's data has loaded, then runs (so nothing the guest tapped is lost).
@@ -429,6 +444,7 @@ export default function App() {
     setPantryActive(false);
     setSearchQuery('');
     setCommittedQuery('');
+    setSortBy(DEFAULT_SORT);
   };
 
   const hasOtherFilters =
@@ -481,6 +497,7 @@ export default function App() {
     filteredVideos,
     visibleVideos,
     loading,
+    searching,
     loadingMore,
     liveLoading,
     liveExhausted,
@@ -490,6 +507,8 @@ export default function App() {
   } = useVideoFeed({
     fetchQuery: effectiveSearchQuery,
     category: activeCategory,
+    searchOptions: liveOptions,
+    typing: searchQuery.trim() !== committedQuery.trim(),
     filterState,
     onFirstPage: (pageVideos) => {
       // Open a shared ?v= link once its video has loaded
@@ -503,10 +522,10 @@ export default function App() {
   // Empty state: which single filter to drop to get results back
   const emptyStateSuggestions = useMemo(
     () =>
-      !loading && filteredVideos.length === 0
+      !searching && filteredVideos.length === 0
         ? suggestFilterRemovals(videos, filterState).slice(0, 3)
         : [],
-    [loading, filteredVideos.length, videos, filterState]
+    [searching, filteredVideos.length, videos, filterState]
   );
   const applyFilterPatch = (patch) => {
     if ('search' in patch) {
@@ -638,6 +657,10 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-cream dark:bg-espresso text-charcoal dark:text-cream transition-colors">
       <Header
+        onHome={() => {
+          resetFilters();
+          window.scrollTo({ top: 0, behavior: scrollBehavior() });
+        }}
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         searchQuery={searchQuery}
@@ -673,7 +696,7 @@ export default function App() {
           (selectedLanguage !== 'All' ? 1 : 0) +
           (selectedDuration !== 'all' ? 1 : 0) +
           (selectedChef ? 1 : 0) +
-          (sortBy !== 'latest' ? 1 : 0)
+          (sortBy !== DEFAULT_SORT ? 1 : 0)
         }
         onOpenFilters={() => setFilterPanelOpen(true)}
       />
@@ -684,7 +707,10 @@ export default function App() {
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
           videos={videos}
-          canCountAsk={activeCategory === 'All'}
+          canCountAsk={
+            // Its button starts fresh, so only count when the plain list is loaded
+            activeCategory === 'All' && !effectiveSearchQuery && !Object.values(liveOptions).some(Boolean)
+          }
           onAskShow={showAskedBiryanis}
           pantryActive={pantryActive}
           onOpenPantryMatcher={() => setPantryOpen(true)}
@@ -703,7 +729,7 @@ export default function App() {
           onMildChange={setSelectedMild}
           moreFilterCount={
             (selectedLanguage !== 'All' ? 1 : 0) +
-            (sortBy !== 'latest' ? 1 : 0) +
+            (sortBy !== DEFAULT_SORT ? 1 : 0) +
             (selectedChef ? 1 : 0)
           }
           onOpenFilters={() => setFilterPanelOpen(true)}
@@ -734,13 +760,21 @@ export default function App() {
         <div ref={resultsRef} className="scroll-mt-28 md:scroll-mt-20 empty:hidden">
           <ActiveFilterChips
             filterState={filterState}
-            resultCount={filteredVideos.length}
             onClearFilter={applyFilterPatch}
             onResetAll={resetFilters}
           />
         </div>
 
-        {loading ? (
+        {filteredVideos.length > 0 && (
+          <ResultsBar
+            count={filteredVideos.length}
+            hasMore={!liveExhausted}
+            sort={sortBy}
+            onSortChange={setSortBy}
+          />
+        )}
+
+        {loading || searching ? (
           <VideoGridSkeleton />
         ) : filteredVideos.length === 0 ? (
           <FeedEmptyState

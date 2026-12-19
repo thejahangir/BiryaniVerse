@@ -1,3 +1,5 @@
+import { conceptsIn, mentionsBiryani, plainDescription } from './biryaniWords.js';
+
 export const CATEGORIES = [
   'All',
   'Regional Styles',
@@ -51,6 +53,9 @@ export const LANGUAGE_FILTERS = [
   'Hindi',
   'English',
   'Tamil / Malayalam',
+  'Telugu',
+  'Kannada',
+  'Bengali',
   'Urdu',
 ];
 
@@ -69,109 +74,72 @@ export function isRecipeTitle(title = '') {
   );
 }
 
+/** A title about how to cook better, not just one recipe. */
+export function isTipsTitle(title = '') {
+  return /\b(tips?|tricks?|techniques?|masterclass|mistakes?|secrets?|hacks?|guide|science|perfect(ly)?|birista|fried onions?|biryani masala|rice for biryani|layering|step[- ]by[- ]step|how to (boil|layer|seal|soak|fry))\b|टिप्स|गलति|राज़|सीक्रेट|परफेक्ट/i.test(title);
+}
+
 export function detectCategory(title = '', description = '', channel = '') {
-  const text = `${title} ${description} ${channel}`.toLowerCase();
+  if (isRecipeTitle(title)) return isTipsTitle(title) ? 'Cooking Techniques' : 'Recipes';
 
-  if (isRecipeTitle(title)) {
-    return /\b(technique|masterclass|tips|mistakes)\b/i.test(title) ? 'Cooking Techniques' : 'Recipes';
-  }
-
+  // Judge by the title and channel. Descriptions mention "restaurant" or
+  // "history" in almost every recipe.
+  const text = `${title} ${channel}`.toLowerCase();
   if (
-    /\b(documentary|history|raja rasoi|eater|bbc|explained|origins|century|heritage film|story of)\b/.test(
-      text
-    )
+    /\b(documentary|history|raja rasoi|explained|origins?|century|invented|story|legacy)\b|इतिहास|کہانی/.test(text) ||
+    /\bdocumentary\b/i.test(plainDescription(description))
   ) {
     return 'Documentaries';
   }
-  if (
-    /\b(street food|food tour|zakaria|bawarchi|hotel|restaurant|review|tasting|hunt|matia mahal|outlet|eating)\b/.test(
-      text
-    )
-  ) {
+  if (/\b(street food|food (tour|trail|vlog|review)|foodie|hotel|restaurant|dhaba|reviews?|tasting|hunt|trying|factory|outlet|overrated|famous)\b/.test(text)) {
     return 'Street Food & Reviews';
   }
-  if (
-    /\b(technique|masterclass|secret|tips|how to|kachchi vs|birista|parboil|rice ratio|dum seal|science|mistakes)\b/.test(
-      text
-    )
-  ) {
-    return 'Cooking Techniques';
-  }
-  if (
-    /\b(styles|regional|across india|battle of|difference between|8 famous|types of biryani)\b/.test(
-      text
-    )
-  ) {
+  if (isTipsTitle(title)) return 'Cooking Techniques';
+  if (/\b(styles|regional|across india|battle of|difference between|\d+ famous|types of biryani)\b/.test(text)) {
     return 'Regional Styles';
   }
   return 'Recipes';
 }
 
-export function detectRegion(title = '', description = '') {
-  const text = `${title} ${description}`.toLowerCase();
-  if (/\b(hyderabad|hyderabadi|nizami|kachchi|kache gosht|bawarchi|charminar)\b/.test(text)) {
-    return 'Hyderabadi';
-  }
-  if (/\b(lucknow|lucknowi|awadhi|awadh|pukki|yakhni|idris)\b/.test(text)) {
-    return 'Lucknowi';
-  }
-  if (/\b(kolkata|calcutta|bengali|aloo.*biryani|bong eats|arsalan|zakaria)\b/.test(text)) {
-    return 'Kolkata';
-  }
-  if (/\b(malabar|thalassery|kerala|kozhikode|kaima|jeerakasala|chemmeen)\b/.test(text)) {
-    return 'Malabar';
-  }
-  if (/\b(donne|bangalore|bengaluru|military hotel|shivaji)\b/.test(text)) {
-    return 'Donne';
-  }
-  if (/\b(ambur|dindigul|thalappakatti|vaniyambadi|seeraga samba)\b/.test(text)) {
-    return 'Ambur / Dindigul';
-  }
-  if (/\b(mughlai|delhi|purani dilli|jama masjid|moradabadi|bohri|sindhi)\b/.test(text)) {
-    return 'Mughlai';
-  }
-  return 'Other';
-}
+const REGION_LABELS = ['Hyderabadi', 'Lucknowi', 'Kolkata', 'Malabar', 'Donne', 'Ambur / Dindigul', 'Mughlai'];
 
-export function detectProtein(title = '', description = '') {
-  const text = `${title} ${description}`.toLowerCase();
-  if (/\b(prawn|shrimp|fish|seafood|chemmeen|pomfret|crab)\b/.test(text)) {
-    return 'Seafood';
-  }
-  if (/\b(beef|buff|erachi|kalyani|bade)\b/.test(text)) {
-    return 'Beef / Buff';
-  }
-  if (/\b(egg|anda|muttai)\b/.test(text)) {
-    return 'Egg';
-  }
-  if (/\b(veg|vegetable|paneer|kathal|jackfruit|mushroom|soya|subz|tahari)\b/.test(text)) {
-    return 'Vegetarian / Jackfruit';
-  }
-  if (/\b(mutton|gosht|lamb|goat|keema|kheema|nalli)\b/.test(text)) {
-    return 'Mutton';
-  }
-  return 'Chicken';
+/** Labels named in the title; if none, the first one named in the description. */
+function labelsFrom(title, description, key) {
+  const pick = (text) => [...new Set(conceptsIn(text).map((c) => c[key]).filter(Boolean))];
+  const inTitle = pick(title);
+  return inTitle.length ? inTitle : pick(plainDescription(description)).slice(0, 1);
 }
+export const detectRegions = (title = '', description = '') =>
+  labelsFrom(title, description, 'region').filter((r) => REGION_LABELS.includes(r));
+export const detectProteins = (title = '', description = '') => labelsFrom(title, description, 'protein');
 
+/** The language spoken, or '' when the title gives no clue. */
 export function detectLanguage(title = '', channel = '') {
   const text = `${title} ${channel}`.toLowerCase();
-  if (/[\u0900-\u097F]/.test(title) || /\b(hindi|चिकन|मटन|बिरयानी|रेसिपी|दम)\b/.test(text)) {
+  const named = text.match(/\b(hindi|english|tamil|malayalam|telugu|kannada|bengali|bangla|urdu)\b/)?.[1];
+  if (named) {
+    if (named === 'tamil' || named === 'malayalam') return 'Tamil / Malayalam';
+    if (named === 'bangla') return 'Bengali';
+    return named[0].toUpperCase() + named.slice(1);
+  }
+  if (/[\u0B80-\u0BFF\u0D00-\u0D7F]/.test(title)) return 'Tamil / Malayalam';
+  if (/[\u0C00-\u0C7F]/.test(title)) return 'Telugu';
+  if (/[\u0C80-\u0CFF]/.test(title)) return 'Kannada';
+  if (/[\u0980-\u09FF]/.test(title)) return 'Bengali';
+  if (/[\u0600-\u06FF]/.test(title)) return 'Urdu';
+  if (/बिर्याणी|कोळंबी|मटण|अंड्या/.test(title)) return ''; // Marathi: no filter for it
+  if (/[\u0900-\u097F]/.test(title)) return 'Hindi';
+  if (/\b(village cooking|chennai|madras|kannur)\b/.test(text)) return 'Tamil / Malayalam';
+  if (/\b(food fusion|baba food|ruby ka kitchen|ijaz ansari)\b/.test(text)) return 'Urdu';
+  if (/\b(ranveer brar|kunal kapur|your food lab|sanjyot|kabita|bharatzkitchen|sanjeev kapoor|pankaj bhadouria)\b/.test(text)) {
     return 'Hindi';
   }
-  if (
-    /[\u0B80-\u0BFF\u0D00-\u0D7F]/.test(title) ||
-    /\b(tamil|malayalam|village cooking|chettinad|thalassery|dindigul|kozhikode)\b/.test(text)
-  ) {
-    return 'Tamil / Malayalam';
-  }
-  if (/\b(urdu|karachi|lahore|sindhi|food fusion|baba food|ruby ka kitchen)\b/.test(text)) {
-    return 'Urdu';
-  }
-  if (/\b(ranveer brar|kunal kapur|your food lab|sanjyot|kabita|bharatzkitchen)\b/.test(text)) {
-    return 'Hindi';
-  }
-  return 'English';
+  return '';
 }
+
+/** False for things YouTube slips in that are not about biryani. */
+export const isAboutBiryani = (video) =>
+  mentionsBiryani(`${video.title || ''} ${plainDescription(video.description)}`);
 
 export function formatDuration(seconds = 0) {
   const total = Math.max(0, Math.floor(seconds));
@@ -190,25 +158,20 @@ export function formatViewCount(views = 0) {
   return `${views} views`;
 }
 
-/**
- * Normalizes a title into core tokens so near-identical re-uploads are deduplicated.
- */
-export function getNormalizedTitleKey(title = '') {
-  return title
-    .toLowerCase()
-    .replace(/[^\w\s]/g, ' ')
-    .replace(/\b(recipe|authentic|homemade|easy|best|how to make|style|special|video)\b/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(' ')
-    .slice(0, 6)
-    .join(' ');
+/** Same channel and same title words: a re-upload. Two chefs may share a title. */
+export function getUploadKey(video) {
+  const words = (text) => (String(text || '').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []).join(' ');
+  return `${words(video.channel)}|${words(video.title)}`;
 }
 
 export function enrichVideoRecord(raw) {
   const category = raw.category || detectCategory(raw.title, raw.description, raw.channel);
-  const region = raw.region || detectRegion(raw.title, raw.description);
-  const protein = raw.protein || detectProtein(raw.title, raw.description);
+  // A food tour's description names many meats; only trust its title
+  const isRecipe = category === 'Recipes' || category === 'Cooking Techniques';
+  const regions = raw.region
+    ? raw.region === 'Other' ? [] : [raw.region]
+    : detectRegions(raw.title, raw.description);
+  const proteins = raw.protein ? [raw.protein] : detectProteins(raw.title, isRecipe ? raw.description : '');
   const language = raw.language || detectLanguage(raw.title, raw.channel);
   const durationSeconds = Number(raw.durationSeconds) || 0;
   const viewCount = Number(raw.viewCount ?? raw.views) || 0;
@@ -216,8 +179,11 @@ export function enrichVideoRecord(raw) {
   return {
     ...raw,
     category,
-    region,
-    protein,
+    // Every label the video fits; `region` and `protein` are the main ones shown
+    regions,
+    proteins,
+    region: regions[0] || 'Other',
+    protein: proteins[0] || '',
     language,
     durationSeconds,
     durationFormatted: raw.durationFormatted || formatDuration(durationSeconds),

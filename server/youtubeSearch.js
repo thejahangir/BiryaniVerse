@@ -40,7 +40,8 @@ function parseRelativePublished(text = '') {
   if (lower.includes('week')) return now - num * 7 * 86_400_000;
   if (lower.includes('month')) return now - num * 30 * 86_400_000;
   if (lower.includes('year')) return now - num * 365 * 86_400_000;
-  return now - 7 * 86_400_000;
+  if (lower.includes('minute') || lower.includes('second')) return now;
+  return 0; // unknown
 }
 
 function extractVideoRenderers(sections = []) {
@@ -58,7 +59,7 @@ function extractVideoRenderers(sections = []) {
       if (durationSeconds <= 0) continue; // skip live streams & shorts without length
 
       const viewText = v.viewCountText?.simpleText || v.shortViewCountText?.simpleText || '';
-      const publishedText = v.publishedTimeText?.simpleText || 'Recent';
+      const publishedText = v.publishedTimeText?.simpleText || '';
       const snippet =
         v.detailedMetadataSnippets?.[0]?.snippetText?.runs?.map((r) => r.text).join('') ||
         v.descriptionSnippet?.runs?.map((r) => r.text).join('') ||
@@ -123,16 +124,25 @@ async function postInnertube(body) {
   return res.json();
 }
 
-async function fetchFirstPageInnertube(query) {
-  // params = "videos only" search filter
-  const data = await postInnertube({ query, params: 'EgIQAQ%3D%3D' });
+/**
+ * YouTube's own search filter, as its small binary code: videos only, plus
+ * most watched first (order=views) and over 20 minutes (length=long).
+ */
+function searchParams({ order, length }) {
+  const filter = [0x10, 0x01, ...(length === 'long' ? [0x18, 0x02] : [])];
+  const bytes = [...(order === 'views' ? [0x08, 0x03] : []), 0x12, filter.length, ...filter];
+  return encodeURIComponent(Buffer.from(bytes).toString('base64'));
+}
+
+async function fetchFirstPageInnertube(query, options) {
+  const data = await postInnertube({ query, params: searchParams(options) });
   return extractVideoRenderers(sectionsFromSearchData(data));
 }
 
-async function fetchFirstPageHtml(query) {
+async function fetchFirstPageHtml(query, options) {
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
     query
-  )}&sp=EgIQAQ%253D%253D`;
+  )}&sp=${encodeURIComponent(searchParams(options))}`;
   const res = await timedFetch(searchUrl, { headers: { ...YT_HEADERS, Cookie: CONSENT_COOKIE } });
   if (!res.ok) throw new Error(`YouTube HTTP ${res.status}`);
   const html = await res.text();
@@ -141,12 +151,12 @@ async function fetchFirstPageHtml(query) {
   return extractVideoRenderers(sectionsFromSearchData(JSON.parse(match[1])));
 }
 
-async function fetchFirstPage(query) {
+async function fetchFirstPage(query, options) {
   // Try the lighter JSON endpoint first, then the HTML results page.
   let lastError;
   for (const attempt of [fetchFirstPageInnertube, fetchFirstPageHtml]) {
     try {
-      const parsed = await attempt(query);
+      const parsed = await attempt(query, options);
       if (parsed.items.length > 0) return parsed;
       lastError = new Error('No videos in YouTube response');
     } catch (err) {
@@ -183,7 +193,7 @@ function relativeText(ms) {
   return `${years} year${years > 1 ? 's' : ''} ago`;
 }
 
-async function fetchApiSearchPage(apiKey, query, pageToken) {
+async function fetchApiSearchPage(apiKey, query, pageToken, { order, length }) {
   const params = new URLSearchParams({
     key: apiKey,
     part: 'snippet',
@@ -191,20 +201,22 @@ async function fetchApiSearchPage(apiKey, query, pageToken) {
     maxResults: '20',
     q: query,
   });
+  if (order === 'views') params.set('order', 'viewCount');
+  if (length === 'long') params.set('videoDuration', 'long');
   if (pageToken) params.set('pageToken', pageToken);
   const res = await timedFetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
   if (!res.ok) throw new Error(`YouTube API HTTP ${res.status}`);
   return res.json();
 }
 
-async function fetchViaDataApi(apiKey, query, key, target) {
+async function fetchViaDataApi(apiKey, query, key, target, options) {
   let current = target - 1;
   while (current >= 1 && !apiPageTokens.has(`${key}:${current}`)) current -= 1;
 
   let search;
   do {
     const token = current >= 1 ? apiPageTokens.get(`${key}:${current}`) : undefined;
-    search = await fetchApiSearchPage(apiKey, query, token);
+    search = await fetchApiSearchPage(apiKey, query, token, options);
     current = Math.max(current, 0) + 1;
     if (search.nextPageToken) apiPageTokens.set(`${key}:${current}`, search.nextPageToken);
     else if (current < target) return [];
@@ -223,7 +235,11 @@ async function fetchViaDataApi(apiKey, query, key, target) {
   if (!details.ok) throw new Error(`YouTube API HTTP ${details.status}`);
   const detailJson = await details.json();
 
-  return (detailJson.items || [])
+  // The details come back in any order; keep YouTube's ranking
+  const byId = new Map((detailJson.items || []).map((v) => [v.id, v]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter(Boolean)
     .map((v) => {
       const publishedAt = Date.parse(v.snippet?.publishedAt) || Date.now();
       return {
@@ -242,23 +258,26 @@ async function fetchViaDataApi(apiKey, query, key, target) {
     .filter((v) => v.durationSeconds > 0);
 }
 
-export async function fetchYoutubeSearchPage(query, page = 1) {
+const cacheKeyFor = (query, { order = '', length = '' }) =>
+  `${query.trim().toLowerCase() || 'biryani recipe'}|${order}|${length}`;
+
+export async function fetchYoutubeSearchPage(query, page = 1, options = {}) {
   const apiKey = typeof process !== 'undefined' ? process.env?.YOUTUBE_API_KEY : undefined;
   if (apiKey) {
-    const key = query.trim().toLowerCase() || 'biryani recipe';
+    const key = cacheKeyFor(query, options);
     const target = Math.min(Math.max(1, page), MAX_PAGE);
     try {
-      const items = await fetchViaDataApi(apiKey, query, key, target);
+      const items = await fetchViaDataApi(apiKey, query, key, target, options);
       if (items.length) return items;
     } catch {
       // Quota exhausted or API error: fall through to the scraper below.
     }
   }
-  return scrapeYoutubeSearchPage(query, page);
+  return scrapeYoutubeSearchPage(query, page, options);
 }
 
-async function scrapeYoutubeSearchPage(query, page = 1) {
-  const key = query.trim().toLowerCase() || 'biryani recipe';
+async function scrapeYoutubeSearchPage(query, page, options) {
+  const key = cacheKeyFor(query, options);
   const target = Math.min(Math.max(1, page), MAX_PAGE);
 
   // Find the furthest page whose continuation token we already know.
@@ -267,7 +286,7 @@ async function scrapeYoutubeSearchPage(query, page = 1) {
 
   let parsed;
   if (current < 1) {
-    parsed = await fetchFirstPage(query);
+    parsed = await fetchFirstPage(query, options);
     current = 1;
   } else {
     parsed = await fetchContinuation(continuationCache.get(`${key}:${current}`));
@@ -291,7 +310,10 @@ export async function handleYoutubeSearch(rawUrl) {
   const urlObj = new URL(rawUrl || '/', 'http://localhost');
   const q = urlObj.searchParams.get('q') || 'Biryani recipe';
   const page = Math.max(1, Number(urlObj.searchParams.get('page') || 1) || 1);
-  const items = await fetchYoutubeSearchPage(q, page);
+  const items = await fetchYoutubeSearchPage(q, page, {
+    order: urlObj.searchParams.get('order') === 'views' ? 'views' : '',
+    length: urlObj.searchParams.get('length') === 'long' ? 'long' : '',
+  });
   // Treat an empty result as a failure so it isn't cached by the CDN or client.
   if (!items.length) throw new Error('No videos found');
   return { items, page, query: q };

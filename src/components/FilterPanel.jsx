@@ -19,6 +19,7 @@ import {
   PROTEIN_FILTERS,
   TOPIC_PILLS,
 } from '../utils/videoEnrichment';
+import { SORT_OPTIONS } from '../utils/filterVideos';
 import CustomSelect from './CustomSelect';
 
 export default function FilterPanel({
@@ -284,11 +285,7 @@ export default function FilterPanel({
                 label="Sort by"
                 value={sortBy}
                 openUp
-                options={[
-                  { value: 'latest', label: 'Newest first' },
-                  { value: 'views', label: 'Most watched' },
-                  { value: 'duration', label: 'Longest first' },
-                ]}
+                options={SORT_OPTIONS}
                 onChange={onSortChange}
               />
             </div>

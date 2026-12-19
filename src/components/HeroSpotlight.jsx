@@ -94,12 +94,11 @@ export default function HeroSpotlight({
                 <MapPin className="w-3 h-3" />
                 {video.region}
               </span>
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200">
-                {video.protein}
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200">
-                {video.language}
-              </span>
+              {[video.protein, video.language].filter(Boolean).map((fact) => (
+                <span key={fact} className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-espresso border border-sand dark:border-umber text-taupe-800 dark:text-taupe-200">
+                  {fact}
+                </span>
+              ))}
               {video.isViral ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-saffron/15 text-saffron-ink dark:text-saffron">
                   <Flame className="w-3 h-3" />
@@ -125,7 +124,7 @@ export default function HeroSpotlight({
                 {video.channel}
               </button>
               <span>
-                {video.viewsFormatted} • {video.publishedText}
+                {[video.viewsFormatted, video.publishedText].filter(Boolean).join(' • ')}
               </span>
             </div>
 
