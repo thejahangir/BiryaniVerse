@@ -22,15 +22,16 @@
   --color-leaf: #477447;           /* green accent */
   --color-leaf-light: #8CCF8C;     /* green accent on dark */
 
-  /* Warm greys for secondary text (200 lightest → 800 darkest) */
+  /* Secondary text. 200-400: light greys for dark mode. 450: input hints.
+     500-800: near-black on purpose, so descriptions are easy to read in light mode. */
   --color-taupe-200: #CFC5B9;
   --color-taupe-300: #B5AA9D;
   --color-taupe-400: #A3988C;
   --color-taupe-450: #74685C;
-  --color-taupe-500: #5F544A;
-  --color-taupe-600: #4A4138;
-  --color-taupe-700: #3F372F;
-  --color-taupe-800: #352E27;
+  --color-taupe-500: #1C1917;
+  --color-taupe-600: #1C1917;
+  --color-taupe-700: #1C1917;
+  --color-taupe-800: #1C1917;
 }
 
 @layer base {

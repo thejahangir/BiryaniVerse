@@ -55,7 +55,7 @@ export const REGION_THEMES = {
   Donne: { accent: '#7A7A22', accentDark: '#C9C978', pattern: 'weave', motif: 'Areca-leaf weave' },
   'Ambur / Dindigul': { accent: '#A8322D', accentDark: '#EC8B84', pattern: 'kolam', motif: 'Kolam' },
   Mughlai: { accent: '#8C2F45', accentDark: '#E290A3', pattern: 'jaali', motif: 'Jaali lattice' },
-  Other: { accent: '#C97110', accentDark: '#E58A22', pattern: 'threads', motif: 'Saffron threads' },
+  Other: { accent: '#A35707', accentDark: '#E58A22', pattern: 'threads', motif: 'Saffron threads' },
 };
 
 export function getRegionTheme(region) {
