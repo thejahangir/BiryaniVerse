@@ -229,7 +229,7 @@ export default function FilterPanel({
               Meat or veg
             </label>
             <CustomSelect
-              label="Protein / Dish Type"
+              label="Meat or veg"
               value={selectedProtein}
               options={PROTEIN_FILTERS}
               onChange={onProteinChange}
@@ -284,7 +284,6 @@ export default function FilterPanel({
               <CustomSelect
                 label="Sort by"
                 value={sortBy}
-                openUp
                 options={SORT_OPTIONS}
                 onChange={onSortChange}
               />

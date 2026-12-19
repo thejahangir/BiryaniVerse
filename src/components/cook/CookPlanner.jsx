@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlarmClock, BellRing, CalendarPlus, Check, Clock } from 'lucide-react';
 import { formatDuration, scheduleCookPlan } from '../../data/cookPlan';
+import CustomSelect from '../CustomSelect';
 import {
   activeTabReminders,
   cancelTabReminders,
@@ -23,6 +24,12 @@ function serveDate(dayOffset, hhmm) {
   d.setHours(h || 0, m || 0, 0, 0);
   return d;
 }
+
+/** Every quarter of an hour through the day. */
+const TIME_OPTIONS = Array.from({ length: 96 }, (_, i) => {
+  const d = new Date(2000, 0, 1, 0, i * 15);
+  return { value: toInputTime(d), label: timeFmt.format(d) };
+});
 
 /** Lunch or dinner today if there is still time, otherwise dinner tomorrow. */
 function defaultServing(totalMinutes) {
@@ -95,15 +102,12 @@ export default function CookPlanner({ plan }) {
             </button>
           ))}
         </div>
-        <label className="flex flex-col text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
+        <div className="w-36 text-sm font-bold uppercase tracking-wider text-taupe-600 dark:text-taupe-300">
           Food ready by
-          <input
-            type="time"
-            value={time}
-            onChange={(e) => e.target.value && setTime(e.target.value)}
-            className="mt-0.5 px-2.5 py-1.5 rounded-xl border border-sand dark:border-umber bg-cream dark:bg-espresso text-sm font-bold text-charcoal dark:text-cream"
-          />
-        </label>
+          <div className="mt-0.5 normal-case tracking-normal">
+            <CustomSelect label="Food ready by" value={time} options={TIME_OPTIONS} onChange={setTime} />
+          </div>
+        </div>
       </div>
 
       {startAt && (

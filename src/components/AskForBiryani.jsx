@@ -1,27 +1,26 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, ChefHat, ChevronDown, Map, Scale } from 'lucide-react';
+import { ArrowRight, ChefHat, Map, Scale } from 'lucide-react';
 import { COOK_TIME_OPTIONS, TASTE_OPTIONS, matchesCooking } from '../utils/filterVideos';
+import CustomSelect, { SelectArrow } from './CustomSelect';
 
-/** One part of the bar: small question on top, answer below. The whole part is a native dropdown. */
-function BarSelect({ label, value, options, onChange, className = '' }) {
+/** One part of the bar: small question on top, answer below. All of it opens the list. */
+function BarSelect({ question, label, ...select }) {
   return (
-    <label className={`relative flex-1 min-w-0 ${className}`}>
-      <span className="absolute left-4 top-1.5 text-xs font-medium text-charcoal dark:text-sand pointer-events-none">
-        {label}
-      </span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="appearance-none w-full h-13 pl-4 pr-5 pt-5 pb-1 rounded-lg bg-transparent text-base leading-tight font-bold text-saffron-ink dark:text-saffron cursor-pointer"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value} className="bg-white text-charcoal dark:bg-charcoal dark:text-cream">
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="absolute right-2 bottom-2 w-3.5 h-3.5 sm:right-4 sm:w-4 sm:h-4 text-saffron pointer-events-none" aria-hidden="true" />
-    </label>
+    <CustomSelect
+      label={label}
+      {...select}
+      className="flex-1 min-w-0 h-13 pl-4 pr-2 sm:pr-4 rounded-full text-left"
+    >
+      {({ label: answer, open }) => (
+        <>
+          <span className="block text-xs font-medium text-charcoal dark:text-sand">{question}</span>
+          <span className="flex items-center justify-between gap-1 text-base leading-tight font-bold text-saffron-ink dark:text-saffron">
+            {answer}
+            <SelectArrow open={open} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </span>
+        </>
+      )}
+    </CustomSelect>
   );
 }
 
@@ -74,9 +73,9 @@ export default function AskForBiryani({
         }}
         className="flex items-center rounded-full border-2 border-saffron/50 bg-white dark:bg-charcoal pr-1 shadow-sm shadow-saffron/15"
       >
-        <BarSelect label="I have" value={cookTime} options={COOK_TIME_OPTIONS} onChange={setCookTime} />
+        <BarSelect question="I have" label="Time I have" value={cookTime} options={COOK_TIME_OPTIONS} onChange={setCookTime} />
         <span className="w-px h-8 bg-saffron/35" aria-hidden="true" />
-        <BarSelect label="I like it" value={taste} options={TASTE_OPTIONS} onChange={setTaste} />
+        <BarSelect question="I like it" label="How spicy I like it" value={taste} options={TASTE_OPTIONS} onChange={setTaste} />
         <button
           type="submit"
           disabled={count === 0}
